@@ -1,0 +1,6 @@
+/home/xch/桌面/linux/Engneer_H7_Up/Task/MYarm_math.c:12:7:wrap_yaw	16	static
+/home/xch/桌面/linux/Engneer_H7_Up/Task/MYarm_math.c:19:7:get_pitch_limit_by_yaw	32	static
+/home/xch/桌面/linux/Engneer_H7_Up/Task/MYarm_math.c:36:7:get_pitch2_limit_by_pitch1	24	static
+/home/xch/桌面/linux/Engneer_H7_Up/Task/MYarm_math.c:44:7:constrain_pitch_dynamic	32	static
+/home/xch/桌面/linux/Engneer_H7_Up/Task/MYarm_math.c:58:7:get_relative_pos	32	static
+/home/xch/桌面/linux/Engneer_H7_Up/Task/MYarm_math.c:74:6:joint_trajectory_interpolation	88	static

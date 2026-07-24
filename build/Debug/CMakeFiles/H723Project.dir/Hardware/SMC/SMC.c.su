@@ -1,0 +1,9 @@
+/home/xch/桌面/linux/Engneer_H7_Up/Hardware/SMC/SMC.c:27:7:SMC_Signal	16	static
+/home/xch/桌面/linux/Engneer_H7_Up/Hardware/SMC/SMC.c:43:7:SMC_Sat	24	static
+/home/xch/桌面/linux/Engneer_H7_Up/Hardware/SMC/SMC.c:70:6:SMC_Init	64	static
+/home/xch/桌面/linux/Engneer_H7_Up/Hardware/SMC/SMC.c:107:13:SMC_param_init	72	static
+/home/xch/桌面/linux/Engneer_H7_Up/Hardware/SMC/SMC.c:164:6:SMC_ErrorUpdate_Pos	24	static
+/home/xch/桌面/linux/Engneer_H7_Up/Hardware/SMC/SMC.c:184:6:SMC_ErrorUpdate_Vel	24	static
+/home/xch/桌面/linux/Engneer_H7_Up/Hardware/SMC/SMC.c:202:6:SMC_Clear	16	static
+/home/xch/桌面/linux/Engneer_H7_Up/Hardware/SMC/SMC.c:222:6:SMC_Integval_Clear	16	static
+/home/xch/桌面/linux/Engneer_H7_Up/Hardware/SMC/SMC.c:233:7:SMC_SmcCalculate	40	static

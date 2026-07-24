@@ -1,0 +1,9 @@
+/home/xch/桌面/linux/Engneer_H7_Up/Core/Src/freertos.c:143:13:configureTimerForRunTimeStats	4	static
+/home/xch/桌面/linux/Engneer_H7_Up/Core/Src/freertos.c:148:22:getRunTimeCounterValue	4	static
+/home/xch/桌面/linux/Engneer_H7_Up/Core/Src/freertos.c:159:6:MX_FREERTOS_Init	8	static
+/home/xch/桌面/linux/Engneer_H7_Up/Core/Src/freertos.c:220:6:StartDefaultTask	16	static
+/home/xch/桌面/linux/Engneer_H7_Up/Core/Src/freertos.c:238:13:IMU_TempCtrlTask	16	static
+/home/xch/桌面/linux/Engneer_H7_Up/Core/Src/freertos.c:256:13:Arm_Task	16	static
+/home/xch/桌面/linux/Engneer_H7_Up/Core/Src/freertos.c:274:13:Damiao_Send	16	static
+/home/xch/桌面/linux/Engneer_H7_Up/Core/Src/freertos.c:292:6:StartVofaTask	24	static
+/home/xch/桌面/linux/Engneer_H7_Up/Core/Src/freertos.c:311:6:StartKinematicTask	16	static

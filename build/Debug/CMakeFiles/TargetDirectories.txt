@@ -1,0 +1,7 @@
+/home/xch/桌面/linux/Engneer_H7_Up/build/Debug/CMakeFiles/H723Project.dir
+/home/xch/桌面/linux/Engneer_H7_Up/build/Debug/CMakeFiles/edit_cache.dir
+/home/xch/桌面/linux/Engneer_H7_Up/build/Debug/CMakeFiles/rebuild_cache.dir
+/home/xch/桌面/linux/Engneer_H7_Up/build/Debug/cmake/stm32cubemx/CMakeFiles/STM32_Drivers.dir
+/home/xch/桌面/linux/Engneer_H7_Up/build/Debug/cmake/stm32cubemx/CMakeFiles/FreeRTOS.dir
+/home/xch/桌面/linux/Engneer_H7_Up/build/Debug/cmake/stm32cubemx/CMakeFiles/edit_cache.dir
+/home/xch/桌面/linux/Engneer_H7_Up/build/Debug/cmake/stm32cubemx/CMakeFiles/rebuild_cache.dir

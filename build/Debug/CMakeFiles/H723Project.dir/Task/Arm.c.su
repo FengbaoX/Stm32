@@ -1,0 +1,9 @@
+/home/xch/桌面/linux/Engneer_H7_Up/Task/Arm.c:58:6:Arm_Init	16	static
+/home/xch/桌面/linux/Engneer_H7_Up/Task/Arm.c:96:6:Arm_update	4	static
+/home/xch/桌面/linux/Engneer_H7_Up/Task/Arm.c:114:6:Arm_Task	24	static
+/home/xch/桌面/linux/Engneer_H7_Up/Task/Arm.c:174:13:Arm_status_Ctrl	4	static
+/home/xch/桌面/linux/Engneer_H7_Up/Task/Arm.c:195:6:SET_Angle	72	static
+/home/xch/桌面/linux/Engneer_H7_Up/Task/Arm.c:203:6:SET_Angle_OneKey	24	static
+/home/xch/桌面/linux/Engneer_H7_Up/Task/Arm.c:210:9:Angle_Point_Change	24	static
+/home/xch/桌面/linux/Engneer_H7_Up/Task/Arm.c:222:6:PC_Reset	4	static
+/home/xch/桌面/linux/Engneer_H7_Up/Task/Arm.c:235:13:RC_ARMctrl	24	static

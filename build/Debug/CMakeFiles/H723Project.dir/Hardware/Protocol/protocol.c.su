@@ -1,0 +1,6 @@
+/home/xch/桌面/linux/Engneer_H7_Up/Hardware/Protocol/protocol.c:92:9:get_crc8_check_sum	24	static
+/home/xch/桌面/linux/Engneer_H7_Up/Hardware/Protocol/protocol.c:108:9:verify_crc8_check_sum	24	static
+/home/xch/桌面/linux/Engneer_H7_Up/Hardware/Protocol/protocol.c:122:6:append_crc8_check_sum	24	static
+/home/xch/桌面/linux/Engneer_H7_Up/Hardware/Protocol/protocol.c:136:10:get_crc16_check_sum	32	static
+/home/xch/桌面/linux/Engneer_H7_Up/Hardware/Protocol/protocol.c:156:9:verify_crc16_check_sum	24	static
+/home/xch/桌面/linux/Engneer_H7_Up/Hardware/Protocol/protocol.c:172:6:append_crc16_check_sum	24	static

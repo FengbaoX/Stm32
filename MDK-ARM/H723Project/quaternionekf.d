@@ -1,0 +1,12 @@
+h723project\quaternionekf.o: ..\Hardware\Kinematics\QuaternionEKF.c
+h723project\quaternionekf.o: ..\Hardware\Kinematics\QuaternionEKF.h
+h723project\quaternionekf.o: ..\Hardware\Kinematics\kalman_filter.h
+h723project\quaternionekf.o: ../Middlewares/ST/ARM/DSP/Inc/arm_math.h
+h723project\quaternionekf.o: ../Drivers/CMSIS/Include/cmsis_compiler.h
+h723project\quaternionekf.o: D:\Stm32Ide\Keil5\core\ARM\ARMCC\Bin\..\include\stdint.h
+h723project\quaternionekf.o: ../Drivers/CMSIS/Include/cmsis_armcc.h
+h723project\quaternionekf.o: D:\Stm32Ide\Keil5\core\ARM\ARMCC\Bin\..\include\string.h
+h723project\quaternionekf.o: D:\Stm32Ide\Keil5\core\ARM\ARMCC\Bin\..\include\math.h
+h723project\quaternionekf.o: D:\Stm32Ide\Keil5\core\ARM\ARMCC\Bin\..\include\float.h
+h723project\quaternionekf.o: D:\Stm32Ide\Keil5\core\ARM\ARMCC\Bin\..\include\limits.h
+h723project\quaternionekf.o: D:\Stm32Ide\Keil5\core\ARM\ARMCC\Bin\..\include\stdlib.h

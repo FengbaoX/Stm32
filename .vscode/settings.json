@@ -1,0 +1,36 @@
+{
+  "clangd.fallbackFlags": [
+    "-DDEBUG",
+    "-DSTM32H723xx",
+    "-DUSE_HAL_DRIVER",
+    "-DUSE_PWR_LDO_SUPPLY",
+    "-fdata-sections",
+    "-ffunction-sections",
+    "-fstack-usage",
+    "-mcpu=cortex-m7",
+    "-mfloat-abi=hard",
+    "-mfpu=fpv5-d16",
+    "-I${workspaceFolder}/Hardware",
+    "-I${workspaceFolder}/System",
+    "-I${workspaceFolder}/Task",
+    "-I${workspaceFolder}/cmake/stm32cubemx/../../Core/Inc",
+    "-I${workspaceFolder}/cmake/stm32cubemx/../../Drivers/CMSIS/Device/ST/STM32H7xx/Include",
+    "-I${workspaceFolder}/cmake/stm32cubemx/../../Drivers/CMSIS/Include",
+    "-I${workspaceFolder}/cmake/stm32cubemx/../../Drivers/CMSIS/RTOS2/Include",
+    "-I${workspaceFolder}/cmake/stm32cubemx/../../Drivers/STM32H7xx_HAL_Driver/Inc",
+    "-I${workspaceFolder}/cmake/stm32cubemx/../../Drivers/STM32H7xx_HAL_Driver/Inc/Legacy",
+    "-I${workspaceFolder}/cmake/stm32cubemx/../../Middlewares/ST/ARM/DSP/Inc",
+    "-I${workspaceFolder}/cmake/stm32cubemx/../../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2",
+    "-I${workspaceFolder}/cmake/stm32cubemx/../../Middlewares/Third_Party/FreeRTOS/Source/include",
+    "-I${workspaceFolder}/cmake/stm32cubemx/../../Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F",
+    "-I${workspaceFolder}/math",
+    "--compile-commands-dir=/home/xch/桌面/linux/Engneer_H7_Up/build/Debug"
+  ],
+  "clangd.arguments": [
+    "--compile-commands-dir=/home/xch/桌面/linux/Engneer_H7_Up/build/Debug"
+  ],
+  "openocdLiveWatch.variables": [
+    "INS",
+    "rc_ctrl"
+  ]
+}

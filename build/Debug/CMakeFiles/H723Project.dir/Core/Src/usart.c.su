@@ -1,0 +1,8 @@
+/home/xch/桌面/linux/Engneer_H7_Up/Core/Src/usart.c:42:6:MX_UART5_Init	8	static
+/home/xch/桌面/linux/Engneer_H7_Up/Core/Src/usart.c:86:6:MX_USART1_UART_Init	8	static
+/home/xch/桌面/linux/Engneer_H7_Up/Core/Src/usart.c:130:6:MX_USART2_UART_Init	8	static
+/home/xch/桌面/linux/Engneer_H7_Up/Core/Src/usart.c:174:6:MX_USART3_UART_Init	8	static
+/home/xch/桌面/linux/Engneer_H7_Up/Core/Src/usart.c:218:6:MX_USART10_UART_Init	8	static
+/home/xch/桌面/linux/Engneer_H7_Up/Core/Src/usart.c:261:6:HAL_UART_MspInit	272	static
+/home/xch/桌面/linux/Engneer_H7_Up/Core/Src/usart.c:634:6:HAL_UART_MspDeInit	16	static
+/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/arm-none-eabi/include/stdio.h:220:5:fputc	16	static
