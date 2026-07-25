@@ -1,0 +1,149 @@
+{
+  "name": "openocd-live-watch",
+  "displayName": "openocd-live-watch",
+  "description": "Keil5 style live watch for OpenOCD",
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.125.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onDebug"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "openocd-live-watch.startWatch",
+        "title": "OpenOCD: Start Live Watch"
+      },
+      {
+        "command": "openocd-live-watch.addVariable",
+        "title": "Add Variable",
+        "icon": "$(add)"
+      },
+      {
+        "command": "openocd-live-watch.editVariable",
+        "title": "Edit Value",
+        "icon": "$(edit)"
+      },
+      {
+        "command": "openocd-live-watch.removeVariable",
+        "title": "Remove",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "openocd-live-watch.addSelectedVariable",
+        "title": "Add to Live Watch"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "openocd-live-watch.addSelectedVariable",
+          "when": "editorHasSelection",
+          "group": "debug"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "openocd-live-watch.addVariable",
+          "when": "view == openocdLiveWatchView",
+          "group": "navigation"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "openocd-live-watch.editVariable",
+          "when": "viewItem =~ /variable/",
+          "group": "inline"
+        },
+        {
+          "command": "openocd-live-watch.removeVariable",
+          "when": "viewItem =~ /Root/",
+          "group": "inline"
+        }
+      ]
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "live-watch-container",
+          "title": "Live Watch",
+          "icon": "resources/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "live-watch-container": [
+        {
+          "id": "openocdLiveWatchView",
+          "name": "Variables",
+          "type": "tree",
+          "icon": "$(eye)"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "OpenOCD Live Watch",
+      "properties": {
+        "openocdLiveWatch.port": {
+          "type": "number",
+          "default": 50002,
+          "description": "OpenOCD Telnet Port"
+        },
+        "openocdLiveWatch.elfPath": {
+          "type": "string",
+          "default": "${workspaceFolder}/build/EngneerH7_Cmake.elf",
+          "description": "Path to the .elf file"
+        },
+        "openocdLiveWatch.variables": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "Persisted watch variables"
+        },
+        "openocdLiveWatch.pollInterval": {
+          "type": "number",
+          "default": 200,
+          "minimum": 200,
+          "description": "Memory poll interval in ms (minimum 200ms)"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run package",
+    "compile": "npm run check-types && npm run lint && node esbuild.js",
+    "watch": "npm-run-all -p watch:*",
+    "watch:esbuild": "node esbuild.js --watch",
+    "watch:tsc": "tsc --noEmit --watch --project tsconfig.json",
+    "package": "npm run check-types && npm run lint && node esbuild.js --production",
+    "compile-tests": "tsc -p . --outDir out",
+    "watch-tests": "tsc -p . -w --outDir out",
+    "pretest": "npm run compile-tests && npm run compile && npm run lint",
+    "check-types": "tsc --noEmit",
+    "lint": "eslint src",
+    "test": "vscode-test"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.125.0",
+    "@types/mocha": "^10.0.10",
+    "@types/node": "24.x",
+    "typescript-eslint": "^8.61.1",
+    "eslint": "^10.5.0",
+    "esbuild": "^0.28.1",
+    "npm-run-all": "^4.1.5",
+    "typescript": "^6.0.3",
+    "@vscode/test-cli": "^0.0.15",
+    "@vscode/test-electron": "^3.0.0"
+  },
+  "overrides": {
+    "diff": "^8.0.4",
+    "serialize-javascript": "^7.0.6"
+  }
+}
