@@ -12,6 +12,10 @@
   "activationEvents": [
     "onDebug"
   ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/user/openocd-live-watch"
+  },
   "main": "./dist/extension.js",
   "contributes": {
     "commands": [
@@ -37,6 +41,25 @@
       {
         "command": "openocd-live-watch.addSelectedVariable",
         "title": "Add to Live Watch"
+      },
+      {
+        "command": "openocd-live-watch.loadOffline",
+        "title": "OpenOCD: Load Variables Offline"
+      },
+      {
+        "command": "openocd-live-watch.showWaveform",
+        "title": "OpenOCD: RTT Waveform",
+        "icon": "$(pulse)"
+      },
+      {
+        "command": "openocd-live-watch.addToWaveform",
+        "title": "Add to Waveform",
+        "icon": "$(pulse)"
+      },
+      {
+        "command": "openocd-live-watch.startRTT",
+        "title": "Start RTT Channel",
+        "icon": "$(debug-start)"
       }
     ],
     "menus": {
@@ -52,6 +75,11 @@
           "command": "openocd-live-watch.addVariable",
           "when": "view == openocdLiveWatchView",
           "group": "navigation"
+        },
+        {
+          "command": "openocd-live-watch.startRTT",
+          "when": "view == openocdLiveWatchView",
+          "group": "navigation"
         }
       ],
       "view/item/context": [
@@ -63,6 +91,11 @@
         {
           "command": "openocd-live-watch.removeVariable",
           "when": "viewItem =~ /Root/",
+          "group": "inline"
+        },
+        {
+          "command": "openocd-live-watch.addToWaveform",
+          "when": "viewItem =~ /variable/",
           "group": "inline"
         }
       ]
@@ -99,19 +132,41 @@
           "default": "${workspaceFolder}/build/EngneerH7_Cmake.elf",
           "description": "Path to the .elf file"
         },
-        "openocdLiveWatch.variables": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "default": [],
-          "description": "Persisted watch variables"
-        },
         "openocdLiveWatch.pollInterval": {
           "type": "number",
           "default": 200,
           "minimum": 200,
           "description": "Memory poll interval in ms (minimum 200ms)"
+        },
+        "openocdLiveWatch.rtt.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Auto-detect and enable RTT channel if firmware has SEGGER_RTT linked"
+        },
+        "openocdLiveWatch.adapterSpeed": {
+          "type": "number",
+          "default": 0,
+          "minimum": 0,
+          "description": "SWD/JTAG 时钟 (kHz)，0=不改动。例如 10000=10MHz"
+        },
+        "openocdLiveWatch.rtt.pollInterval": {
+          "type": "number",
+          "default": 1,
+          "minimum": 1,
+          "maximum": 100,
+          "description": "OpenOCD RTT 轮询间隔 (ms)，越小越快"
+        },
+        "openocdLiveWatch.rtt.serverPort": {
+          "type": "number",
+          "default": 50003,
+          "description": "OpenOCD RTT TCP server port for upstream data"
+        },
+        "openocdLiveWatch.rtt.waveformMaxPoints": {
+          "type": "number",
+          "default": 5000,
+          "minimum": 100,
+          "maximum": 50000,
+          "description": "波形每变量最大缓存点数"
         }
       }
     }

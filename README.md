@@ -3,155 +3,215 @@
 <div align="center">
 
 [![VS Code](https://img.shields.io/badge/VS%20Code-%5E1.125.0-blue)](https://code.visualstudio.com/)
-[![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![License](https://img.shields.io/badge/license-MIT-green)](https://opensource.org/licenses/MIT)
 
-**将 Keil5 经典的 Live Watch 实时监控体验带入 VS Code**
+**Keil5 风格 Live Watch + RTT 实时波形 —— 嵌入式调试双通道方案**
 
 </div>
 
 ---
 
-## 简介
+## 架构
 
-OpenOCD Live Watch 是一款专为嵌入式开发者打造的 VS Code 插件。它在单片机**全速运行**的情况下，通过 OpenOCD Telnet 接口实时读取内存，并利用 `arm-none-eabi-gdb` 解析 ELF 调试信息，以可展开的树状视图显示全局变量、结构体、数组和枚举。
+```
+┌──────────────────────────────────────────────────────┐
+│                   Live Watch 插件                     │
+├─────────────────────┬────────────────────────────────┤
+│   Telnet 通道 (树视图) │    RTT 通道 (波形窗口)          │
+│   mdw 轮询 200ms     │    SEGGER_RTT 推送 ~μs 级      │
+│   任意变量，零固件改动  │    需固件链接 RTT 库             │
+└─────────────────────┴────────────────────────────────┘
+```
 
 ## 特性
 
-- **Keil 级实时监控** — 通过 OpenOCD Telnet 接口低延迟刷新变量数据，CPU 不停机
-- **智能数据解析** — 利用 GDB 自动解析 ELF 文件，识别并正确显示 `int`/`short`/`float`/`enum` 等类型
-- **有符号类型** — `int8_t`/`int16_t`/`int32_t`/`short` 正确显示负数
-- **浮点数** — `float` 以 6 位有效数字自然显示，不显示多余的尾随零
-- **枚举支持** — 自动将枚举数值翻译为枚举名称（如 `2` → `2 [STATE_RUN]`）
-- **树状视图** — 支持结构体 (`struct`)、联合体 (`union`)、`typedef` 别名、数组 (`[]`) 的递归展开
-- **嵌套 packed 结构体** — `__attribute__((packed))` 嵌套结构体正常展开
-- **智能查询** — 展开时自动解析子成员，仅查询叶子变量和已展开节点，收回后自动停止查询，降低通信负载
-- **轮询节流** — 大量变量自动分批查询，防止 OpenOCD 超载
-- **操作简便**：
-  - 鼠标拖拽变量名到面板直接添加
-  - 右键菜单 "Add to Live Watch" 快速添加
-  - 双击变量值直接修改内存
-- **工程级持久化** — 监控变量保存至 `.vscode/openocd-watch.json`（独立文件，不污染 `settings.json`），下次调试无需重新添加
-- **自动启动** — 与 `cortex-debug` 联动，调试启动后自动开始监控
+### 树视图（Telnet mdw）
+
+- 全速运行时通过 AHB-AP 后台读取内存，CPU 不停机
+- 结构体/联合体/数组/指针递归展开
+- 枚举自动映射名称，有符号/浮点正确显示
+- 右键修改变量值直接写入 MCU 内存
+- 拖拽添加、工程级持久化、cortex-debug 自动联动
+
+### 波形窗口（RTT）
+
+- MCU 主动推送数据，微秒级延迟
+- 实时 Canvas 折线图，支持多变量叠加
+- **时间轴** — X 轴显示 MCU 端时间戳
+- **缩放平移** — 滚轮缩放，拖拽平移
+- **鼠标游标** — 鼠标悬停显示精确值和时戳
+- **暂停/继续** — 冻结波形分析，后台持续缓存
+- **CSV 导出** — 一键下载完整数据集
+- **固件配置自动生成** — 插件输出 `rtt-watch.h`，固件 `#include` 即可
 
 ## 系统要求
 
 | 组件 | 说明 |
 |------|------|
-| **OpenOCD** | 已安装并正确配置，开启 Telnet 服务 |
-| **arm-none-eabi-gdb** | 系统 `PATH` 中可用，用于解析 ELF 符号 |
-| **cortex-debug** | 推荐配合使用（插件自动检测并启动监控） |
-| **ELF 文件** | 编译时需包含调试信息（`-g` 选项） |
+| OpenOCD | 已安装，开启 Telnet 端口 |
+| arm-none-eabi-gdb | 系统 PATH 中可用 |
+| cortex-debug | 推荐配合使用（自动启动） |
+| ELF 文件 | 编译时带 `-g` 调试信息 |
+| SEGGER_RTT | RTT 波形功能需要（固件侧链接 `SEGGER_RTT.c`） |
 
-## 配置项
+## 快速开始
 
-在 VS Code 设置中搜索 `openocdLiveWatch`：
-
-| 配置项 | 类型 | 默认值 | 说明 |
-|--------|------|--------|------|
-| `openocdLiveWatch.port` | `number` | `50002` | OpenOCD Telnet 端口 |
-| `openocdLiveWatch.elfPath` | `string` | `""` | ELF 文件路径，支持 `${workspaceFolder}` 变量。也可指向目录，插件自动选择最新 `.elf`/`.out` |
-| `openocdLiveWatch.pollInterval` | `number` | `200` | 内存轮询间隔（ms）。最低 50ms，低于 100ms 请谨慎（可能加重 OpenOCD 负载） |
-
-## 使用方法
-
-### 1. 配置路径
-
-在 VS Code 设置中填入 `openocdLiveWatch.elfPath`，指向你的工程 `.elf` 文件：
+### 1. 配置
 
 ```json
 {
-  "openocdLiveWatch.elfPath": "${workspaceFolder}/build/your_project.elf"
+  "openocdLiveWatch.elfPath": "${workspaceFolder}/build/project.elf",
+  "openocdLiveWatch.port": 50002,
+  "openocdLiveWatch.pollInterval": 200
 }
 ```
 
-### 2. 启动调试
+### 2. 启动
 
-使用 `cortex-debug` 启动单片机调试会话，插件会自动连接 OpenOCD Telnet 并开始监控。
+F5 启动 cortex-debug → 自动连接。或手动 `Ctrl+Shift+P` → `OpenOCD: Start Live Watch`。
 
-也可手动执行命令：`Ctrl+Shift+P` → `OpenOCD: Start Live Watch`
+### 3. 树视图
 
-### 3. 添加变量
+右键变量名 → `Add to Live Watch` → 展开结构体 → 实时查看值变化。
 
-| 方式 | 操作 |
+### 4. RTT 波形（可选）
+
+#### 固件集成
+
+**第一步**：确保工程已链接 SEGGER_RTT 库（`SEGGER_RTT.c` / `SEGGER_RTT.h`）。
+
+**第二步**：在 `main.c` 顶部添加：
+
+```c
+#include ".openocd-live-watch/rtt_watch_service.c"
+```
+
+**第三步**：在 `main()` 中初始化，并周期性更新：
+
+```c
+int main(void) {
+    HAL_Init();
+    // ...
+    RTT_Watch_Init();
+
+    while (1) {
+        // 你的主循环代码...
+        RTT_Watch_Update();   // 每次循环推送一次
+        HAL_Delay(1);         // 或放 TIM 中断里
+    }
+}
+```
+
+**第四步**：Makefile 加一行 include path：
+
+```makefile
+CFLAGS += -I.openocd-live-watch
+```
+
+#### 性能调优
+
+1ms 高频推送需要：
+
+```c
+// SEGGER_RTT_Conf.h
+#define BUFFER_SIZE_UP  8192   // 加大 RTT 环形缓冲
+
+// 覆盖时间戳源（可选）
+#define RTT_GET_TICK()  (DWT->CYCCNT / (SystemCoreClock / 1000000))  // μs
+```
+
+放硬件定时器中断里可避免 FreeRTOS 调度抖动：
+
+```c
+void TIM2_IRQHandler(void) {
+    if (__HAL_TIM_GET_FLAG(&htim2, TIM_FLAG_UPDATE)) {
+        __HAL_TIM_CLEAR_FLAG(&htim2, TIM_FLAG_UPDATE);
+        RTT_Watch_Update();
+    }
+}
+```
+
+#### 插件侧
+
+1. 展开树视图叶子变量 → 右键 → `Add to Waveform`
+2. 点击 Live Watch 面板标题栏 `▶ Start RTT`
+3. 波形窗口自动弹出，实时绘图
+4. 鼠标滚轮缩放，拖拽平移，`⏯` 暂停，`⬇ CSV` 导出
+
+## 配置项
+
+| 配置 | 类型 | 默认 | 说明 |
+|------|------|------|------|
+| `openocdLiveWatch.port` | number | 50002 | OpenOCD Telnet 端口 |
+| `openocdLiveWatch.elfPath` | string | — | ELF 路径，支持目录自动检测 |
+| `openocdLiveWatch.pollInterval` | number | 200 | Telnet 轮询间隔 (ms) |
+| `openocdLiveWatch.adapterSpeed` | number | 0 | SWD 时钟 (kHz)，0=不改动 |
+| `openocdLiveWatch.rtt.enabled` | boolean | true | 是否启用 RTT 通道 |
+| `openocdLiveWatch.rtt.pollInterval` | number | 1 | OpenOCD RTT 轮询间隔 (ms) |
+| `openocdLiveWatch.rtt.serverPort` | number | 50003 | RTT TCP 服务器端口 |
+| `openocdLiveWatch.rtt.waveformMaxPoints` | number | 5000 | 波形每变量最大缓存点 (100-50000) |
+
+## 命令
+
+| 命令 | 说明 |
 |------|------|
-| **右键添加** | 编辑器选中变量名 → 右键 → **Add to Live Watch** |
-| **拖拽添加** | 选中变量名 → 拖拽到左侧 **Live Watch** 面板 |
-| **手动添加** | 点击面板标题栏的 **+** 按钮 → 输入变量名 |
+| `OpenOCD: Start Live Watch` | 启动 Telnet 监控 |
+| `OpenOCD: Start RTT Channel` | 手动启动 RTT 通道 |
+| `OpenOCD: RTT Waveform` | 打开/切换波形窗口 |
+| `OpenOCD: Load Variables Offline` | 离线加载变量列表（无需调试会话） |
+| `Add to Waveform` | 右键叶子变量加入波形 |
+| `Add to Live Watch` | 右键变量名加入监控 |
+| `Edit Value` | 修改变量内存值 |
 
-### 4. 展开查看
+## RTT 数据格式
 
-点击结构体/数组左侧的 `▸` 展开子成员。展开的成员自动加入实时监控，收回后自动停止。
+```
+TS:1234567890              ← MCU 时间戳 (ms)
+LW:g_counter=42            ← 变量名=值
+LW:g_voltage=3.300000      ← 浮点
+LW:g_state=1               ← 枚举/整数
+```
 
-### 5. 修改数据
+固件侧默认用 `HAL_GetTick()`，可在编译选项中覆盖：
 
-点击变量右侧的 **✏️** 图标，输入新值可直接修改 MCU 内存。
-
-### 6. 团队协作
-
-监控变量保存在 `.vscode/openocd-watch.json` 中。建议将该文件加入 `.gitignore`（个人变量列表），或提交到仓库（团队共享变量列表）。
-
-## 面板操作一览
-
-| 图标 | 操作 | 说明 |
-|------|------|------|
-| `+` | 添加变量 | 手动输入全局变量名 |
-| ✏️ | 编辑值 | 修改当前变量的内存值 |
-| 🗑️ | 删除变量 | 移除变量，同时从持久化列表清除 |
+```c
+#define RTT_GET_TICK() (xTaskGetTickCount() * portTICK_PERIOD_MS)
+```
 
 ## 支持的类型
 
-| C 类型 | 显示 | 说明 |
+| C 类型 | 显示 | 备注 |
 |--------|------|------|
-| `int` / `int32_t` | 十进制（有符号） | 自动符号扩展 |
-| `uint32_t` / `unsigned int` | 十进制（无符号） | |
-| `short` / `int16_t` | 十进制（有符号） | 自动符号扩展 |
-| `uint16_t` | 十进制（无符号） | |
-| `int8_t` | 十进制（有符号） | 自动符号扩展 |
-| `uint8_t` | 十进制（无符号） | |
-| `float` | 6 位有效数字 | 去尾随零，`0` 不显示 `-0` |
-| `enum` | `值 [枚举名]` | 自动映射枚举值 |
-| `struct` / `union` | 可展开 | 支持嵌套和 `typedef` |
-| `array` | 可展开（最多 100 项） | 数组索引显示 |
-| `pointer` | 自动解引用 | 指针指向的类型可展开 |
+| `int`/`int32_t` | 有符号十进制 | 自动符号扩展 |
+| `uint32_t` | 无符号十进制 | |
+| `short`/`int16_t` | 有符号十进制 | |
+| `uint16_t` | 无符号十进制 | |
+| `int8_t` | 有符号十进制 | |
+| `uint8_t` | 无符号十进制 | |
+| `float` | 6 位有效数字 | 去尾随零 |
+| `enum` | `值 [枚举名]` | 自动映射 |
+| `struct`/`union` | 可递归展开 | 支持 packed、typedef |
+| `array` | 可展开 (最多 100) | |
+| `pointer` | 自动解引用 | 指向类型可展开 |
 
-## 已知问题
+## 已知限制
 
-- 变量名不能包含 `[` `]`（数组元素请添加数组名后展开查看）
-- 函数指针成员在结构体展开时自动过滤（不可读取）
-- 如变量始终显示 "Not Found"，请确认 ELF 文件包含调试信息（编译时带 `-g` 选项）
-- `double` 类型暂不支持（跨 8 字节读取需特殊处理）
+- 变量名不能包含 `[` `]`（数组元素请展开数组名查看）
+- `double` 暂不支持
+- RTT 需要固件编译链接 `SEGGER_RTT`
+- DAP 通道暂不可用（cortex-debug 的 GDB 通道不支持目标运行时读内存）
 
-## Release Notes
+## 故障排查
 
-### 1.0.3
-
-- **持久化隔离** — 变量列表从 `settings.json` 迁移至 `.vscode/openocd-watch.json`，不再污染工作区配置
-- 新增 `pollInterval` 配置项，轮询间隔可设（最低 50ms，默认 200ms）
-- 新增有符号类型符号扩展，`short` / `int16_t` 负数正常显示
-- 新增浮点数优化显示（6 位有效数字，去尾随零）
-- 优化结构体解析：支持嵌套 packed 结构体、typedef 别名展开
-- 优化 `extractBytes` 修复负数 float 的 hex 截断问题
-- 优化监控策略：仅查询已展开节点的叶子变量，收回后自动停止
-- 优化通信：4 字节对齐地址去重合并，批量命令一次写入
-- 优化刷新：50ms 防抖避免 TCP 分包导致连续重绘
-- 优化轮询：大量变量自动分批查询（每周期最多 30 个地址）
-
-### 1.0.2
-
-- 新增指针链表支持
-- 优化通信逻辑
-
-### 1.0.1
-
-- ELF 文件自动检测（目录下自动选最新 `.elf`/`.out`）
-- 初步稳定版本
-
-### 1.0.0
-
-- 初始版本
-- 基于 OpenOCD Telnet 的实时数据传输
-- GDB 符号解析：数据类型、结构体、枚举
-- 右键菜单添加、拖拽添加、数据编辑与持久化存储
+| 现象 | 可能原因 | 解决 |
+|------|----------|------|
+| 波形不更新 | 没点 `▶ Start RTT` | 手动点击启动 |
+| 波形显示"等待数据" | 固件未调用 `RTT_Watch_Update()` | 检查 `main()` 或中断 |
+| RTT 3 秒超时 | 固件未重新编译 | `make clean && make` |
+| 波形出现阶梯 | 两次推送间隔 > 200ms | 自动断开连线，正常 |
+| 高频时丢数据 | `BUFFER_SIZE_UP` 太小 | 改 SEGGER_RTT_Conf.h → 8192 |
+| Telnet 正常但变量不更新 | ELF 无调试信息 | 编译加 `-g` |
+| 点击多次 RTT 启动后波形乱 | 旧连接未清理 | 点击时自动清缓存 |
 
 ## 构建
 
@@ -163,7 +223,3 @@ npm run compile
 ## License
 
 MIT
-
----
-
-**Enjoy!** 如果你在使用过程中有任何建议或发现 Bug，欢迎提交 Issue。
