@@ -116,6 +116,29 @@ static int parse_remote_data(uint8_t* rx_data, VTM_RemoteData* remote_data) {
 	remote_data->left_stick_v  -= RC_CH_VALUE_OFFSET;
 	remote_data->left_stick_h  -= RC_CH_VALUE_OFFSET;
     remote_data->dial -= RC_CH_VALUE_OFFSET;
+	if(is_NewRemote)
+	{
+		rc_ctrl.rc.ch[0] = -remote_data->right_stick_h;
+		rc_ctrl.rc.ch[1] = -remote_data->right_stick_v;
+		rc_ctrl.rc.ch[2] = remote_data->left_stick_h;
+		rc_ctrl.rc.ch[3] = remote_data->right_stick_v;
+		if(remote_data->mode_switch == 2){
+			rc_ctrl.rc.s[0] = 1;
+			rc_ctrl.rc.s[1] = 3;
+		}else if(remote_data->mode_switch == 1){
+			rc_ctrl.rc.s[0] = 1;
+			rc_ctrl.rc.s[1] = 2;
+		}else{
+			rc_ctrl.rc.s[0] = 2;
+			rc_ctrl.rc.s[1] = 2;
+		}
+		remote_data->keyboard = rc_ctrl.key.v;
+		remote_data->mouse_x = rc_ctrl.mouse.x;
+		remote_data->mouse_y = rc_ctrl.mouse.y;
+		remote_data->mouse_z = rc_ctrl.mouse.z;
+		remote_data->mouse_left = rc_ctrl.mouse.press_l;
+		remote_data->mouse_right = rc_ctrl.mouse.press_r;
+	}
     return 0;
    
 }

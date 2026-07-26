@@ -1,3 +1,4 @@
+#include "DIY_Remote/DIY_Remote.h"
 #include "Bsp_DBUS/uart_bsp.h"
 #include "string.h"
 #include "usart.h"
@@ -115,7 +116,8 @@ static int16_t RC_abs(int16_t value)
 
 static void SBUS_TO_RC(volatile const uint8_t *sbus_buf, RC_ctrl_t *rc_ctrl)
 {
-    if (sbus_buf == NULL || rc_ctrl == NULL)
+    
+    if (sbus_buf == NULL || rc_ctrl == NULL || is_NewRemote)
     {
         return;
     }
