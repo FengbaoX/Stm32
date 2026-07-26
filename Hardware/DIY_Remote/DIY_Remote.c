@@ -2,6 +2,7 @@
 #include "usart.h"
 #include "Bsp_DBUS/uart_bsp.h"
 #include "Protocol/protocol.h"
+#include "RS485/RS485.h"
 
 static int parse_remote_data(uint8_t* rx_data, VTM_RemoteData* remote_data);
 static int SBUS_TO_mt6816(uint8_t* rx_data, DIY_Rommte_StructDef* remote_data);
@@ -47,6 +48,7 @@ void Remote_CtrlCallback()
 	if(DIY_Remote_Data[DIY_Remote_Status][0] == 0xA9 && DIY_Remote_Data[DIY_Remote_Status][1] == 0x53)
 	{
 		parse_remote_data(DIY_Remote_Data[DIY_Remote_Status], &vtm_CTRL);
+		RS485_1_Send();
 	}
 	
 	else if(DIY_Remote_Data[DIY_Remote_Status][0] == 0xA5)
@@ -68,6 +70,7 @@ static int parse_remote_data(uint8_t* rx_data, VTM_RemoteData* remote_data) {
     if (rx_data[0] != 0xA9 || rx_data[1] != 0x53) {
         return -1; // ֡ͷ
     }
+	Last_Button_Flag = rc_ctrl.key.v;
 	remote_data->header1 = rx_data[0];
 	remote_data->header2 = rx_data[1];
     
@@ -118,27 +121,32 @@ static int parse_remote_data(uint8_t* rx_data, VTM_RemoteData* remote_data) {
     remote_data->dial -= RC_CH_VALUE_OFFSET;
 	if(is_NewRemote)
 	{
-		rc_ctrl.rc.ch[0] = -remote_data->right_stick_h;
-		rc_ctrl.rc.ch[1] = -remote_data->right_stick_v;
+		rc_ctrl.rc.ch[0] = remote_data->right_stick_h;
+		rc_ctrl.rc.ch[1] = remote_data->right_stick_v;
 		rc_ctrl.rc.ch[2] = remote_data->left_stick_h;
-		rc_ctrl.rc.ch[3] = remote_data->right_stick_v;
+		rc_ctrl.rc.ch[3] = remote_data->left_stick_v;
+		rc_ctrl.rc.ch[4] = remote_data->dial;
 		if(remote_data->mode_switch == 2){
 			rc_ctrl.rc.s[0] = 1;
 			rc_ctrl.rc.s[1] = 3;
 		}else if(remote_data->mode_switch == 1){
-			rc_ctrl.rc.s[0] = 1;
-			rc_ctrl.rc.s[1] = 2;
+			rc_ctrl.rc.s[0] = 3;
+			rc_ctrl.rc.s[1] = 3;
 		}else{
 			rc_ctrl.rc.s[0] = 2;
 			rc_ctrl.rc.s[1] = 2;
 		}
-		remote_data->keyboard = rc_ctrl.key.v;
-		remote_data->mouse_x = rc_ctrl.mouse.x;
-		remote_data->mouse_y = rc_ctrl.mouse.y;
-		remote_data->mouse_z = rc_ctrl.mouse.z;
-		remote_data->mouse_left = rc_ctrl.mouse.press_l;
-		remote_data->mouse_right = rc_ctrl.mouse.press_r;
+		rc_ctrl.key.v  = remote_data->keyboard;
+		rc_ctrl.mouse.x = remote_data->mouse_x;
+		rc_ctrl.mouse.y = remote_data->mouse_y;
+		rc_ctrl.mouse.z = remote_data->mouse_z;
+		rc_ctrl.mouse.press_l = remote_data->mouse_left;
+		rc_ctrl.mouse.press_r = remote_data->mouse_right;
 	}
+		RC_MODE_CONTROL();
+		Key_Counter_Update();
+		Mouse_Update();
+
     return 0;
    
 }

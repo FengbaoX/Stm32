@@ -160,6 +160,7 @@ typedef struct {
 //#define    IF_KEY_PRESSED_KEYPAD1   ( (rc_ctrl.key.v & KEY_PRESSED_OFFSET_KEYPAD1) != 0 )
 void Key_Counter_Update(void);
 void Mouse_Update(void);
+void RC_MODE_CONTROL(void);
 void Set_Key_Max_Count(uint8_t key_ID, uint16_t max_count, uint8_t auto_reset);
 void remote_control_init(void);
 void RC_IdleCallback(void);
@@ -170,6 +171,7 @@ extern rc_mode_t Infantry_Mode;
 extern uint16_t Botton_Flag;
 extern int8_t Mouse_Count;
 extern Key_Counter_t Key_Counter;
-extern volatile uint8_t current_rx_buf_index; 	
+extern volatile uint8_t current_rx_buf_index; 
+extern uint16_t Last_Button_Flag;	
 #endif /*__UART_BSP_H__ */
 

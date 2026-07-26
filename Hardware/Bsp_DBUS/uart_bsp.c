@@ -16,7 +16,6 @@ volatile uint8_t current_rx_buf_index = 0; 	//当前使用的缓冲区索引
 static int16_t RC_abs(int16_t value);
 // 遥控器数据处理函数
 static void SBUS_TO_RC(volatile const uint8_t *sbus_buf, RC_ctrl_t *rc_ctrl);
-static void RC_MODE_CONTROL(void);
 static void RC_restart(uint16_t dma_buf_num)
 {
     HAL_UART_DMAStop(&huart5);
@@ -149,8 +148,10 @@ static void SBUS_TO_RC(volatile const uint8_t *sbus_buf, RC_ctrl_t *rc_ctrl)
 
 // 空闲中断回调函数，切换缓冲区并处理数据
 void RC_IdleCallback(void) {
-	SBUS_TO_RC(SBUS_rx_buf[current_rx_buf_index], &rc_ctrl);
-	RS485_1_Send();
+    if(!is_NewRemote){
+	    SBUS_TO_RC(SBUS_rx_buf[current_rx_buf_index], &rc_ctrl);
+	    RS485_1_Send();
+    }
     current_rx_buf_index = !current_rx_buf_index; // 切换缓冲区
 	HAL_UART_Receive_DMA(&huart5, SBUS_rx_buf[current_rx_buf_index], RC_FRAME_LENGTH);
 }

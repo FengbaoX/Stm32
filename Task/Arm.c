@@ -223,7 +223,6 @@ void PC_Reset(void)
 {
 	Key_Counter.counter[6] = 0;
 	Key_Counter.counter[8] = 0;
-	Key_Counter.counter[9] = 0;
 	Key_Counter.counter[10] = 0;
 	Key_Counter.counter[11] = 0;
 	Key_Counter.counter[12] = 0;
