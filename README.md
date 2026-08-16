@@ -36,12 +36,18 @@
 ### 波形窗口（RTT）
 
 - MCU 主动推送数据，微秒级延迟
-- 实时 Canvas 折线图，支持多变量叠加
-- **时间轴** — X 轴显示 MCU 端时间戳
-- **缩放平移** — 滚轮缩放，拖拽平移
-- **鼠标游标** — 鼠标悬停显示精确值和时戳
+- 实时 Canvas 折线图，**绘图/显示风格对齐 SerialWork 上位机**（QCustomPlot 风格）
+- **时间轴** — X 轴 `时间 (ms)`，自动跟随最新数据滚动窗口（窗口宽度可调）
+- **自动缩放** — Y 轴自动缩放（5% 边距），可关闭后手动查看
+- **十字光标** — 鼠标悬停显示红色虚线 crosshair + X/Y 读数，移出隐藏
+- **通道管理** — SerialWork HSV 配色、点击通道标签显示/隐藏、实时值标签（3 位小数）
+- **双击标记** — 在图上打点标注，可一键清除
+- **PPS 显示** — 右下角实时显示数据包速率
+- **缩放平移** — 滚轮缩放（以光标为中心），拖拽平移（关闭自动跟随时）
+- **刷新间隔可调** — 工具栏「刷新」下拉框实时切换推送间隔（16/33/50/100/200/500ms），或改设置 `rtt.waveformRefreshMs`
 - **暂停/继续** — 冻结波形分析，后台持续缓存
-- **CSV 导出** — 一键下载完整数据集
+- **清除数据 / 清除标记** — 一键重置
+- **CSV 导出** — 第一列 `Time(ms)`，与 SerialWork 一致
 - **固件配置自动生成** — 插件输出 `rtt-watch.h`，固件 `#include` 即可
 
 ## 系统要求
@@ -116,8 +122,8 @@ CFLAGS += -I.openocd-live-watch
 // SEGGER_RTT_Conf.h
 #define BUFFER_SIZE_UP  8192   // 加大 RTT 环形缓冲
 
-// 覆盖时间戳源（可选）
-#define RTT_GET_TICK()  (DWT->CYCCNT / (SystemCoreClock / 1000000))  // μs
+// 覆盖时间戳源（可选，注意 TS: 单位必须是毫秒 ms）
+#define RTT_GET_TICK()  ((uint32_t)((uint64_t)DWT->CYCCNT * 1000 / SystemCoreClock))  // ms
 ```
 
 放硬件定时器中断里可避免 FreeRTOS 调度抖动：
@@ -137,6 +143,7 @@ void TIM2_IRQHandler(void) {
 2. 点击 Live Watch 面板标题栏 `▶ Start RTT`
 3. 波形窗口自动弹出，实时绘图
 4. 鼠标滚轮缩放，拖拽平移，`⏯` 暂停，`⬇ CSV` 导出
+5. 波形卡顿/不流畅时，用工具栏「刷新」下拉框调小间隔（如 33ms/50ms），或在设置里改 `openocdLiveWatch.rtt.waveformRefreshMs`
 
 ## 配置项
 
@@ -150,6 +157,7 @@ void TIM2_IRQHandler(void) {
 | `openocdLiveWatch.rtt.pollInterval` | number | 1 | OpenOCD RTT 轮询间隔 (ms) |
 | `openocdLiveWatch.rtt.serverPort` | number | 50003 | RTT TCP 服务器端口 |
 | `openocdLiveWatch.rtt.waveformMaxPoints` | number | 5000 | 波形每变量最大缓存点 (100-50000) |
+| `openocdLiveWatch.rtt.waveformRefreshMs` | number | 100 | 波形刷新推送间隔 (ms)，越小越流畅，受数据到达率限制 (16-1000) |
 
 ## 命令
 
@@ -166,11 +174,14 @@ void TIM2_IRQHandler(void) {
 ## RTT 数据格式
 
 ```
-TS:1234567890              ← MCU 时间戳 (ms)
+TS:1234567890              ← MCU 时间戳，单位必须是毫秒 (ms)
 LW:g_counter=42            ← 变量名=值
 LW:g_voltage=3.300000      ← 浮点
 LW:g_state=1               ← 枚举/整数
 ```
+
+> 时间戳 `TS:` 单位固定为毫秒。若自定义 `RTT_GET_TICK()`，请确保返回毫秒值。
+> 插件侧自动将时间轴显示为相对时间（相对当前窗口起点），CSV 导出 `t_rel_s`（相对首采样点的秒数）。
 
 固件侧默认用 `HAL_GetTick()`，可在编译选项中覆盖：
 
@@ -188,7 +199,12 @@ LW:g_state=1               ← 枚举/整数
 | `uint16_t` | 无符号十进制 | |
 | `int8_t` | 有符号十进制 | |
 | `uint8_t` | 无符号十进制 | |
+| `int64_t`/`long long` | 有符号十进制 | 跨两个 32 位字读取 |
+| `uint64_t`/`unsigned long long` | 无符号十进制 | 跨两个 32 位字读取 |
 | `float` | 6 位有效数字 | 去尾随零 |
+| `double` | 9 位有效数字 | 树视图（Telnet）支持 |
+| `char`/`signed char` | `数值 '字符'` | 可打印字符附带显示 |
+| `bool`/`_Bool` | `true`/`false` | |
 | `enum` | `值 [枚举名]` | 自动映射 |
 | `struct`/`union` | 可递归展开 | 支持 packed、typedef |
 | `array` | 可展开 (最多 100) | |
@@ -197,7 +213,7 @@ LW:g_state=1               ← 枚举/整数
 ## 已知限制
 
 - 变量名不能包含 `[` `]`（数组元素请展开数组名查看）
-- `double` 暂不支持
+- `double`/64 位整数在 RTT 波形中暂不支持（固件侧 `rtt_watch_service.c` 按 32 位读取），但树视图（Telnet）可正常显示与修改
 - RTT 需要固件编译链接 `SEGGER_RTT`
 - DAP 通道暂不可用（cortex-debug 的 GDB 通道不支持目标运行时读内存）
 

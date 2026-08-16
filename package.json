@@ -167,6 +167,13 @@
           "minimum": 100,
           "maximum": 50000,
           "description": "波形每变量最大缓存点数"
+        },
+        "openocdLiveWatch.rtt.waveformRefreshMs": {
+          "type": "number",
+          "default": 100,
+          "minimum": 16,
+          "maximum": 1000,
+          "description": "波形 WebView 刷新推送间隔 (ms)，越小越流畅（受数据到达率限制），也可在波形窗口工具栏实时切换"
         }
       }
     }
