@@ -237,8 +237,7 @@ static void RC_ARMctrl(void) {
 			arm_ctrl.Yaw_offest -= rc_ctrl.rc.ch[2] / 330000.0f;
 			Chassis_mode =  Chassis_Normal_Mood;
 			PC_Reset();
-		}
-		else if (Infantry_Mode == Arm_mode) {
+		}else if (Infantry_Mode == Arm_mode) {
 			Arm_Kinematic.T_X += rc_ctrl.rc.ch[0] / 33000.0f;
 			Arm_Kinematic.T_Y += rc_ctrl.rc.ch[1] / 33000.0f;
 			Arm_Kinematic.T_Z += rc_ctrl.rc.ch[3] / 33000.0f;
@@ -246,8 +245,7 @@ static void RC_ARMctrl(void) {
 			SET_Angle(NULL, Arm_Kinematic.Angle1, -Arm_Kinematic.Angle2, -Arm_Kinematic.Angle3, Arm_Kinematic.Angle4, -Arm_Kinematic.Angle5, Arm_Kinematic.Angle6);
 			Key_Counter.counter[9] = 1;
 			PC_Reset();
-		} 
-		else if(Infantry_Mode == Follow_mode){
+		}else if(Infantry_Mode == Follow_mode){
 			arm_ctrl.Yaw_offest = INS.Yaw.Angle * Angle_To_pi;
 			if(rc_ctrl.rc.ch[4]>600){
 				Chassis_mode = Dipa_mode;
@@ -262,8 +260,9 @@ static void RC_ARMctrl(void) {
 			}
 			Key_Counter.counter[9] = 1;
 			PC_Reset();
-		}
-		else if (Infantry_Mode == PC_Control) {
+		}else if(Infantry_Mode == Check_mode){
+			
+		}else if (Infantry_Mode == PC_Control) {
 				arm_ctrl.Gimbal_Pitch_T -= rc_ctrl.mouse.y / 3300.0f;
 			//左键控制云台yaw轴
 			if(IF_MOUSE_PRESSED_LEFT){
@@ -295,7 +294,8 @@ static void RC_ARMctrl(void) {
 								if(Key_Counter.counter[12] == 0)
 								SET_Angle(NULL, 0, 0.25f, -0.40f, 0, 0, 0);
                 arm_ctrl.Arm_perferFlag = 1;				
-            } else if (Key_Counter.counter[8] == 2) {
+            } 
+			else if (Key_Counter.counter[8] == 2) {
                 arm_ctrl.joints[0].set_pos = mapping_joints.Ref_Angle[0] - arm_ctrl.joints[0].offset;
                 arm_ctrl.joints[1].set_pos = -mapping_joints.Ref_Angle[1] + arm_ctrl.joints[1].offset;
                 arm_ctrl.joints[2].set_pos = mapping_joints.Ref_Angle[2] - arm_ctrl.joints[2].offset;
@@ -303,7 +303,8 @@ static void RC_ARMctrl(void) {
                 arm_ctrl.joints[4].set_pos = -Arm_Kinematic.Angle5;
                 arm_ctrl.joints[5].set_pos = Arm_Kinematic.Angle6 - arm_ctrl.joints[5].offset;
 								arm_ctrl.Arm_perferFlag = 1;
-            } else {
+            } 
+			else {
 								Key_Counter.counter[12] = 0;
 								arm_ctrl.Gimbal_YawTarget = 0;
                 SET_Angle(NULL, 0, 0.16f, 0, 0, 0, 0);
@@ -426,7 +427,8 @@ static void RC_ARMctrl(void) {
 							break;
 
 					}
-				}else{
+				}
+				else{
 					One_key_Flag = 0;
 					Key_Counter.counter[12] = 0;
 					One_key_Time = DWT_GetTimeline_ms();
@@ -461,6 +463,9 @@ static void RC_ARMctrl(void) {
 					Chassis_mode = Track_Mood;
 //					Key_Counter.counter[14] = 0;
 					Key_Counter.counter[15] = 0;
+				}else{
+					Key_Counter.counter[10] = 0;
+					Key_Counter.counter[15] = 0;
 				}
 			}
 			else if(!Key_Counter.counter[9])
@@ -468,9 +473,7 @@ static void RC_ARMctrl(void) {
 				Chassis_mode = Chassis_Normal_Mood;
 				Key_Counter.counter[10] = 0;
 				Key_Counter.counter[15] = 0;
-			}
-			else
-			{
+			}else{
 				// 当前处于特殊模式：只有当前模式的标志位变回 0，才能退回 Normal
 				// 退回前，持续清零其他所有按键的 counter，实现跨模式完全屏蔽
 				if (Chassis_mode == C_Mood)

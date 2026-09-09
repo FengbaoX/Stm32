@@ -130,8 +130,8 @@ static int parse_remote_data(uint8_t* rx_data, VTM_RemoteData* remote_data) {
 			rc_ctrl.rc.s[0] = 1;
 			rc_ctrl.rc.s[1] = 3;
 		}else if(remote_data->mode_switch == 1){
-			rc_ctrl.rc.s[0] = 3;
-			rc_ctrl.rc.s[1] = 3;
+			rc_ctrl.rc.s[0] = 1;
+			rc_ctrl.rc.s[1] = 2;
 		}else{
 			rc_ctrl.rc.s[0] = 2;
 			rc_ctrl.rc.s[1] = 2;

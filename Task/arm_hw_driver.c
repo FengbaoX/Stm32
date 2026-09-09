@@ -56,7 +56,7 @@ void Damiao_Send(void *argument) {
     CanFD2_FilterConfig();
     CanFD3_FilterConfig();
     for(;;) {
-        if (Infantry_Mode != No_Force_mode) {
+        if (Infantry_Mode != No_Force_mode&&Infantry_Mode != Check_mode) {
             Damiao_Enable();
             Gimbal_Pitch_Set(arm_ctrl.Gimbal_Pitch_T);
 			

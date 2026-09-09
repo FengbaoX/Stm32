@@ -1,6 +1,6 @@
-set(CMAKE_HOST_SYSTEM "Linux-7.0.0-28-generic")
+set(CMAKE_HOST_SYSTEM "Linux-7.0.0-31-generic")
 set(CMAKE_HOST_SYSTEM_NAME "Linux")
-set(CMAKE_HOST_SYSTEM_VERSION "7.0.0-28-generic")
+set(CMAKE_HOST_SYSTEM_VERSION "7.0.0-31-generic")
 set(CMAKE_HOST_SYSTEM_PROCESSOR "x86_64")
 
 include("/home/xch/桌面/linux/Engneer_H7_Up/cmake/gcc-arm-none-eabi.cmake")

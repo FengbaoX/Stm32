@@ -20,8 +20,18 @@ events:
     names:
       - "uname"
     candidate_directories:
+      - "/opt/ros/lyrical/opt/gz_math_vendor/bin/"
+      - "/opt/ros/lyrical/opt/gz_math_vendor/sbin/"
+      - "/opt/ros/lyrical/opt/gz_math_vendor/"
+      - "/opt/ros/lyrical/opt/gz_utils_vendor/bin/"
+      - "/opt/ros/lyrical/opt/gz_utils_vendor/sbin/"
+      - "/opt/ros/lyrical/opt/gz_utils_vendor/"
+      - "/opt/ros/lyrical/opt/gz_cmake_vendor/bin/"
+      - "/opt/ros/lyrical/opt/gz_cmake_vendor/sbin/"
+      - "/opt/ros/lyrical/opt/gz_cmake_vendor/"
+      - "/opt/ros/lyrical/bin/"
+      - "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/"
       - "/home/xch/.npm-global/bin/"
-      - "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/"
       - "/home/xch/.local/bin/"
       - "/usr/local/sbin/"
       - "/usr/local/bin/"
@@ -32,18 +42,34 @@ events:
       - "/usr/games/"
       - "/usr/local/games/"
       - "/snap/bin/"
+      - "/home/xch/.fishros/bin/"
     searched_directories:
+      - "/opt/ros/lyrical/opt/gz_math_vendor/bin/uname"
+      - "/opt/ros/lyrical/opt/gz_math_vendor/sbin/uname"
+      - "/opt/ros/lyrical/opt/gz_math_vendor/uname"
+      - "/opt/ros/lyrical/opt/gz_utils_vendor/bin/uname"
+      - "/opt/ros/lyrical/opt/gz_utils_vendor/sbin/uname"
+      - "/opt/ros/lyrical/opt/gz_utils_vendor/uname"
+      - "/opt/ros/lyrical/opt/gz_cmake_vendor/bin/uname"
+      - "/opt/ros/lyrical/opt/gz_cmake_vendor/sbin/uname"
+      - "/opt/ros/lyrical/opt/gz_cmake_vendor/uname"
+      - "/opt/ros/lyrical/bin/uname"
+      - "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/uname"
       - "/home/xch/.npm-global/bin/uname"
-      - "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/uname"
       - "/home/xch/.local/bin/uname"
       - "/usr/local/sbin/uname"
       - "/usr/local/bin/uname"
       - "/usr/sbin/uname"
     found: "/usr/bin/uname"
     search_context:
+      ENV{CMAKE_PREFIX_PATH}:
+        - "/opt/ros/lyrical/opt/gz_math_vendor"
+        - "/opt/ros/lyrical/opt/gz_utils_vendor"
+        - "/opt/ros/lyrical/opt/gz_cmake_vendor"
       ENV{PATH}:
+        - "/opt/ros/lyrical/bin"
+        - "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin"
         - "/home/xch/.npm-global/bin"
-        - "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin"
         - "/home/xch/.local/bin"
         - "/usr/local/sbin"
         - "/usr/local/bin"
@@ -55,6 +81,7 @@ events:
         - "/usr/local/games"
         - "/snap/bin"
         - "/snap/bin"
+        - "/home/xch/.fishros/bin/"
   -
     kind: "message-v1"
     backtrace:
@@ -62,7 +89,7 @@ events:
       - "CMakeLists.txt:28 (project)"
     message: |
       The target system is: Generic -  - arm
-      The host system is: Linux - 7.0.0-28-generic - x86_64
+      The host system is: Linux - 7.0.0-31-generic - x86_64
   -
     kind: "find-v1"
     backtrace:
@@ -84,8 +111,18 @@ events:
       - "ninja"
       - "samu"
     candidate_directories:
+      - "/opt/ros/lyrical/opt/gz_math_vendor/bin/"
+      - "/opt/ros/lyrical/opt/gz_math_vendor/sbin/"
+      - "/opt/ros/lyrical/opt/gz_math_vendor/"
+      - "/opt/ros/lyrical/opt/gz_utils_vendor/bin/"
+      - "/opt/ros/lyrical/opt/gz_utils_vendor/sbin/"
+      - "/opt/ros/lyrical/opt/gz_utils_vendor/"
+      - "/opt/ros/lyrical/opt/gz_cmake_vendor/bin/"
+      - "/opt/ros/lyrical/opt/gz_cmake_vendor/sbin/"
+      - "/opt/ros/lyrical/opt/gz_cmake_vendor/"
+      - "/opt/ros/lyrical/bin/"
+      - "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/"
       - "/home/xch/.npm-global/bin/"
-      - "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/"
       - "/home/xch/.local/bin/"
       - "/usr/local/sbin/"
       - "/usr/local/bin/"
@@ -96,13 +133,44 @@ events:
       - "/usr/games/"
       - "/usr/local/games/"
       - "/snap/bin/"
+      - "/home/xch/.fishros/bin/"
     searched_directories:
+      - "/opt/ros/lyrical/opt/gz_math_vendor/bin/ninja-build"
+      - "/opt/ros/lyrical/opt/gz_math_vendor/bin/ninja"
+      - "/opt/ros/lyrical/opt/gz_math_vendor/bin/samu"
+      - "/opt/ros/lyrical/opt/gz_math_vendor/sbin/ninja-build"
+      - "/opt/ros/lyrical/opt/gz_math_vendor/sbin/ninja"
+      - "/opt/ros/lyrical/opt/gz_math_vendor/sbin/samu"
+      - "/opt/ros/lyrical/opt/gz_math_vendor/ninja-build"
+      - "/opt/ros/lyrical/opt/gz_math_vendor/ninja"
+      - "/opt/ros/lyrical/opt/gz_math_vendor/samu"
+      - "/opt/ros/lyrical/opt/gz_utils_vendor/bin/ninja-build"
+      - "/opt/ros/lyrical/opt/gz_utils_vendor/bin/ninja"
+      - "/opt/ros/lyrical/opt/gz_utils_vendor/bin/samu"
+      - "/opt/ros/lyrical/opt/gz_utils_vendor/sbin/ninja-build"
+      - "/opt/ros/lyrical/opt/gz_utils_vendor/sbin/ninja"
+      - "/opt/ros/lyrical/opt/gz_utils_vendor/sbin/samu"
+      - "/opt/ros/lyrical/opt/gz_utils_vendor/ninja-build"
+      - "/opt/ros/lyrical/opt/gz_utils_vendor/ninja"
+      - "/opt/ros/lyrical/opt/gz_utils_vendor/samu"
+      - "/opt/ros/lyrical/opt/gz_cmake_vendor/bin/ninja-build"
+      - "/opt/ros/lyrical/opt/gz_cmake_vendor/bin/ninja"
+      - "/opt/ros/lyrical/opt/gz_cmake_vendor/bin/samu"
+      - "/opt/ros/lyrical/opt/gz_cmake_vendor/sbin/ninja-build"
+      - "/opt/ros/lyrical/opt/gz_cmake_vendor/sbin/ninja"
+      - "/opt/ros/lyrical/opt/gz_cmake_vendor/sbin/samu"
+      - "/opt/ros/lyrical/opt/gz_cmake_vendor/ninja-build"
+      - "/opt/ros/lyrical/opt/gz_cmake_vendor/ninja"
+      - "/opt/ros/lyrical/opt/gz_cmake_vendor/samu"
+      - "/opt/ros/lyrical/bin/ninja-build"
+      - "/opt/ros/lyrical/bin/ninja"
+      - "/opt/ros/lyrical/bin/samu"
+      - "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/ninja-build"
+      - "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/ninja"
+      - "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/samu"
       - "/home/xch/.npm-global/bin/ninja-build"
       - "/home/xch/.npm-global/bin/ninja"
       - "/home/xch/.npm-global/bin/samu"
-      - "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/ninja-build"
-      - "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/ninja"
-      - "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/samu"
       - "/home/xch/.local/bin/ninja-build"
       - "/home/xch/.local/bin/ninja"
       - "/home/xch/.local/bin/samu"
@@ -118,9 +186,14 @@ events:
       - "/usr/bin/ninja-build"
     found: "/usr/bin/ninja"
     search_context:
+      ENV{CMAKE_PREFIX_PATH}:
+        - "/opt/ros/lyrical/opt/gz_math_vendor"
+        - "/opt/ros/lyrical/opt/gz_utils_vendor"
+        - "/opt/ros/lyrical/opt/gz_cmake_vendor"
       ENV{PATH}:
+        - "/opt/ros/lyrical/bin"
+        - "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin"
         - "/home/xch/.npm-global/bin"
-        - "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin"
         - "/home/xch/.local/bin"
         - "/usr/local/sbin"
         - "/usr/local/bin"
@@ -132,6 +205,7 @@ events:
         - "/usr/local/games"
         - "/snap/bin"
         - "/snap/bin"
+        - "/home/xch/.fishros/bin/"
   -
     kind: "find-v1"
     backtrace:
@@ -152,8 +226,18 @@ events:
     names:
       - "arm-none-eabi-gcc"
     candidate_directories:
+      - "/opt/ros/lyrical/opt/gz_math_vendor/bin/"
+      - "/opt/ros/lyrical/opt/gz_math_vendor/sbin/"
+      - "/opt/ros/lyrical/opt/gz_math_vendor/"
+      - "/opt/ros/lyrical/opt/gz_utils_vendor/bin/"
+      - "/opt/ros/lyrical/opt/gz_utils_vendor/sbin/"
+      - "/opt/ros/lyrical/opt/gz_utils_vendor/"
+      - "/opt/ros/lyrical/opt/gz_cmake_vendor/bin/"
+      - "/opt/ros/lyrical/opt/gz_cmake_vendor/sbin/"
+      - "/opt/ros/lyrical/opt/gz_cmake_vendor/"
+      - "/opt/ros/lyrical/bin/"
+      - "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/"
       - "/home/xch/.npm-global/bin/"
-      - "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/"
       - "/home/xch/.local/bin/"
       - "/usr/local/sbin/"
       - "/usr/local/bin/"
@@ -164,13 +248,28 @@ events:
       - "/usr/games/"
       - "/usr/local/games/"
       - "/snap/bin/"
+      - "/home/xch/.fishros/bin/"
     searched_directories:
-      - "/home/xch/.npm-global/bin/arm-none-eabi-gcc"
-    found: "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gcc"
+      - "/opt/ros/lyrical/opt/gz_math_vendor/bin/arm-none-eabi-gcc"
+      - "/opt/ros/lyrical/opt/gz_math_vendor/sbin/arm-none-eabi-gcc"
+      - "/opt/ros/lyrical/opt/gz_math_vendor/arm-none-eabi-gcc"
+      - "/opt/ros/lyrical/opt/gz_utils_vendor/bin/arm-none-eabi-gcc"
+      - "/opt/ros/lyrical/opt/gz_utils_vendor/sbin/arm-none-eabi-gcc"
+      - "/opt/ros/lyrical/opt/gz_utils_vendor/arm-none-eabi-gcc"
+      - "/opt/ros/lyrical/opt/gz_cmake_vendor/bin/arm-none-eabi-gcc"
+      - "/opt/ros/lyrical/opt/gz_cmake_vendor/sbin/arm-none-eabi-gcc"
+      - "/opt/ros/lyrical/opt/gz_cmake_vendor/arm-none-eabi-gcc"
+      - "/opt/ros/lyrical/bin/arm-none-eabi-gcc"
+    found: "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gcc"
     search_context:
+      ENV{CMAKE_PREFIX_PATH}:
+        - "/opt/ros/lyrical/opt/gz_math_vendor"
+        - "/opt/ros/lyrical/opt/gz_utils_vendor"
+        - "/opt/ros/lyrical/opt/gz_cmake_vendor"
       ENV{PATH}:
+        - "/opt/ros/lyrical/bin"
+        - "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin"
         - "/home/xch/.npm-global/bin"
-        - "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin"
         - "/home/xch/.local/bin"
         - "/usr/local/sbin"
         - "/usr/local/bin"
@@ -182,6 +281,7 @@ events:
         - "/usr/local/games"
         - "/snap/bin"
         - "/snap/bin"
+        - "/home/xch/.fishros/bin/"
   -
     kind: "find-v1"
     backtrace:
@@ -208,9 +308,14 @@ events:
       - "/usr/share/cmake-4.2/Modules/"
     found: "/usr/share/cmake-4.2/Modules/CMakeCCompilerId.c.in"
     search_context:
+      ENV{CMAKE_PREFIX_PATH}:
+        - "/opt/ros/lyrical/opt/gz_math_vendor"
+        - "/opt/ros/lyrical/opt/gz_utils_vendor"
+        - "/opt/ros/lyrical/opt/gz_cmake_vendor"
       ENV{PATH}:
+        - "/opt/ros/lyrical/bin"
+        - "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin"
         - "/home/xch/.npm-global/bin"
-        - "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin"
         - "/home/xch/.local/bin"
         - "/usr/local/sbin"
         - "/usr/local/bin"
@@ -222,6 +327,7 @@ events:
         - "/usr/local/games"
         - "/snap/bin"
         - "/snap/bin"
+        - "/home/xch/.fishros/bin/"
   -
     kind: "message-v1"
     backtrace:
@@ -231,24 +337,36 @@ events:
       - "CMakeLists.txt:28 (project)"
     message: |
       Compiling the C compiler identification source file "CMakeCCompilerId.c" failed.
-      Compiler: /opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gcc 
+      Compiler: /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gcc 
       Build flags: -mcpu=cortex-m7;-mfpu=fpv5-d16;-mfloat-abi=hard;-Wall;-fdata-sections;-ffunction-sections;-fstack-usage;-mcpu=cortex-m7;-mfpu=fpv5-d16;-mfloat-abi=hard;-Wall;-fdata-sections;-ffunction-sections;-fstack-usage
       Id flags:  
       
       The output was:
       1
-      /opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/bin/ld: /opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+dp/hard/libc.a(libc_a-exit.o): in function `exit':
+      /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/bin/ld: /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+dp/hard/libc.a(libc_a-exit.o): in function `exit':
       exit.c:(.text.exit+0x14): undefined reference to `_exit'
-      /opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/bin/ld: /opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+dp/hard/libc.a(libc_a-sbrkr.o): in function `_sbrk_r':
-      sbrkr.c:(.text._sbrk_r+0xc): undefined reference to `_sbrk'
-      /opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/bin/ld: /opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+dp/hard/libc.a(libc_a-writer.o): in function `_write_r':
-      writer.c:(.text._write_r+0x14): undefined reference to `_write'
-      /opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/bin/ld: /opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+dp/hard/libc.a(libc_a-closer.o): in function `_close_r':
+      /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/bin/ld: (_exit): Unknown destination type (ARM/Thumb) in /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+dp/hard/libc.a(libc_a-exit.o)
+      exit.c:(.text.exit+0x14): dangerous relocation: unsupported relocation
+      /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/bin/ld: /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+dp/hard/libc.a(libc_a-closer.o): in function `_close_r':
       closer.c:(.text._close_r+0xc): undefined reference to `_close'
-      /opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/bin/ld: /opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+dp/hard/libc.a(libc_a-lseekr.o): in function `_lseek_r':
-      lseekr.c:(.text._lseek_r+0x14): undefined reference to `_lseek'
-      /opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/bin/ld: /opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+dp/hard/libc.a(libc_a-readr.o): in function `_read_r':
-      readr.c:(.text._read_r+0x14): undefined reference to `_read'
+      /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/bin/ld: (_close): Unknown destination type (ARM/Thumb) in /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+dp/hard/libc.a(libc_a-closer.o)
+      closer.c:(.text._close_r+0xc): dangerous relocation: unsupported relocation
+      /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/bin/ld: /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+dp/hard/libc.a(libc_a-lseekr.o): in function `_lseek_r':
+      lseekr.c:(.text._lseek_r+0x12): undefined reference to `_lseek'
+      /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/bin/ld: (_lseek): Unknown destination type (ARM/Thumb) in /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+dp/hard/libc.a(libc_a-lseekr.o)
+      lseekr.c:(.text._lseek_r+0x12): dangerous relocation: unsupported relocation
+      /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/bin/ld: /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+dp/hard/libc.a(libc_a-readr.o): in function `_read_r':
+      readr.c:(.text._read_r+0x12): undefined reference to `_read'
+      /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/bin/ld: (_read): Unknown destination type (ARM/Thumb) in /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+dp/hard/libc.a(libc_a-readr.o)
+      readr.c:(.text._read_r+0x12): dangerous relocation: unsupported relocation
+      /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/bin/ld: /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+dp/hard/libc.a(libc_a-writer.o): in function `_write_r':
+      writer.c:(.text._write_r+0x12): undefined reference to `_write'
+      /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/bin/ld: (_write): Unknown destination type (ARM/Thumb) in /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+dp/hard/libc.a(libc_a-writer.o)
+      writer.c:(.text._write_r+0x12): dangerous relocation: unsupported relocation
+      /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/bin/ld: /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+dp/hard/libc.a(libc_a-sbrkr.o): in function `_sbrk_r':
+      sbrkr.c:(.text._sbrk_r+0xc): undefined reference to `_sbrk'
+      /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/bin/ld: (_sbrk): Unknown destination type (ARM/Thumb) in /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+dp/hard/libc.a(libc_a-sbrkr.o)
+      sbrkr.c:(.text._sbrk_r+0xc): dangerous relocation: unsupported relocation
       collect2: error: ld returned 1 exit status
       
       
@@ -278,9 +396,14 @@ events:
       - "/usr/share/cmake-4.2/Modules/"
     found: "/usr/share/cmake-4.2/Modules/CMakeCCompilerId.c.in"
     search_context:
+      ENV{CMAKE_PREFIX_PATH}:
+        - "/opt/ros/lyrical/opt/gz_math_vendor"
+        - "/opt/ros/lyrical/opt/gz_utils_vendor"
+        - "/opt/ros/lyrical/opt/gz_cmake_vendor"
       ENV{PATH}:
+        - "/opt/ros/lyrical/bin"
+        - "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin"
         - "/home/xch/.npm-global/bin"
-        - "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin"
         - "/home/xch/.local/bin"
         - "/usr/local/sbin"
         - "/usr/local/bin"
@@ -292,6 +415,7 @@ events:
         - "/usr/local/games"
         - "/snap/bin"
         - "/snap/bin"
+        - "/home/xch/.fishros/bin/"
   -
     kind: "message-v1"
     backtrace:
@@ -301,7 +425,7 @@ events:
       - "CMakeLists.txt:28 (project)"
     message: |
       Compiling the C compiler identification source file "CMakeCCompilerId.c" succeeded.
-      Compiler: /opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gcc 
+      Compiler: /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gcc 
       Build flags: -mcpu=cortex-m7;-mfpu=fpv5-d16;-mfloat-abi=hard;-Wall;-fdata-sections;-ffunction-sections;-fstack-usage;-mcpu=cortex-m7;-mfpu=fpv5-d16;-mfloat-abi=hard;-Wall;-fdata-sections;-ffunction-sections;-fstack-usage
       Id flags: -c 
       
@@ -337,7 +461,8 @@ events:
     names:
       - "arm-none-eabi-g++"
     candidate_directories:
-      - "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/"
+      - "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/"
+      - "/opt/ros/lyrical/bin/"
       - "/home/xch/.npm-global/bin/"
       - "/home/xch/.local/bin/"
       - "/usr/local/sbin/"
@@ -349,11 +474,17 @@ events:
       - "/usr/games/"
       - "/usr/local/games/"
       - "/snap/bin/"
-    found: "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-g++"
+      - "/home/xch/.fishros/bin/"
+    found: "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-g++"
     search_context:
+      ENV{CMAKE_PREFIX_PATH}:
+        - "/opt/ros/lyrical/opt/gz_math_vendor"
+        - "/opt/ros/lyrical/opt/gz_utils_vendor"
+        - "/opt/ros/lyrical/opt/gz_cmake_vendor"
       ENV{PATH}:
+        - "/opt/ros/lyrical/bin"
+        - "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin"
         - "/home/xch/.npm-global/bin"
-        - "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin"
         - "/home/xch/.local/bin"
         - "/usr/local/sbin"
         - "/usr/local/bin"
@@ -365,6 +496,7 @@ events:
         - "/usr/local/games"
         - "/snap/bin"
         - "/snap/bin"
+        - "/home/xch/.fishros/bin/"
   -
     kind: "find-v1"
     backtrace:
@@ -386,7 +518,8 @@ events:
       - "arm-none-eabi-ar"
       - "ar"
     candidate_directories:
-      - "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/"
+      - "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/"
+      - "/opt/ros/lyrical/bin/"
       - "/home/xch/.npm-global/bin/"
       - "/home/xch/.local/bin/"
       - "/usr/local/sbin/"
@@ -398,11 +531,17 @@ events:
       - "/usr/games/"
       - "/usr/local/games/"
       - "/snap/bin/"
-    found: "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-ar"
+      - "/home/xch/.fishros/bin/"
+    found: "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-ar"
     search_context:
+      ENV{CMAKE_PREFIX_PATH}:
+        - "/opt/ros/lyrical/opt/gz_math_vendor"
+        - "/opt/ros/lyrical/opt/gz_utils_vendor"
+        - "/opt/ros/lyrical/opt/gz_cmake_vendor"
       ENV{PATH}:
+        - "/opt/ros/lyrical/bin"
+        - "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin"
         - "/home/xch/.npm-global/bin"
-        - "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin"
         - "/home/xch/.local/bin"
         - "/usr/local/sbin"
         - "/usr/local/bin"
@@ -414,6 +553,7 @@ events:
         - "/usr/local/games"
         - "/snap/bin"
         - "/snap/bin"
+        - "/home/xch/.fishros/bin/"
   -
     kind: "find-v1"
     backtrace:
@@ -435,7 +575,8 @@ events:
       - "arm-none-eabi-ranlib"
       - "ranlib"
     candidate_directories:
-      - "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/"
+      - "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/"
+      - "/opt/ros/lyrical/bin/"
       - "/home/xch/.npm-global/bin/"
       - "/home/xch/.local/bin/"
       - "/usr/local/sbin/"
@@ -447,11 +588,17 @@ events:
       - "/usr/games/"
       - "/usr/local/games/"
       - "/snap/bin/"
-    found: "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-ranlib"
+      - "/home/xch/.fishros/bin/"
+    found: "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-ranlib"
     search_context:
+      ENV{CMAKE_PREFIX_PATH}:
+        - "/opt/ros/lyrical/opt/gz_math_vendor"
+        - "/opt/ros/lyrical/opt/gz_utils_vendor"
+        - "/opt/ros/lyrical/opt/gz_cmake_vendor"
       ENV{PATH}:
+        - "/opt/ros/lyrical/bin"
+        - "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin"
         - "/home/xch/.npm-global/bin"
-        - "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin"
         - "/home/xch/.local/bin"
         - "/usr/local/sbin"
         - "/usr/local/bin"
@@ -463,6 +610,7 @@ events:
         - "/usr/local/games"
         - "/snap/bin"
         - "/snap/bin"
+        - "/home/xch/.fishros/bin/"
   -
     kind: "find-v1"
     backtrace:
@@ -484,7 +632,8 @@ events:
       - "arm-none-eabi-strip"
       - "strip"
     candidate_directories:
-      - "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/"
+      - "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/"
+      - "/opt/ros/lyrical/bin/"
       - "/home/xch/.npm-global/bin/"
       - "/home/xch/.local/bin/"
       - "/usr/local/sbin/"
@@ -496,11 +645,17 @@ events:
       - "/usr/games/"
       - "/usr/local/games/"
       - "/snap/bin/"
-    found: "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-strip"
+      - "/home/xch/.fishros/bin/"
+    found: "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-strip"
     search_context:
+      ENV{CMAKE_PREFIX_PATH}:
+        - "/opt/ros/lyrical/opt/gz_math_vendor"
+        - "/opt/ros/lyrical/opt/gz_utils_vendor"
+        - "/opt/ros/lyrical/opt/gz_cmake_vendor"
       ENV{PATH}:
+        - "/opt/ros/lyrical/bin"
+        - "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin"
         - "/home/xch/.npm-global/bin"
-        - "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin"
         - "/home/xch/.local/bin"
         - "/usr/local/sbin"
         - "/usr/local/bin"
@@ -512,6 +667,7 @@ events:
         - "/usr/local/games"
         - "/snap/bin"
         - "/snap/bin"
+        - "/home/xch/.fishros/bin/"
   -
     kind: "find-v1"
     backtrace:
@@ -533,7 +689,8 @@ events:
       - "arm-none-eabi-nm"
       - "nm"
     candidate_directories:
-      - "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/"
+      - "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/"
+      - "/opt/ros/lyrical/bin/"
       - "/home/xch/.npm-global/bin/"
       - "/home/xch/.local/bin/"
       - "/usr/local/sbin/"
@@ -545,11 +702,17 @@ events:
       - "/usr/games/"
       - "/usr/local/games/"
       - "/snap/bin/"
-    found: "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-nm"
+      - "/home/xch/.fishros/bin/"
+    found: "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-nm"
     search_context:
+      ENV{CMAKE_PREFIX_PATH}:
+        - "/opt/ros/lyrical/opt/gz_math_vendor"
+        - "/opt/ros/lyrical/opt/gz_utils_vendor"
+        - "/opt/ros/lyrical/opt/gz_cmake_vendor"
       ENV{PATH}:
+        - "/opt/ros/lyrical/bin"
+        - "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin"
         - "/home/xch/.npm-global/bin"
-        - "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin"
         - "/home/xch/.local/bin"
         - "/usr/local/sbin"
         - "/usr/local/bin"
@@ -561,6 +724,7 @@ events:
         - "/usr/local/games"
         - "/snap/bin"
         - "/snap/bin"
+        - "/home/xch/.fishros/bin/"
   -
     kind: "find-v1"
     backtrace:
@@ -582,7 +746,8 @@ events:
       - "arm-none-eabi-objdump"
       - "objdump"
     candidate_directories:
-      - "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/"
+      - "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/"
+      - "/opt/ros/lyrical/bin/"
       - "/home/xch/.npm-global/bin/"
       - "/home/xch/.local/bin/"
       - "/usr/local/sbin/"
@@ -594,11 +759,17 @@ events:
       - "/usr/games/"
       - "/usr/local/games/"
       - "/snap/bin/"
-    found: "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-objdump"
+      - "/home/xch/.fishros/bin/"
+    found: "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-objdump"
     search_context:
+      ENV{CMAKE_PREFIX_PATH}:
+        - "/opt/ros/lyrical/opt/gz_math_vendor"
+        - "/opt/ros/lyrical/opt/gz_utils_vendor"
+        - "/opt/ros/lyrical/opt/gz_cmake_vendor"
       ENV{PATH}:
+        - "/opt/ros/lyrical/bin"
+        - "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin"
         - "/home/xch/.npm-global/bin"
-        - "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin"
         - "/home/xch/.local/bin"
         - "/usr/local/sbin"
         - "/usr/local/bin"
@@ -610,6 +781,7 @@ events:
         - "/usr/local/games"
         - "/snap/bin"
         - "/snap/bin"
+        - "/home/xch/.fishros/bin/"
   -
     kind: "find-v1"
     backtrace:
@@ -631,7 +803,8 @@ events:
       - "arm-none-eabi-readelf"
       - "readelf"
     candidate_directories:
-      - "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/"
+      - "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/"
+      - "/opt/ros/lyrical/bin/"
       - "/home/xch/.npm-global/bin/"
       - "/home/xch/.local/bin/"
       - "/usr/local/sbin/"
@@ -643,11 +816,17 @@ events:
       - "/usr/games/"
       - "/usr/local/games/"
       - "/snap/bin/"
-    found: "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-readelf"
+      - "/home/xch/.fishros/bin/"
+    found: "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-readelf"
     search_context:
+      ENV{CMAKE_PREFIX_PATH}:
+        - "/opt/ros/lyrical/opt/gz_math_vendor"
+        - "/opt/ros/lyrical/opt/gz_utils_vendor"
+        - "/opt/ros/lyrical/opt/gz_cmake_vendor"
       ENV{PATH}:
+        - "/opt/ros/lyrical/bin"
+        - "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin"
         - "/home/xch/.npm-global/bin"
-        - "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin"
         - "/home/xch/.local/bin"
         - "/usr/local/sbin"
         - "/usr/local/bin"
@@ -659,6 +838,7 @@ events:
         - "/usr/local/games"
         - "/snap/bin"
         - "/snap/bin"
+        - "/home/xch/.fishros/bin/"
   -
     kind: "find-v1"
     backtrace:
@@ -680,7 +860,8 @@ events:
       - "arm-none-eabi-dlltool"
       - "dlltool"
     candidate_directories:
-      - "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/"
+      - "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/"
+      - "/opt/ros/lyrical/bin/"
       - "/home/xch/.npm-global/bin/"
       - "/home/xch/.local/bin/"
       - "/usr/local/sbin/"
@@ -692,8 +873,10 @@ events:
       - "/usr/games/"
       - "/usr/local/games/"
       - "/snap/bin/"
+      - "/home/xch/.fishros/bin/"
     searched_directories:
-      - "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-dlltool"
+      - "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-dlltool"
+      - "/opt/ros/lyrical/bin/arm-none-eabi-dlltool"
       - "/home/xch/.npm-global/bin/arm-none-eabi-dlltool"
       - "/home/xch/.local/bin/arm-none-eabi-dlltool"
       - "/usr/local/sbin/arm-none-eabi-dlltool"
@@ -705,7 +888,9 @@ events:
       - "/usr/games/arm-none-eabi-dlltool"
       - "/usr/local/games/arm-none-eabi-dlltool"
       - "/snap/bin/arm-none-eabi-dlltool"
-      - "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/dlltool"
+      - "/home/xch/.fishros/bin/arm-none-eabi-dlltool"
+      - "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/dlltool"
+      - "/opt/ros/lyrical/bin/dlltool"
       - "/home/xch/.npm-global/bin/dlltool"
       - "/home/xch/.local/bin/dlltool"
       - "/usr/local/sbin/dlltool"
@@ -717,11 +902,17 @@ events:
       - "/usr/games/dlltool"
       - "/usr/local/games/dlltool"
       - "/snap/bin/dlltool"
+      - "/home/xch/.fishros/bin/dlltool"
     found: false
     search_context:
+      ENV{CMAKE_PREFIX_PATH}:
+        - "/opt/ros/lyrical/opt/gz_math_vendor"
+        - "/opt/ros/lyrical/opt/gz_utils_vendor"
+        - "/opt/ros/lyrical/opt/gz_cmake_vendor"
       ENV{PATH}:
+        - "/opt/ros/lyrical/bin"
+        - "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin"
         - "/home/xch/.npm-global/bin"
-        - "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin"
         - "/home/xch/.local/bin"
         - "/usr/local/sbin"
         - "/usr/local/bin"
@@ -733,6 +924,7 @@ events:
         - "/usr/local/games"
         - "/snap/bin"
         - "/snap/bin"
+        - "/home/xch/.fishros/bin/"
   -
     kind: "find-v1"
     backtrace:
@@ -754,7 +946,8 @@ events:
       - "arm-none-eabi-addr2line"
       - "addr2line"
     candidate_directories:
-      - "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/"
+      - "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/"
+      - "/opt/ros/lyrical/bin/"
       - "/home/xch/.npm-global/bin/"
       - "/home/xch/.local/bin/"
       - "/usr/local/sbin/"
@@ -766,11 +959,17 @@ events:
       - "/usr/games/"
       - "/usr/local/games/"
       - "/snap/bin/"
-    found: "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-addr2line"
+      - "/home/xch/.fishros/bin/"
+    found: "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-addr2line"
     search_context:
+      ENV{CMAKE_PREFIX_PATH}:
+        - "/opt/ros/lyrical/opt/gz_math_vendor"
+        - "/opt/ros/lyrical/opt/gz_utils_vendor"
+        - "/opt/ros/lyrical/opt/gz_cmake_vendor"
       ENV{PATH}:
+        - "/opt/ros/lyrical/bin"
+        - "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin"
         - "/home/xch/.npm-global/bin"
-        - "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin"
         - "/home/xch/.local/bin"
         - "/usr/local/sbin"
         - "/usr/local/bin"
@@ -782,6 +981,7 @@ events:
         - "/usr/local/games"
         - "/snap/bin"
         - "/snap/bin"
+        - "/home/xch/.fishros/bin/"
   -
     kind: "find-v1"
     backtrace:
@@ -803,7 +1003,8 @@ events:
       - "arm-none-eabi-tapi"
       - "tapi"
     candidate_directories:
-      - "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/"
+      - "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/"
+      - "/opt/ros/lyrical/bin/"
       - "/home/xch/.npm-global/bin/"
       - "/home/xch/.local/bin/"
       - "/usr/local/sbin/"
@@ -815,8 +1016,10 @@ events:
       - "/usr/games/"
       - "/usr/local/games/"
       - "/snap/bin/"
+      - "/home/xch/.fishros/bin/"
     searched_directories:
-      - "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-tapi"
+      - "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-tapi"
+      - "/opt/ros/lyrical/bin/arm-none-eabi-tapi"
       - "/home/xch/.npm-global/bin/arm-none-eabi-tapi"
       - "/home/xch/.local/bin/arm-none-eabi-tapi"
       - "/usr/local/sbin/arm-none-eabi-tapi"
@@ -828,7 +1031,9 @@ events:
       - "/usr/games/arm-none-eabi-tapi"
       - "/usr/local/games/arm-none-eabi-tapi"
       - "/snap/bin/arm-none-eabi-tapi"
-      - "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/tapi"
+      - "/home/xch/.fishros/bin/arm-none-eabi-tapi"
+      - "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/tapi"
+      - "/opt/ros/lyrical/bin/tapi"
       - "/home/xch/.npm-global/bin/tapi"
       - "/home/xch/.local/bin/tapi"
       - "/usr/local/sbin/tapi"
@@ -840,11 +1045,17 @@ events:
       - "/usr/games/tapi"
       - "/usr/local/games/tapi"
       - "/snap/bin/tapi"
+      - "/home/xch/.fishros/bin/tapi"
     found: false
     search_context:
+      ENV{CMAKE_PREFIX_PATH}:
+        - "/opt/ros/lyrical/opt/gz_math_vendor"
+        - "/opt/ros/lyrical/opt/gz_utils_vendor"
+        - "/opt/ros/lyrical/opt/gz_cmake_vendor"
       ENV{PATH}:
+        - "/opt/ros/lyrical/bin"
+        - "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin"
         - "/home/xch/.npm-global/bin"
-        - "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin"
         - "/home/xch/.local/bin"
         - "/usr/local/sbin"
         - "/usr/local/bin"
@@ -856,6 +1067,7 @@ events:
         - "/usr/local/games"
         - "/snap/bin"
         - "/snap/bin"
+        - "/home/xch/.fishros/bin/"
   -
     kind: "find-v1"
     backtrace:
@@ -874,12 +1086,13 @@ events:
       CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
       CMAKE_FIND_USE_INSTALL_PREFIX: true
     names:
-      - "arm-none-eabi-gcc-ar-13.3"
-      - "arm-none-eabi-gcc-ar-13"
-      - "arm-none-eabi-gcc-ar13"
+      - "arm-none-eabi-gcc-ar-15.3"
+      - "arm-none-eabi-gcc-ar-15"
+      - "arm-none-eabi-gcc-ar15"
       - "arm-none-eabi-gcc-ar"
     candidate_directories:
-      - "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/"
+      - "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/"
+      - "/opt/ros/lyrical/bin/"
       - "/home/xch/.npm-global/bin/"
       - "/home/xch/.local/bin/"
       - "/usr/local/sbin/"
@@ -891,48 +1104,60 @@ events:
       - "/usr/games/"
       - "/usr/local/games/"
       - "/snap/bin/"
+      - "/home/xch/.fishros/bin/"
     searched_directories:
-      - "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gcc-ar-13.3"
-      - "/home/xch/.npm-global/bin/arm-none-eabi-gcc-ar-13.3"
-      - "/home/xch/.local/bin/arm-none-eabi-gcc-ar-13.3"
-      - "/usr/local/sbin/arm-none-eabi-gcc-ar-13.3"
-      - "/usr/local/bin/arm-none-eabi-gcc-ar-13.3"
-      - "/usr/sbin/arm-none-eabi-gcc-ar-13.3"
-      - "/usr/bin/arm-none-eabi-gcc-ar-13.3"
-      - "/sbin/arm-none-eabi-gcc-ar-13.3"
-      - "/bin/arm-none-eabi-gcc-ar-13.3"
-      - "/usr/games/arm-none-eabi-gcc-ar-13.3"
-      - "/usr/local/games/arm-none-eabi-gcc-ar-13.3"
-      - "/snap/bin/arm-none-eabi-gcc-ar-13.3"
-      - "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gcc-ar-13"
-      - "/home/xch/.npm-global/bin/arm-none-eabi-gcc-ar-13"
-      - "/home/xch/.local/bin/arm-none-eabi-gcc-ar-13"
-      - "/usr/local/sbin/arm-none-eabi-gcc-ar-13"
-      - "/usr/local/bin/arm-none-eabi-gcc-ar-13"
-      - "/usr/sbin/arm-none-eabi-gcc-ar-13"
-      - "/usr/bin/arm-none-eabi-gcc-ar-13"
-      - "/sbin/arm-none-eabi-gcc-ar-13"
-      - "/bin/arm-none-eabi-gcc-ar-13"
-      - "/usr/games/arm-none-eabi-gcc-ar-13"
-      - "/usr/local/games/arm-none-eabi-gcc-ar-13"
-      - "/snap/bin/arm-none-eabi-gcc-ar-13"
-      - "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gcc-ar13"
-      - "/home/xch/.npm-global/bin/arm-none-eabi-gcc-ar13"
-      - "/home/xch/.local/bin/arm-none-eabi-gcc-ar13"
-      - "/usr/local/sbin/arm-none-eabi-gcc-ar13"
-      - "/usr/local/bin/arm-none-eabi-gcc-ar13"
-      - "/usr/sbin/arm-none-eabi-gcc-ar13"
-      - "/usr/bin/arm-none-eabi-gcc-ar13"
-      - "/sbin/arm-none-eabi-gcc-ar13"
-      - "/bin/arm-none-eabi-gcc-ar13"
-      - "/usr/games/arm-none-eabi-gcc-ar13"
-      - "/usr/local/games/arm-none-eabi-gcc-ar13"
-      - "/snap/bin/arm-none-eabi-gcc-ar13"
-    found: "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gcc-ar"
+      - "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gcc-ar-15.3"
+      - "/opt/ros/lyrical/bin/arm-none-eabi-gcc-ar-15.3"
+      - "/home/xch/.npm-global/bin/arm-none-eabi-gcc-ar-15.3"
+      - "/home/xch/.local/bin/arm-none-eabi-gcc-ar-15.3"
+      - "/usr/local/sbin/arm-none-eabi-gcc-ar-15.3"
+      - "/usr/local/bin/arm-none-eabi-gcc-ar-15.3"
+      - "/usr/sbin/arm-none-eabi-gcc-ar-15.3"
+      - "/usr/bin/arm-none-eabi-gcc-ar-15.3"
+      - "/sbin/arm-none-eabi-gcc-ar-15.3"
+      - "/bin/arm-none-eabi-gcc-ar-15.3"
+      - "/usr/games/arm-none-eabi-gcc-ar-15.3"
+      - "/usr/local/games/arm-none-eabi-gcc-ar-15.3"
+      - "/snap/bin/arm-none-eabi-gcc-ar-15.3"
+      - "/home/xch/.fishros/bin/arm-none-eabi-gcc-ar-15.3"
+      - "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gcc-ar-15"
+      - "/opt/ros/lyrical/bin/arm-none-eabi-gcc-ar-15"
+      - "/home/xch/.npm-global/bin/arm-none-eabi-gcc-ar-15"
+      - "/home/xch/.local/bin/arm-none-eabi-gcc-ar-15"
+      - "/usr/local/sbin/arm-none-eabi-gcc-ar-15"
+      - "/usr/local/bin/arm-none-eabi-gcc-ar-15"
+      - "/usr/sbin/arm-none-eabi-gcc-ar-15"
+      - "/usr/bin/arm-none-eabi-gcc-ar-15"
+      - "/sbin/arm-none-eabi-gcc-ar-15"
+      - "/bin/arm-none-eabi-gcc-ar-15"
+      - "/usr/games/arm-none-eabi-gcc-ar-15"
+      - "/usr/local/games/arm-none-eabi-gcc-ar-15"
+      - "/snap/bin/arm-none-eabi-gcc-ar-15"
+      - "/home/xch/.fishros/bin/arm-none-eabi-gcc-ar-15"
+      - "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gcc-ar15"
+      - "/opt/ros/lyrical/bin/arm-none-eabi-gcc-ar15"
+      - "/home/xch/.npm-global/bin/arm-none-eabi-gcc-ar15"
+      - "/home/xch/.local/bin/arm-none-eabi-gcc-ar15"
+      - "/usr/local/sbin/arm-none-eabi-gcc-ar15"
+      - "/usr/local/bin/arm-none-eabi-gcc-ar15"
+      - "/usr/sbin/arm-none-eabi-gcc-ar15"
+      - "/usr/bin/arm-none-eabi-gcc-ar15"
+      - "/sbin/arm-none-eabi-gcc-ar15"
+      - "/bin/arm-none-eabi-gcc-ar15"
+      - "/usr/games/arm-none-eabi-gcc-ar15"
+      - "/usr/local/games/arm-none-eabi-gcc-ar15"
+      - "/snap/bin/arm-none-eabi-gcc-ar15"
+      - "/home/xch/.fishros/bin/arm-none-eabi-gcc-ar15"
+    found: "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gcc-ar"
     search_context:
+      ENV{CMAKE_PREFIX_PATH}:
+        - "/opt/ros/lyrical/opt/gz_math_vendor"
+        - "/opt/ros/lyrical/opt/gz_utils_vendor"
+        - "/opt/ros/lyrical/opt/gz_cmake_vendor"
       ENV{PATH}:
+        - "/opt/ros/lyrical/bin"
+        - "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin"
         - "/home/xch/.npm-global/bin"
-        - "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin"
         - "/home/xch/.local/bin"
         - "/usr/local/sbin"
         - "/usr/local/bin"
@@ -944,6 +1169,7 @@ events:
         - "/usr/local/games"
         - "/snap/bin"
         - "/snap/bin"
+        - "/home/xch/.fishros/bin/"
   -
     kind: "find-v1"
     backtrace:
@@ -962,12 +1188,13 @@ events:
       CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
       CMAKE_FIND_USE_INSTALL_PREFIX: true
     names:
-      - "arm-none-eabi-gcc-ranlib-13.3"
-      - "arm-none-eabi-gcc-ranlib-13"
-      - "arm-none-eabi-gcc-ranlib13"
+      - "arm-none-eabi-gcc-ranlib-15.3"
+      - "arm-none-eabi-gcc-ranlib-15"
+      - "arm-none-eabi-gcc-ranlib15"
       - "arm-none-eabi-gcc-ranlib"
     candidate_directories:
-      - "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/"
+      - "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/"
+      - "/opt/ros/lyrical/bin/"
       - "/home/xch/.npm-global/bin/"
       - "/home/xch/.local/bin/"
       - "/usr/local/sbin/"
@@ -979,48 +1206,60 @@ events:
       - "/usr/games/"
       - "/usr/local/games/"
       - "/snap/bin/"
+      - "/home/xch/.fishros/bin/"
     searched_directories:
-      - "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gcc-ranlib-13.3"
-      - "/home/xch/.npm-global/bin/arm-none-eabi-gcc-ranlib-13.3"
-      - "/home/xch/.local/bin/arm-none-eabi-gcc-ranlib-13.3"
-      - "/usr/local/sbin/arm-none-eabi-gcc-ranlib-13.3"
-      - "/usr/local/bin/arm-none-eabi-gcc-ranlib-13.3"
-      - "/usr/sbin/arm-none-eabi-gcc-ranlib-13.3"
-      - "/usr/bin/arm-none-eabi-gcc-ranlib-13.3"
-      - "/sbin/arm-none-eabi-gcc-ranlib-13.3"
-      - "/bin/arm-none-eabi-gcc-ranlib-13.3"
-      - "/usr/games/arm-none-eabi-gcc-ranlib-13.3"
-      - "/usr/local/games/arm-none-eabi-gcc-ranlib-13.3"
-      - "/snap/bin/arm-none-eabi-gcc-ranlib-13.3"
-      - "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gcc-ranlib-13"
-      - "/home/xch/.npm-global/bin/arm-none-eabi-gcc-ranlib-13"
-      - "/home/xch/.local/bin/arm-none-eabi-gcc-ranlib-13"
-      - "/usr/local/sbin/arm-none-eabi-gcc-ranlib-13"
-      - "/usr/local/bin/arm-none-eabi-gcc-ranlib-13"
-      - "/usr/sbin/arm-none-eabi-gcc-ranlib-13"
-      - "/usr/bin/arm-none-eabi-gcc-ranlib-13"
-      - "/sbin/arm-none-eabi-gcc-ranlib-13"
-      - "/bin/arm-none-eabi-gcc-ranlib-13"
-      - "/usr/games/arm-none-eabi-gcc-ranlib-13"
-      - "/usr/local/games/arm-none-eabi-gcc-ranlib-13"
-      - "/snap/bin/arm-none-eabi-gcc-ranlib-13"
-      - "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gcc-ranlib13"
-      - "/home/xch/.npm-global/bin/arm-none-eabi-gcc-ranlib13"
-      - "/home/xch/.local/bin/arm-none-eabi-gcc-ranlib13"
-      - "/usr/local/sbin/arm-none-eabi-gcc-ranlib13"
-      - "/usr/local/bin/arm-none-eabi-gcc-ranlib13"
-      - "/usr/sbin/arm-none-eabi-gcc-ranlib13"
-      - "/usr/bin/arm-none-eabi-gcc-ranlib13"
-      - "/sbin/arm-none-eabi-gcc-ranlib13"
-      - "/bin/arm-none-eabi-gcc-ranlib13"
-      - "/usr/games/arm-none-eabi-gcc-ranlib13"
-      - "/usr/local/games/arm-none-eabi-gcc-ranlib13"
-      - "/snap/bin/arm-none-eabi-gcc-ranlib13"
-    found: "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gcc-ranlib"
+      - "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gcc-ranlib-15.3"
+      - "/opt/ros/lyrical/bin/arm-none-eabi-gcc-ranlib-15.3"
+      - "/home/xch/.npm-global/bin/arm-none-eabi-gcc-ranlib-15.3"
+      - "/home/xch/.local/bin/arm-none-eabi-gcc-ranlib-15.3"
+      - "/usr/local/sbin/arm-none-eabi-gcc-ranlib-15.3"
+      - "/usr/local/bin/arm-none-eabi-gcc-ranlib-15.3"
+      - "/usr/sbin/arm-none-eabi-gcc-ranlib-15.3"
+      - "/usr/bin/arm-none-eabi-gcc-ranlib-15.3"
+      - "/sbin/arm-none-eabi-gcc-ranlib-15.3"
+      - "/bin/arm-none-eabi-gcc-ranlib-15.3"
+      - "/usr/games/arm-none-eabi-gcc-ranlib-15.3"
+      - "/usr/local/games/arm-none-eabi-gcc-ranlib-15.3"
+      - "/snap/bin/arm-none-eabi-gcc-ranlib-15.3"
+      - "/home/xch/.fishros/bin/arm-none-eabi-gcc-ranlib-15.3"
+      - "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gcc-ranlib-15"
+      - "/opt/ros/lyrical/bin/arm-none-eabi-gcc-ranlib-15"
+      - "/home/xch/.npm-global/bin/arm-none-eabi-gcc-ranlib-15"
+      - "/home/xch/.local/bin/arm-none-eabi-gcc-ranlib-15"
+      - "/usr/local/sbin/arm-none-eabi-gcc-ranlib-15"
+      - "/usr/local/bin/arm-none-eabi-gcc-ranlib-15"
+      - "/usr/sbin/arm-none-eabi-gcc-ranlib-15"
+      - "/usr/bin/arm-none-eabi-gcc-ranlib-15"
+      - "/sbin/arm-none-eabi-gcc-ranlib-15"
+      - "/bin/arm-none-eabi-gcc-ranlib-15"
+      - "/usr/games/arm-none-eabi-gcc-ranlib-15"
+      - "/usr/local/games/arm-none-eabi-gcc-ranlib-15"
+      - "/snap/bin/arm-none-eabi-gcc-ranlib-15"
+      - "/home/xch/.fishros/bin/arm-none-eabi-gcc-ranlib-15"
+      - "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gcc-ranlib15"
+      - "/opt/ros/lyrical/bin/arm-none-eabi-gcc-ranlib15"
+      - "/home/xch/.npm-global/bin/arm-none-eabi-gcc-ranlib15"
+      - "/home/xch/.local/bin/arm-none-eabi-gcc-ranlib15"
+      - "/usr/local/sbin/arm-none-eabi-gcc-ranlib15"
+      - "/usr/local/bin/arm-none-eabi-gcc-ranlib15"
+      - "/usr/sbin/arm-none-eabi-gcc-ranlib15"
+      - "/usr/bin/arm-none-eabi-gcc-ranlib15"
+      - "/sbin/arm-none-eabi-gcc-ranlib15"
+      - "/bin/arm-none-eabi-gcc-ranlib15"
+      - "/usr/games/arm-none-eabi-gcc-ranlib15"
+      - "/usr/local/games/arm-none-eabi-gcc-ranlib15"
+      - "/snap/bin/arm-none-eabi-gcc-ranlib15"
+      - "/home/xch/.fishros/bin/arm-none-eabi-gcc-ranlib15"
+    found: "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gcc-ranlib"
     search_context:
+      ENV{CMAKE_PREFIX_PATH}:
+        - "/opt/ros/lyrical/opt/gz_math_vendor"
+        - "/opt/ros/lyrical/opt/gz_utils_vendor"
+        - "/opt/ros/lyrical/opt/gz_cmake_vendor"
       ENV{PATH}:
+        - "/opt/ros/lyrical/bin"
+        - "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin"
         - "/home/xch/.npm-global/bin"
-        - "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin"
         - "/home/xch/.local/bin"
         - "/usr/local/sbin"
         - "/usr/local/bin"
@@ -1032,6 +1271,7 @@ events:
         - "/usr/local/games"
         - "/snap/bin"
         - "/snap/bin"
+        - "/home/xch/.fishros/bin/"
   -
     kind: "find-v1"
     backtrace:
@@ -1052,8 +1292,18 @@ events:
     names:
       - "arm-none-eabi-g++"
     candidate_directories:
+      - "/opt/ros/lyrical/opt/gz_math_vendor/bin/"
+      - "/opt/ros/lyrical/opt/gz_math_vendor/sbin/"
+      - "/opt/ros/lyrical/opt/gz_math_vendor/"
+      - "/opt/ros/lyrical/opt/gz_utils_vendor/bin/"
+      - "/opt/ros/lyrical/opt/gz_utils_vendor/sbin/"
+      - "/opt/ros/lyrical/opt/gz_utils_vendor/"
+      - "/opt/ros/lyrical/opt/gz_cmake_vendor/bin/"
+      - "/opt/ros/lyrical/opt/gz_cmake_vendor/sbin/"
+      - "/opt/ros/lyrical/opt/gz_cmake_vendor/"
+      - "/opt/ros/lyrical/bin/"
+      - "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/"
       - "/home/xch/.npm-global/bin/"
-      - "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/"
       - "/home/xch/.local/bin/"
       - "/usr/local/sbin/"
       - "/usr/local/bin/"
@@ -1064,13 +1314,28 @@ events:
       - "/usr/games/"
       - "/usr/local/games/"
       - "/snap/bin/"
+      - "/home/xch/.fishros/bin/"
     searched_directories:
-      - "/home/xch/.npm-global/bin/arm-none-eabi-g++"
-    found: "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-g++"
+      - "/opt/ros/lyrical/opt/gz_math_vendor/bin/arm-none-eabi-g++"
+      - "/opt/ros/lyrical/opt/gz_math_vendor/sbin/arm-none-eabi-g++"
+      - "/opt/ros/lyrical/opt/gz_math_vendor/arm-none-eabi-g++"
+      - "/opt/ros/lyrical/opt/gz_utils_vendor/bin/arm-none-eabi-g++"
+      - "/opt/ros/lyrical/opt/gz_utils_vendor/sbin/arm-none-eabi-g++"
+      - "/opt/ros/lyrical/opt/gz_utils_vendor/arm-none-eabi-g++"
+      - "/opt/ros/lyrical/opt/gz_cmake_vendor/bin/arm-none-eabi-g++"
+      - "/opt/ros/lyrical/opt/gz_cmake_vendor/sbin/arm-none-eabi-g++"
+      - "/opt/ros/lyrical/opt/gz_cmake_vendor/arm-none-eabi-g++"
+      - "/opt/ros/lyrical/bin/arm-none-eabi-g++"
+    found: "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-g++"
     search_context:
+      ENV{CMAKE_PREFIX_PATH}:
+        - "/opt/ros/lyrical/opt/gz_math_vendor"
+        - "/opt/ros/lyrical/opt/gz_utils_vendor"
+        - "/opt/ros/lyrical/opt/gz_cmake_vendor"
       ENV{PATH}:
+        - "/opt/ros/lyrical/bin"
+        - "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin"
         - "/home/xch/.npm-global/bin"
-        - "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin"
         - "/home/xch/.local/bin"
         - "/usr/local/sbin"
         - "/usr/local/bin"
@@ -1082,6 +1347,7 @@ events:
         - "/usr/local/games"
         - "/snap/bin"
         - "/snap/bin"
+        - "/home/xch/.fishros/bin/"
   -
     kind: "find-v1"
     backtrace:
@@ -1108,9 +1374,14 @@ events:
       - "/usr/share/cmake-4.2/Modules/"
     found: "/usr/share/cmake-4.2/Modules/CMakeCXXCompilerId.cpp.in"
     search_context:
+      ENV{CMAKE_PREFIX_PATH}:
+        - "/opt/ros/lyrical/opt/gz_math_vendor"
+        - "/opt/ros/lyrical/opt/gz_utils_vendor"
+        - "/opt/ros/lyrical/opt/gz_cmake_vendor"
       ENV{PATH}:
+        - "/opt/ros/lyrical/bin"
+        - "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin"
         - "/home/xch/.npm-global/bin"
-        - "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin"
         - "/home/xch/.local/bin"
         - "/usr/local/sbin"
         - "/usr/local/bin"
@@ -1122,6 +1393,7 @@ events:
         - "/usr/local/games"
         - "/snap/bin"
         - "/snap/bin"
+        - "/home/xch/.fishros/bin/"
   -
     kind: "message-v1"
     backtrace:
@@ -1131,24 +1403,36 @@ events:
       - "CMakeLists.txt:28 (project)"
     message: |
       Compiling the CXX compiler identification source file "CMakeCXXCompilerId.cpp" failed.
-      Compiler: /opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-g++ 
+      Compiler: /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-g++ 
       Build flags: -mcpu=cortex-m7;-mfpu=fpv5-d16;-mfloat-abi=hard;-Wall;-fdata-sections;-ffunction-sections;-fstack-usage;-mcpu=cortex-m7;-mfpu=fpv5-d16;-mfloat-abi=hard;-Wall;-fdata-sections;-ffunction-sections;-fstack-usage;-fno-rtti;-fno-exceptions;-fno-threadsafe-statics
       Id flags:  
       
       The output was:
       1
-      /opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/bin/ld: /opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+dp/hard/libc.a(libc_a-exit.o): in function `exit':
+      /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/bin/ld: /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+dp/hard/libc.a(libc_a-exit.o): in function `exit':
       exit.c:(.text.exit+0x14): undefined reference to `_exit'
-      /opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/bin/ld: /opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+dp/hard/libc.a(libc_a-sbrkr.o): in function `_sbrk_r':
-      sbrkr.c:(.text._sbrk_r+0xc): undefined reference to `_sbrk'
-      /opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/bin/ld: /opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+dp/hard/libc.a(libc_a-writer.o): in function `_write_r':
-      writer.c:(.text._write_r+0x14): undefined reference to `_write'
-      /opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/bin/ld: /opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+dp/hard/libc.a(libc_a-closer.o): in function `_close_r':
+      /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/bin/ld: (_exit): Unknown destination type (ARM/Thumb) in /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+dp/hard/libc.a(libc_a-exit.o)
+      exit.c:(.text.exit+0x14): dangerous relocation: unsupported relocation
+      /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/bin/ld: /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+dp/hard/libc.a(libc_a-closer.o): in function `_close_r':
       closer.c:(.text._close_r+0xc): undefined reference to `_close'
-      /opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/bin/ld: /opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+dp/hard/libc.a(libc_a-lseekr.o): in function `_lseek_r':
-      lseekr.c:(.text._lseek_r+0x14): undefined reference to `_lseek'
-      /opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/bin/ld: /opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+dp/hard/libc.a(libc_a-readr.o): in function `_read_r':
-      readr.c:(.text._read_r+0x14): undefined reference to `_read'
+      /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/bin/ld: (_close): Unknown destination type (ARM/Thumb) in /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+dp/hard/libc.a(libc_a-closer.o)
+      closer.c:(.text._close_r+0xc): dangerous relocation: unsupported relocation
+      /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/bin/ld: /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+dp/hard/libc.a(libc_a-lseekr.o): in function `_lseek_r':
+      lseekr.c:(.text._lseek_r+0x12): undefined reference to `_lseek'
+      /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/bin/ld: (_lseek): Unknown destination type (ARM/Thumb) in /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+dp/hard/libc.a(libc_a-lseekr.o)
+      lseekr.c:(.text._lseek_r+0x12): dangerous relocation: unsupported relocation
+      /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/bin/ld: /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+dp/hard/libc.a(libc_a-readr.o): in function `_read_r':
+      readr.c:(.text._read_r+0x12): undefined reference to `_read'
+      /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/bin/ld: (_read): Unknown destination type (ARM/Thumb) in /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+dp/hard/libc.a(libc_a-readr.o)
+      readr.c:(.text._read_r+0x12): dangerous relocation: unsupported relocation
+      /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/bin/ld: /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+dp/hard/libc.a(libc_a-writer.o): in function `_write_r':
+      writer.c:(.text._write_r+0x12): undefined reference to `_write'
+      /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/bin/ld: (_write): Unknown destination type (ARM/Thumb) in /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+dp/hard/libc.a(libc_a-writer.o)
+      writer.c:(.text._write_r+0x12): dangerous relocation: unsupported relocation
+      /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/bin/ld: /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+dp/hard/libc.a(libc_a-sbrkr.o): in function `_sbrk_r':
+      sbrkr.c:(.text._sbrk_r+0xc): undefined reference to `_sbrk'
+      /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/bin/ld: (_sbrk): Unknown destination type (ARM/Thumb) in /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+dp/hard/libc.a(libc_a-sbrkr.o)
+      sbrkr.c:(.text._sbrk_r+0xc): dangerous relocation: unsupported relocation
       collect2: error: ld returned 1 exit status
       
       
@@ -1178,9 +1462,14 @@ events:
       - "/usr/share/cmake-4.2/Modules/"
     found: "/usr/share/cmake-4.2/Modules/CMakeCXXCompilerId.cpp.in"
     search_context:
+      ENV{CMAKE_PREFIX_PATH}:
+        - "/opt/ros/lyrical/opt/gz_math_vendor"
+        - "/opt/ros/lyrical/opt/gz_utils_vendor"
+        - "/opt/ros/lyrical/opt/gz_cmake_vendor"
       ENV{PATH}:
+        - "/opt/ros/lyrical/bin"
+        - "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin"
         - "/home/xch/.npm-global/bin"
-        - "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin"
         - "/home/xch/.local/bin"
         - "/usr/local/sbin"
         - "/usr/local/bin"
@@ -1192,6 +1481,7 @@ events:
         - "/usr/local/games"
         - "/snap/bin"
         - "/snap/bin"
+        - "/home/xch/.fishros/bin/"
   -
     kind: "message-v1"
     backtrace:
@@ -1201,7 +1491,7 @@ events:
       - "CMakeLists.txt:28 (project)"
     message: |
       Compiling the CXX compiler identification source file "CMakeCXXCompilerId.cpp" succeeded.
-      Compiler: /opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-g++ 
+      Compiler: /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-g++ 
       Build flags: -mcpu=cortex-m7;-mfpu=fpv5-d16;-mfloat-abi=hard;-Wall;-fdata-sections;-ffunction-sections;-fstack-usage;-mcpu=cortex-m7;-mfpu=fpv5-d16;-mfloat-abi=hard;-Wall;-fdata-sections;-ffunction-sections;-fstack-usage;-fno-rtti;-fno-exceptions;-fno-threadsafe-statics
       Id flags: -c 
       
@@ -1234,12 +1524,13 @@ events:
       CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
       CMAKE_FIND_USE_INSTALL_PREFIX: true
     names:
-      - "arm-none-eabi-gcc-ar-13.3"
-      - "arm-none-eabi-gcc-ar-13"
-      - "arm-none-eabi-gcc-ar13"
+      - "arm-none-eabi-gcc-ar-15.3"
+      - "arm-none-eabi-gcc-ar-15"
+      - "arm-none-eabi-gcc-ar15"
       - "arm-none-eabi-gcc-ar"
     candidate_directories:
-      - "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/"
+      - "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/"
+      - "/opt/ros/lyrical/bin/"
       - "/home/xch/.npm-global/bin/"
       - "/home/xch/.local/bin/"
       - "/usr/local/sbin/"
@@ -1251,48 +1542,60 @@ events:
       - "/usr/games/"
       - "/usr/local/games/"
       - "/snap/bin/"
+      - "/home/xch/.fishros/bin/"
     searched_directories:
-      - "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gcc-ar-13.3"
-      - "/home/xch/.npm-global/bin/arm-none-eabi-gcc-ar-13.3"
-      - "/home/xch/.local/bin/arm-none-eabi-gcc-ar-13.3"
-      - "/usr/local/sbin/arm-none-eabi-gcc-ar-13.3"
-      - "/usr/local/bin/arm-none-eabi-gcc-ar-13.3"
-      - "/usr/sbin/arm-none-eabi-gcc-ar-13.3"
-      - "/usr/bin/arm-none-eabi-gcc-ar-13.3"
-      - "/sbin/arm-none-eabi-gcc-ar-13.3"
-      - "/bin/arm-none-eabi-gcc-ar-13.3"
-      - "/usr/games/arm-none-eabi-gcc-ar-13.3"
-      - "/usr/local/games/arm-none-eabi-gcc-ar-13.3"
-      - "/snap/bin/arm-none-eabi-gcc-ar-13.3"
-      - "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gcc-ar-13"
-      - "/home/xch/.npm-global/bin/arm-none-eabi-gcc-ar-13"
-      - "/home/xch/.local/bin/arm-none-eabi-gcc-ar-13"
-      - "/usr/local/sbin/arm-none-eabi-gcc-ar-13"
-      - "/usr/local/bin/arm-none-eabi-gcc-ar-13"
-      - "/usr/sbin/arm-none-eabi-gcc-ar-13"
-      - "/usr/bin/arm-none-eabi-gcc-ar-13"
-      - "/sbin/arm-none-eabi-gcc-ar-13"
-      - "/bin/arm-none-eabi-gcc-ar-13"
-      - "/usr/games/arm-none-eabi-gcc-ar-13"
-      - "/usr/local/games/arm-none-eabi-gcc-ar-13"
-      - "/snap/bin/arm-none-eabi-gcc-ar-13"
-      - "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gcc-ar13"
-      - "/home/xch/.npm-global/bin/arm-none-eabi-gcc-ar13"
-      - "/home/xch/.local/bin/arm-none-eabi-gcc-ar13"
-      - "/usr/local/sbin/arm-none-eabi-gcc-ar13"
-      - "/usr/local/bin/arm-none-eabi-gcc-ar13"
-      - "/usr/sbin/arm-none-eabi-gcc-ar13"
-      - "/usr/bin/arm-none-eabi-gcc-ar13"
-      - "/sbin/arm-none-eabi-gcc-ar13"
-      - "/bin/arm-none-eabi-gcc-ar13"
-      - "/usr/games/arm-none-eabi-gcc-ar13"
-      - "/usr/local/games/arm-none-eabi-gcc-ar13"
-      - "/snap/bin/arm-none-eabi-gcc-ar13"
-    found: "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gcc-ar"
+      - "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gcc-ar-15.3"
+      - "/opt/ros/lyrical/bin/arm-none-eabi-gcc-ar-15.3"
+      - "/home/xch/.npm-global/bin/arm-none-eabi-gcc-ar-15.3"
+      - "/home/xch/.local/bin/arm-none-eabi-gcc-ar-15.3"
+      - "/usr/local/sbin/arm-none-eabi-gcc-ar-15.3"
+      - "/usr/local/bin/arm-none-eabi-gcc-ar-15.3"
+      - "/usr/sbin/arm-none-eabi-gcc-ar-15.3"
+      - "/usr/bin/arm-none-eabi-gcc-ar-15.3"
+      - "/sbin/arm-none-eabi-gcc-ar-15.3"
+      - "/bin/arm-none-eabi-gcc-ar-15.3"
+      - "/usr/games/arm-none-eabi-gcc-ar-15.3"
+      - "/usr/local/games/arm-none-eabi-gcc-ar-15.3"
+      - "/snap/bin/arm-none-eabi-gcc-ar-15.3"
+      - "/home/xch/.fishros/bin/arm-none-eabi-gcc-ar-15.3"
+      - "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gcc-ar-15"
+      - "/opt/ros/lyrical/bin/arm-none-eabi-gcc-ar-15"
+      - "/home/xch/.npm-global/bin/arm-none-eabi-gcc-ar-15"
+      - "/home/xch/.local/bin/arm-none-eabi-gcc-ar-15"
+      - "/usr/local/sbin/arm-none-eabi-gcc-ar-15"
+      - "/usr/local/bin/arm-none-eabi-gcc-ar-15"
+      - "/usr/sbin/arm-none-eabi-gcc-ar-15"
+      - "/usr/bin/arm-none-eabi-gcc-ar-15"
+      - "/sbin/arm-none-eabi-gcc-ar-15"
+      - "/bin/arm-none-eabi-gcc-ar-15"
+      - "/usr/games/arm-none-eabi-gcc-ar-15"
+      - "/usr/local/games/arm-none-eabi-gcc-ar-15"
+      - "/snap/bin/arm-none-eabi-gcc-ar-15"
+      - "/home/xch/.fishros/bin/arm-none-eabi-gcc-ar-15"
+      - "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gcc-ar15"
+      - "/opt/ros/lyrical/bin/arm-none-eabi-gcc-ar15"
+      - "/home/xch/.npm-global/bin/arm-none-eabi-gcc-ar15"
+      - "/home/xch/.local/bin/arm-none-eabi-gcc-ar15"
+      - "/usr/local/sbin/arm-none-eabi-gcc-ar15"
+      - "/usr/local/bin/arm-none-eabi-gcc-ar15"
+      - "/usr/sbin/arm-none-eabi-gcc-ar15"
+      - "/usr/bin/arm-none-eabi-gcc-ar15"
+      - "/sbin/arm-none-eabi-gcc-ar15"
+      - "/bin/arm-none-eabi-gcc-ar15"
+      - "/usr/games/arm-none-eabi-gcc-ar15"
+      - "/usr/local/games/arm-none-eabi-gcc-ar15"
+      - "/snap/bin/arm-none-eabi-gcc-ar15"
+      - "/home/xch/.fishros/bin/arm-none-eabi-gcc-ar15"
+    found: "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gcc-ar"
     search_context:
+      ENV{CMAKE_PREFIX_PATH}:
+        - "/opt/ros/lyrical/opt/gz_math_vendor"
+        - "/opt/ros/lyrical/opt/gz_utils_vendor"
+        - "/opt/ros/lyrical/opt/gz_cmake_vendor"
       ENV{PATH}:
+        - "/opt/ros/lyrical/bin"
+        - "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin"
         - "/home/xch/.npm-global/bin"
-        - "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin"
         - "/home/xch/.local/bin"
         - "/usr/local/sbin"
         - "/usr/local/bin"
@@ -1304,6 +1607,7 @@ events:
         - "/usr/local/games"
         - "/snap/bin"
         - "/snap/bin"
+        - "/home/xch/.fishros/bin/"
   -
     kind: "find-v1"
     backtrace:
@@ -1322,12 +1626,13 @@ events:
       CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
       CMAKE_FIND_USE_INSTALL_PREFIX: true
     names:
-      - "arm-none-eabi-gcc-ranlib-13.3"
-      - "arm-none-eabi-gcc-ranlib-13"
-      - "arm-none-eabi-gcc-ranlib13"
+      - "arm-none-eabi-gcc-ranlib-15.3"
+      - "arm-none-eabi-gcc-ranlib-15"
+      - "arm-none-eabi-gcc-ranlib15"
       - "arm-none-eabi-gcc-ranlib"
     candidate_directories:
-      - "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/"
+      - "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/"
+      - "/opt/ros/lyrical/bin/"
       - "/home/xch/.npm-global/bin/"
       - "/home/xch/.local/bin/"
       - "/usr/local/sbin/"
@@ -1339,48 +1644,60 @@ events:
       - "/usr/games/"
       - "/usr/local/games/"
       - "/snap/bin/"
+      - "/home/xch/.fishros/bin/"
     searched_directories:
-      - "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gcc-ranlib-13.3"
-      - "/home/xch/.npm-global/bin/arm-none-eabi-gcc-ranlib-13.3"
-      - "/home/xch/.local/bin/arm-none-eabi-gcc-ranlib-13.3"
-      - "/usr/local/sbin/arm-none-eabi-gcc-ranlib-13.3"
-      - "/usr/local/bin/arm-none-eabi-gcc-ranlib-13.3"
-      - "/usr/sbin/arm-none-eabi-gcc-ranlib-13.3"
-      - "/usr/bin/arm-none-eabi-gcc-ranlib-13.3"
-      - "/sbin/arm-none-eabi-gcc-ranlib-13.3"
-      - "/bin/arm-none-eabi-gcc-ranlib-13.3"
-      - "/usr/games/arm-none-eabi-gcc-ranlib-13.3"
-      - "/usr/local/games/arm-none-eabi-gcc-ranlib-13.3"
-      - "/snap/bin/arm-none-eabi-gcc-ranlib-13.3"
-      - "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gcc-ranlib-13"
-      - "/home/xch/.npm-global/bin/arm-none-eabi-gcc-ranlib-13"
-      - "/home/xch/.local/bin/arm-none-eabi-gcc-ranlib-13"
-      - "/usr/local/sbin/arm-none-eabi-gcc-ranlib-13"
-      - "/usr/local/bin/arm-none-eabi-gcc-ranlib-13"
-      - "/usr/sbin/arm-none-eabi-gcc-ranlib-13"
-      - "/usr/bin/arm-none-eabi-gcc-ranlib-13"
-      - "/sbin/arm-none-eabi-gcc-ranlib-13"
-      - "/bin/arm-none-eabi-gcc-ranlib-13"
-      - "/usr/games/arm-none-eabi-gcc-ranlib-13"
-      - "/usr/local/games/arm-none-eabi-gcc-ranlib-13"
-      - "/snap/bin/arm-none-eabi-gcc-ranlib-13"
-      - "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gcc-ranlib13"
-      - "/home/xch/.npm-global/bin/arm-none-eabi-gcc-ranlib13"
-      - "/home/xch/.local/bin/arm-none-eabi-gcc-ranlib13"
-      - "/usr/local/sbin/arm-none-eabi-gcc-ranlib13"
-      - "/usr/local/bin/arm-none-eabi-gcc-ranlib13"
-      - "/usr/sbin/arm-none-eabi-gcc-ranlib13"
-      - "/usr/bin/arm-none-eabi-gcc-ranlib13"
-      - "/sbin/arm-none-eabi-gcc-ranlib13"
-      - "/bin/arm-none-eabi-gcc-ranlib13"
-      - "/usr/games/arm-none-eabi-gcc-ranlib13"
-      - "/usr/local/games/arm-none-eabi-gcc-ranlib13"
-      - "/snap/bin/arm-none-eabi-gcc-ranlib13"
-    found: "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gcc-ranlib"
+      - "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gcc-ranlib-15.3"
+      - "/opt/ros/lyrical/bin/arm-none-eabi-gcc-ranlib-15.3"
+      - "/home/xch/.npm-global/bin/arm-none-eabi-gcc-ranlib-15.3"
+      - "/home/xch/.local/bin/arm-none-eabi-gcc-ranlib-15.3"
+      - "/usr/local/sbin/arm-none-eabi-gcc-ranlib-15.3"
+      - "/usr/local/bin/arm-none-eabi-gcc-ranlib-15.3"
+      - "/usr/sbin/arm-none-eabi-gcc-ranlib-15.3"
+      - "/usr/bin/arm-none-eabi-gcc-ranlib-15.3"
+      - "/sbin/arm-none-eabi-gcc-ranlib-15.3"
+      - "/bin/arm-none-eabi-gcc-ranlib-15.3"
+      - "/usr/games/arm-none-eabi-gcc-ranlib-15.3"
+      - "/usr/local/games/arm-none-eabi-gcc-ranlib-15.3"
+      - "/snap/bin/arm-none-eabi-gcc-ranlib-15.3"
+      - "/home/xch/.fishros/bin/arm-none-eabi-gcc-ranlib-15.3"
+      - "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gcc-ranlib-15"
+      - "/opt/ros/lyrical/bin/arm-none-eabi-gcc-ranlib-15"
+      - "/home/xch/.npm-global/bin/arm-none-eabi-gcc-ranlib-15"
+      - "/home/xch/.local/bin/arm-none-eabi-gcc-ranlib-15"
+      - "/usr/local/sbin/arm-none-eabi-gcc-ranlib-15"
+      - "/usr/local/bin/arm-none-eabi-gcc-ranlib-15"
+      - "/usr/sbin/arm-none-eabi-gcc-ranlib-15"
+      - "/usr/bin/arm-none-eabi-gcc-ranlib-15"
+      - "/sbin/arm-none-eabi-gcc-ranlib-15"
+      - "/bin/arm-none-eabi-gcc-ranlib-15"
+      - "/usr/games/arm-none-eabi-gcc-ranlib-15"
+      - "/usr/local/games/arm-none-eabi-gcc-ranlib-15"
+      - "/snap/bin/arm-none-eabi-gcc-ranlib-15"
+      - "/home/xch/.fishros/bin/arm-none-eabi-gcc-ranlib-15"
+      - "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gcc-ranlib15"
+      - "/opt/ros/lyrical/bin/arm-none-eabi-gcc-ranlib15"
+      - "/home/xch/.npm-global/bin/arm-none-eabi-gcc-ranlib15"
+      - "/home/xch/.local/bin/arm-none-eabi-gcc-ranlib15"
+      - "/usr/local/sbin/arm-none-eabi-gcc-ranlib15"
+      - "/usr/local/bin/arm-none-eabi-gcc-ranlib15"
+      - "/usr/sbin/arm-none-eabi-gcc-ranlib15"
+      - "/usr/bin/arm-none-eabi-gcc-ranlib15"
+      - "/sbin/arm-none-eabi-gcc-ranlib15"
+      - "/bin/arm-none-eabi-gcc-ranlib15"
+      - "/usr/games/arm-none-eabi-gcc-ranlib15"
+      - "/usr/local/games/arm-none-eabi-gcc-ranlib15"
+      - "/snap/bin/arm-none-eabi-gcc-ranlib15"
+      - "/home/xch/.fishros/bin/arm-none-eabi-gcc-ranlib15"
+    found: "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gcc-ranlib"
     search_context:
+      ENV{CMAKE_PREFIX_PATH}:
+        - "/opt/ros/lyrical/opt/gz_math_vendor"
+        - "/opt/ros/lyrical/opt/gz_utils_vendor"
+        - "/opt/ros/lyrical/opt/gz_cmake_vendor"
       ENV{PATH}:
+        - "/opt/ros/lyrical/bin"
+        - "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin"
         - "/home/xch/.npm-global/bin"
-        - "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin"
         - "/home/xch/.local/bin"
         - "/usr/local/sbin"
         - "/usr/local/bin"
@@ -1392,6 +1709,7 @@ events:
         - "/usr/local/games"
         - "/snap/bin"
         - "/snap/bin"
+        - "/home/xch/.fishros/bin/"
   -
     kind: "try_compile-v1"
     backtrace:
@@ -1401,8 +1719,8 @@ events:
     checks:
       - "Detecting C compiler ABI info"
     directories:
-      source: "/home/xch/\u684c\u9762/linux/Engneer_H7_Up/build/Debug/CMakeFiles/CMakeScratch/TryCompile-5YVjLM"
-      binary: "/home/xch/\u684c\u9762/linux/Engneer_H7_Up/build/Debug/CMakeFiles/CMakeScratch/TryCompile-5YVjLM"
+      source: "/home/xch/\u684c\u9762/linux/Engneer_H7_Up/build/Debug/CMakeFiles/CMakeScratch/TryCompile-ku8NhN"
+      binary: "/home/xch/\u684c\u9762/linux/Engneer_H7_Up/build/Debug/CMakeFiles/CMakeScratch/TryCompile-ku8NhN"
     cmakeVariables:
       CMAKE_C_FLAGS: " -mcpu=cortex-m7 -mfpu=fpv5-d16 -mfloat-abi=hard  -Wall -fdata-sections -ffunction-sections -fstack-usage -mcpu=cortex-m7 -mfpu=fpv5-d16 -mfloat-abi=hard  -Wall -fdata-sections -ffunction-sections -fstack-usage"
       CMAKE_C_FLAGS_DEBUG: "-O0 -g3"
@@ -1411,42 +1729,42 @@ events:
       variable: "CMAKE_C_ABI_COMPILED"
       cached: true
       stdout: |
-        Change Dir: '/home/xch/桌面/linux/Engneer_H7_Up/build/Debug/CMakeFiles/CMakeScratch/TryCompile-5YVjLM'
+        Change Dir: '/home/xch/桌面/linux/Engneer_H7_Up/build/Debug/CMakeFiles/CMakeScratch/TryCompile-ku8NhN'
         
-        Run Build Command(s): /usr/bin/ninja -v cmTC_7d998
-        [1/2] /opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gcc   -mcpu=cortex-m7 -mfpu=fpv5-d16 -mfloat-abi=hard  -Wall -fdata-sections -ffunction-sections -fstack-usage -mcpu=cortex-m7 -mfpu=fpv5-d16 -mfloat-abi=hard  -Wall -fdata-sections -ffunction-sections -fstack-usage  -std=gnu11   -v -o CMakeFiles/cmTC_7d998.dir/CMakeCCompilerABI.c.obj -c /usr/share/cmake-4.2/Modules/CMakeCCompilerABI.c
+        Run Build Command(s): /usr/bin/ninja -v cmTC_74486
+        [1/2] /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gcc   -mcpu=cortex-m7 -mfpu=fpv5-d16 -mfloat-abi=hard  -Wall -fdata-sections -ffunction-sections -fstack-usage -mcpu=cortex-m7 -mfpu=fpv5-d16 -mfloat-abi=hard  -Wall -fdata-sections -ffunction-sections -fstack-usage  -std=gnu11   -v -o CMakeFiles/cmTC_74486.dir/CMakeCCompilerABI.c.obj -c /usr/share/cmake-4.2/Modules/CMakeCCompilerABI.c
         Using built-in specs.
-        COLLECT_GCC=/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gcc
+        COLLECT_GCC=/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gcc
         Target: arm-none-eabi
-        Configured with: /data/jenkins/workspace/GNU-toolchain/arm-13/src/gcc/configure --target=arm-none-eabi --prefix=/data/jenkins/workspace/GNU-toolchain/arm-13/build-arm-none-eabi/install --with-gmp=/data/jenkins/workspace/GNU-toolchain/arm-13/build-arm-none-eabi/host-tools --with-mpfr=/data/jenkins/workspace/GNU-toolchain/arm-13/build-arm-none-eabi/host-tools --with-mpc=/data/jenkins/workspace/GNU-toolchain/arm-13/build-arm-none-eabi/host-tools --with-isl=/data/jenkins/workspace/GNU-toolchain/arm-13/build-arm-none-eabi/host-tools --disable-shared --disable-nls --disable-threads --disable-tls --enable-checking=release --enable-languages=c,c++,fortran --with-newlib --with-gnu-as --with-headers=yes --with-gnu-ld --with-native-system-header-dir=/include --with-sysroot=/data/jenkins/workspace/GNU-toolchain/arm-13/build-arm-none-eabi/install/arm-none-eabi --with-multilib-list=aprofile,rmprofile --with-pkgversion='Arm GNU Toolchain 13.3.Rel1 (Build arm-13.24)' --with-bugurl=https://bugs.linaro.org/
+        Configured with: /data/jenkins/workspace/workspace/gnu_toolchains/arm_builds/arm-15/src/gcc/configure --target=arm-none-eabi --prefix=/data/jenkins/workspace/workspace/gnu_toolchains/arm_builds/arm-15/build-arm-none-eabi/install --with-gmp=/data/jenkins/workspace/workspace/gnu_toolchains/arm_builds/arm-15/build-arm-none-eabi/host-tools --with-mpfr=/data/jenkins/workspace/workspace/gnu_toolchains/arm_builds/arm-15/build-arm-none-eabi/host-tools --with-mpc=/data/jenkins/workspace/workspace/gnu_toolchains/arm_builds/arm-15/build-arm-none-eabi/host-tools --with-isl=/data/jenkins/workspace/workspace/gnu_toolchains/arm_builds/arm-15/build-arm-none-eabi/host-tools --with-zstd=/data/jenkins/workspace/workspace/gnu_toolchains/arm_builds/arm-15/build-arm-none-eabi/host-tools --disable-shared --disable-nls --disable-threads --enable-checking=release --enable-languages=c,c++,fortran --with-newlib --with-gnu-as --with-headers=yes --with-gnu-ld --with-native-system-header-dir=/include --with-sysroot=/data/jenkins/workspace/workspace/gnu_toolchains/arm_builds/arm-15/build-arm-none-eabi/install/arm-none-eabi --with-bugurl=https://gitlab.arm.com/tooling/gnu-devtools-for-arm/-/issues/ --with-multilib-list=aprofile,rmprofile --with-pkgversion='Arm GNU Toolchain 15.3.Rel1 (Build arm-15.149)'
         Thread model: single
-        Supported LTO compression algorithms: zlib
-        gcc version 13.3.1 20240614 (Arm GNU Toolchain 13.3.Rel1 (Build arm-13.24)) 
-        COLLECT_GCC_OPTIONS='-mfpu=fpv5-d16' '-mfloat-abi=hard' '-fstack-usage' '-mcpu=cortex-m7' '-mfpu=fpv5-d16' '-mfloat-abi=hard' '-Wall' '-fdata-sections' '-ffunction-sections' '-fstack-usage' '-std=gnu11' '-v' '-o' 'CMakeFiles/cmTC_7d998.dir/CMakeCCompilerABI.c.obj' '-c' '-mthumb' '-mlibarch=armv7e-m+fp.dp' '-march=armv7e-m+fp.dp' '-dumpdir' 'CMakeFiles/cmTC_7d998.dir/'
-         /opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../libexec/gcc/arm-none-eabi/13.3.1/cc1 -quiet -v -imultilib thumb/v7e-m+dp/hard -iprefix /opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/ -isysroot /opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../arm-none-eabi -D__USES_INITFINI__ /usr/share/cmake-4.2/Modules/CMakeCCompilerABI.c -quiet -dumpdir CMakeFiles/cmTC_7d998.dir/ -dumpbase CMakeCCompilerABI.c.c -dumpbase-ext .c -mfpu=fpv5-d16 -mfloat-abi=hard -mcpu=cortex-m7 -mfpu=fpv5-d16 -mfloat-abi=hard -mthumb -mlibarch=armv7e-m+fp.dp -march=armv7e-m+fp.dp -Wall -std=gnu11 -version -fstack-usage -fdata-sections -ffunction-sections -fstack-usage -o /tmp/ccpe9h1B.s
-        GNU C11 (Arm GNU Toolchain 13.3.Rel1 (Build arm-13.24)) version 13.3.1 20240614 (arm-none-eabi)
-        	compiled by GNU C version 4.8.5 20150623 (Red Hat 4.8.5-44), GMP version 6.2.1, MPFR version 3.1.6, MPC version 1.0.3, isl version isl-0.15-1-g835ea3a-GMP
+        Supported LTO compression algorithms: zlib zstd
+        gcc version 15.3.1 20260627 (Arm GNU Toolchain 15.3.Rel1 (Build arm-15.149)) 
+        COLLECT_GCC_OPTIONS='-mfpu=fpv5-d16' '-mfloat-abi=hard' '-fstack-usage' '-mcpu=cortex-m7' '-mfpu=fpv5-d16' '-mfloat-abi=hard' '-Wall' '-fdata-sections' '-ffunction-sections' '-fstack-usage' '-std=gnu11' '-v' '-o' 'CMakeFiles/cmTC_74486.dir/CMakeCCompilerABI.c.obj' '-c' '-mthumb' '-mlibarch=armv7e-m+fp.dp' '-march=armv7e-m+fp.dp' '-dumpdir' 'CMakeFiles/cmTC_74486.dir/'
+         /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../libexec/gcc/arm-none-eabi/15.3.1/cc1 -quiet -v -imultilib thumb/v7e-m+dp/hard -iprefix /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/ -isysroot /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../arm-none-eabi -D__USES_INITFINI__ /usr/share/cmake-4.2/Modules/CMakeCCompilerABI.c -quiet -dumpdir CMakeFiles/cmTC_74486.dir/ -dumpbase CMakeCCompilerABI.c.c -dumpbase-ext .c -mfpu=fpv5-d16 -mfloat-abi=hard -mcpu=cortex-m7 -mfpu=fpv5-d16 -mfloat-abi=hard -mthumb -mlibarch=armv7e-m+fp.dp -march=armv7e-m+fp.dp -Wall -std=gnu11 -version -fstack-usage -fdata-sections -ffunction-sections -fstack-usage -o /tmp/ccuknewQ.s
+        GNU C11 (Arm GNU Toolchain 15.3.Rel1 (Build arm-15.149)) version 15.3.1 20260627 (arm-none-eabi)
+        	compiled by GNU C version 9.2.1 20191120 (Red Hat 9.2.1-2), GMP version 6.2.1, MPFR version 3.1.6, MPC version 1.0.3, isl version isl-0.15-1-g835ea3a-GMP
         
         GGC heuristics: --param ggc-min-expand=100 --param ggc-min-heapsize=131072
-        ignoring duplicate directory "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/../../lib/gcc/arm-none-eabi/13.3.1/include"
-        ignoring nonexistent directory "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../arm-none-eabi/usr/local/include"
-        ignoring duplicate directory "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/../../lib/gcc/arm-none-eabi/13.3.1/include-fixed"
-        ignoring duplicate directory "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/../../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/include"
-        ignoring duplicate directory "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../arm-none-eabi/include"
+        ignoring duplicate directory "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/../../lib/gcc/arm-none-eabi/15.3.1/include"
+        ignoring nonexistent directory "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../arm-none-eabi/usr/local/include"
+        ignoring duplicate directory "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/../../lib/gcc/arm-none-eabi/15.3.1/include-fixed"
+        ignoring duplicate directory "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/../../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/include"
+        ignoring duplicate directory "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../arm-none-eabi/include"
         #include "..." search starts here:
         #include <...> search starts here:
-         /opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/include
-         /opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/include-fixed
-         /opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/include
+         /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/include
+         /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/include-fixed
+         /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/include
         End of search list.
-        Compiler executable checksum: 9c2ae77c272b305506938e8b4c3643b8
-        COLLECT_GCC_OPTIONS='-mfpu=fpv5-d16' '-mfloat-abi=hard' '-fstack-usage' '-mcpu=cortex-m7' '-mfpu=fpv5-d16' '-mfloat-abi=hard' '-Wall' '-fdata-sections' '-ffunction-sections' '-fstack-usage' '-std=gnu11' '-v' '-o' 'CMakeFiles/cmTC_7d998.dir/CMakeCCompilerABI.c.obj' '-c' '-mthumb' '-mlibarch=armv7e-m+fp.dp' '-march=armv7e-m+fp.dp' '-dumpdir' 'CMakeFiles/cmTC_7d998.dir/'
-         /opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/bin/as -v -march=armv7e-m+fp.dp -mfloat-abi=hard -mfloat-abi=hard -mfpu=fpv5-d16 -mfpu=fpv5-d16 -meabi=5 -o CMakeFiles/cmTC_7d998.dir/CMakeCCompilerABI.c.obj /tmp/ccpe9h1B.s
-        GNU assembler version 2.42.0 (arm-none-eabi) using BFD version (Arm GNU Toolchain 13.3.Rel1 (Build arm-13.24)) 2.42.0.20240614
-        COMPILER_PATH=/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../libexec/gcc/arm-none-eabi/13.3.1/:/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../libexec/gcc/:/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/bin/
-        LIBRARY_PATH=/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/thumb/v7e-m+dp/hard/:/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+dp/hard/:/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../arm-none-eabi/lib/thumb/v7e-m+dp/hard/:/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/:/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/:/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/lib/:/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../arm-none-eabi/lib/
-        COLLECT_GCC_OPTIONS='-mfpu=fpv5-d16' '-mfloat-abi=hard' '-fstack-usage' '-mcpu=cortex-m7' '-mfpu=fpv5-d16' '-mfloat-abi=hard' '-Wall' '-fdata-sections' '-ffunction-sections' '-fstack-usage' '-std=gnu11' '-v' '-o' 'CMakeFiles/cmTC_7d998.dir/CMakeCCompilerABI.c.obj' '-c' '-mthumb' '-mlibarch=armv7e-m+fp.dp' '-march=armv7e-m+fp.dp' '-dumpdir' 'CMakeFiles/cmTC_7d998.dir/CMakeCCompilerABI.c.'
-        [2/2] : && /usr/bin/cmake -E rm -f libcmTC_7d998.a && /opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-ar qc libcmTC_7d998.a  CMakeFiles/cmTC_7d998.dir/CMakeCCompilerABI.c.obj && /opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-ranlib libcmTC_7d998.a && :
+        Compiler executable checksum: 4c433615ba910cf69e5a0ec230cc296e
+        COLLECT_GCC_OPTIONS='-mfpu=fpv5-d16' '-mfloat-abi=hard' '-fstack-usage' '-mcpu=cortex-m7' '-mfpu=fpv5-d16' '-mfloat-abi=hard' '-Wall' '-fdata-sections' '-ffunction-sections' '-fstack-usage' '-std=gnu11' '-v' '-o' 'CMakeFiles/cmTC_74486.dir/CMakeCCompilerABI.c.obj' '-c' '-mthumb' '-mlibarch=armv7e-m+fp.dp' '-march=armv7e-m+fp.dp' '-dumpdir' 'CMakeFiles/cmTC_74486.dir/'
+         /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/bin/as -v -march=armv7e-m+fp.dp -mfloat-abi=hard -mfloat-abi=hard -mfpu=fpv5-d16 -mfpu=fpv5-d16 -meabi=5 -o CMakeFiles/cmTC_74486.dir/CMakeCCompilerABI.c.obj /tmp/ccuknewQ.s
+        GNU assembler version 2.45.1 (arm-none-eabi) using BFD version (Arm GNU Toolchain 15.3.Rel1 (Build arm-15.149)) 2.45.1.20260126
+        COMPILER_PATH=/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../libexec/gcc/arm-none-eabi/15.3.1/:/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../libexec/gcc/:/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/bin/
+        LIBRARY_PATH=/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/thumb/v7e-m+dp/hard/:/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+dp/hard/:/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../arm-none-eabi/lib/thumb/v7e-m+dp/hard/:/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/:/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/:/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/lib/:/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../arm-none-eabi/lib/
+        COLLECT_GCC_OPTIONS='-mfpu=fpv5-d16' '-mfloat-abi=hard' '-fstack-usage' '-mcpu=cortex-m7' '-mfpu=fpv5-d16' '-mfloat-abi=hard' '-Wall' '-fdata-sections' '-ffunction-sections' '-fstack-usage' '-std=gnu11' '-v' '-o' 'CMakeFiles/cmTC_74486.dir/CMakeCCompilerABI.c.obj' '-c' '-mthumb' '-mlibarch=armv7e-m+fp.dp' '-march=armv7e-m+fp.dp' '-dumpdir' 'CMakeFiles/cmTC_74486.dir/CMakeCCompilerABI.c.'
+        [2/2] : && /usr/bin/cmake -E rm -f libcmTC_74486.a && /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-ar qc libcmTC_74486.a  CMakeFiles/cmTC_74486.dir/CMakeCCompilerABI.c.obj && /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-ranlib libcmTC_74486.a && :
         
       exitCode: 0
   -
@@ -1459,14 +1777,14 @@ events:
       Parsed C implicit include dir info: rv=done
         found start of include info
         found start of implicit include info
-          add: [/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/include]
-          add: [/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/include-fixed]
-          add: [/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/include]
+          add: [/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/include]
+          add: [/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/include-fixed]
+          add: [/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/include]
         end of search list found
-        collapse include dir [/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/include] ==> [/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/lib/gcc/arm-none-eabi/13.3.1/include]
-        collapse include dir [/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/include-fixed] ==> [/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/lib/gcc/arm-none-eabi/13.3.1/include-fixed]
-        collapse include dir [/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/include] ==> [/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/arm-none-eabi/include]
-        implicit include dirs: [/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/lib/gcc/arm-none-eabi/13.3.1/include;/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/lib/gcc/arm-none-eabi/13.3.1/include-fixed;/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/arm-none-eabi/include]
+        collapse include dir [/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/include] ==> [/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/lib/gcc/arm-none-eabi/15.3.1/include]
+        collapse include dir [/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/include-fixed] ==> [/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/lib/gcc/arm-none-eabi/15.3.1/include-fixed]
+        collapse include dir [/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/include] ==> [/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/arm-none-eabi/include]
+        implicit include dirs: [/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/lib/gcc/arm-none-eabi/15.3.1/include;/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/lib/gcc/arm-none-eabi/15.3.1/include-fixed;/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/arm-none-eabi/include]
       
       
   -
@@ -1479,42 +1797,42 @@ events:
       Parsed C implicit link information:
         link line regex: [^( *|.*[/\\])(arm-none-eabi-g\\+\\+|;ld[0-9]*(|\\.[a-rt-z][a-z]*|\\.s[a-np-z][a-z]*|\\.so[a-z]+)|CMAKE_LINK_STARTFILE-NOTFOUND|([^/\\]+-)?ld|collect2)[^/\\]*( |$)]
         linker tool regex: [^[ 	]*(->|"|[0-9]+>[ 	-]*Build:[ 	0-9]+ ms[ 	]*)?[ 	]*(([^"]*[/\\])?(arm-none-eabi-g\\+\\+|;ld[0-9]*(|\\.[a-rt-z][a-z]*|\\.s[a-np-z][a-z]*|\\.so[a-z]+)))("|,| |$)]
-        ignore line: [Change Dir: '/home/xch/桌面/linux/Engneer_H7_Up/build/Debug/CMakeFiles/CMakeScratch/TryCompile-5YVjLM']
+        ignore line: [Change Dir: '/home/xch/桌面/linux/Engneer_H7_Up/build/Debug/CMakeFiles/CMakeScratch/TryCompile-ku8NhN']
         ignore line: []
-        ignore line: [Run Build Command(s): /usr/bin/ninja -v cmTC_7d998]
-        ignore line: [[1/2] /opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gcc   -mcpu=cortex-m7 -mfpu=fpv5-d16 -mfloat-abi=hard  -Wall -fdata-sections -ffunction-sections -fstack-usage -mcpu=cortex-m7 -mfpu=fpv5-d16 -mfloat-abi=hard  -Wall -fdata-sections -ffunction-sections -fstack-usage  -std=gnu11   -v -o CMakeFiles/cmTC_7d998.dir/CMakeCCompilerABI.c.obj -c /usr/share/cmake-4.2/Modules/CMakeCCompilerABI.c]
+        ignore line: [Run Build Command(s): /usr/bin/ninja -v cmTC_74486]
+        ignore line: [[1/2] /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gcc   -mcpu=cortex-m7 -mfpu=fpv5-d16 -mfloat-abi=hard  -Wall -fdata-sections -ffunction-sections -fstack-usage -mcpu=cortex-m7 -mfpu=fpv5-d16 -mfloat-abi=hard  -Wall -fdata-sections -ffunction-sections -fstack-usage  -std=gnu11   -v -o CMakeFiles/cmTC_74486.dir/CMakeCCompilerABI.c.obj -c /usr/share/cmake-4.2/Modules/CMakeCCompilerABI.c]
         ignore line: [Using built-in specs.]
-        ignore line: [COLLECT_GCC=/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gcc]
+        ignore line: [COLLECT_GCC=/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gcc]
         ignore line: [Target: arm-none-eabi]
-        ignore line: [Configured with: /data/jenkins/workspace/GNU-toolchain/arm-13/src/gcc/configure --target=arm-none-eabi --prefix=/data/jenkins/workspace/GNU-toolchain/arm-13/build-arm-none-eabi/install --with-gmp=/data/jenkins/workspace/GNU-toolchain/arm-13/build-arm-none-eabi/host-tools --with-mpfr=/data/jenkins/workspace/GNU-toolchain/arm-13/build-arm-none-eabi/host-tools --with-mpc=/data/jenkins/workspace/GNU-toolchain/arm-13/build-arm-none-eabi/host-tools --with-isl=/data/jenkins/workspace/GNU-toolchain/arm-13/build-arm-none-eabi/host-tools --disable-shared --disable-nls --disable-threads --disable-tls --enable-checking=release --enable-languages=c,c++,fortran --with-newlib --with-gnu-as --with-headers=yes --with-gnu-ld --with-native-system-header-dir=/include --with-sysroot=/data/jenkins/workspace/GNU-toolchain/arm-13/build-arm-none-eabi/install/arm-none-eabi --with-multilib-list=aprofile,rmprofile --with-pkgversion='Arm GNU Toolchain 13.3.Rel1 (Build arm-13.24)' --with-bugurl=https://bugs.linaro.org/]
+        ignore line: [Configured with: /data/jenkins/workspace/workspace/gnu_toolchains/arm_builds/arm-15/src/gcc/configure --target=arm-none-eabi --prefix=/data/jenkins/workspace/workspace/gnu_toolchains/arm_builds/arm-15/build-arm-none-eabi/install --with-gmp=/data/jenkins/workspace/workspace/gnu_toolchains/arm_builds/arm-15/build-arm-none-eabi/host-tools --with-mpfr=/data/jenkins/workspace/workspace/gnu_toolchains/arm_builds/arm-15/build-arm-none-eabi/host-tools --with-mpc=/data/jenkins/workspace/workspace/gnu_toolchains/arm_builds/arm-15/build-arm-none-eabi/host-tools --with-isl=/data/jenkins/workspace/workspace/gnu_toolchains/arm_builds/arm-15/build-arm-none-eabi/host-tools --with-zstd=/data/jenkins/workspace/workspace/gnu_toolchains/arm_builds/arm-15/build-arm-none-eabi/host-tools --disable-shared --disable-nls --disable-threads --enable-checking=release --enable-languages=c,c++,fortran --with-newlib --with-gnu-as --with-headers=yes --with-gnu-ld --with-native-system-header-dir=/include --with-sysroot=/data/jenkins/workspace/workspace/gnu_toolchains/arm_builds/arm-15/build-arm-none-eabi/install/arm-none-eabi --with-bugurl=https://gitlab.arm.com/tooling/gnu-devtools-for-arm/-/issues/ --with-multilib-list=aprofile,rmprofile --with-pkgversion='Arm GNU Toolchain 15.3.Rel1 (Build arm-15.149)']
         ignore line: [Thread model: single]
-        ignore line: [Supported LTO compression algorithms: zlib]
-        ignore line: [gcc version 13.3.1 20240614 (Arm GNU Toolchain 13.3.Rel1 (Build arm-13.24)) ]
-        ignore line: [COLLECT_GCC_OPTIONS='-mfpu=fpv5-d16' '-mfloat-abi=hard' '-fstack-usage' '-mcpu=cortex-m7' '-mfpu=fpv5-d16' '-mfloat-abi=hard' '-Wall' '-fdata-sections' '-ffunction-sections' '-fstack-usage' '-std=gnu11' '-v' '-o' 'CMakeFiles/cmTC_7d998.dir/CMakeCCompilerABI.c.obj' '-c' '-mthumb' '-mlibarch=armv7e-m+fp.dp' '-march=armv7e-m+fp.dp' '-dumpdir' 'CMakeFiles/cmTC_7d998.dir/']
-        ignore line: [ /opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../libexec/gcc/arm-none-eabi/13.3.1/cc1 -quiet -v -imultilib thumb/v7e-m+dp/hard -iprefix /opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/ -isysroot /opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../arm-none-eabi -D__USES_INITFINI__ /usr/share/cmake-4.2/Modules/CMakeCCompilerABI.c -quiet -dumpdir CMakeFiles/cmTC_7d998.dir/ -dumpbase CMakeCCompilerABI.c.c -dumpbase-ext .c -mfpu=fpv5-d16 -mfloat-abi=hard -mcpu=cortex-m7 -mfpu=fpv5-d16 -mfloat-abi=hard -mthumb -mlibarch=armv7e-m+fp.dp -march=armv7e-m+fp.dp -Wall -std=gnu11 -version -fstack-usage -fdata-sections -ffunction-sections -fstack-usage -o /tmp/ccpe9h1B.s]
-        ignore line: [GNU C11 (Arm GNU Toolchain 13.3.Rel1 (Build arm-13.24)) version 13.3.1 20240614 (arm-none-eabi)]
-        ignore line: [	compiled by GNU C version 4.8.5 20150623 (Red Hat 4.8.5-44)  GMP version 6.2.1  MPFR version 3.1.6  MPC version 1.0.3  isl version isl-0.15-1-g835ea3a-GMP]
+        ignore line: [Supported LTO compression algorithms: zlib zstd]
+        ignore line: [gcc version 15.3.1 20260627 (Arm GNU Toolchain 15.3.Rel1 (Build arm-15.149)) ]
+        ignore line: [COLLECT_GCC_OPTIONS='-mfpu=fpv5-d16' '-mfloat-abi=hard' '-fstack-usage' '-mcpu=cortex-m7' '-mfpu=fpv5-d16' '-mfloat-abi=hard' '-Wall' '-fdata-sections' '-ffunction-sections' '-fstack-usage' '-std=gnu11' '-v' '-o' 'CMakeFiles/cmTC_74486.dir/CMakeCCompilerABI.c.obj' '-c' '-mthumb' '-mlibarch=armv7e-m+fp.dp' '-march=armv7e-m+fp.dp' '-dumpdir' 'CMakeFiles/cmTC_74486.dir/']
+        ignore line: [ /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../libexec/gcc/arm-none-eabi/15.3.1/cc1 -quiet -v -imultilib thumb/v7e-m+dp/hard -iprefix /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/ -isysroot /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../arm-none-eabi -D__USES_INITFINI__ /usr/share/cmake-4.2/Modules/CMakeCCompilerABI.c -quiet -dumpdir CMakeFiles/cmTC_74486.dir/ -dumpbase CMakeCCompilerABI.c.c -dumpbase-ext .c -mfpu=fpv5-d16 -mfloat-abi=hard -mcpu=cortex-m7 -mfpu=fpv5-d16 -mfloat-abi=hard -mthumb -mlibarch=armv7e-m+fp.dp -march=armv7e-m+fp.dp -Wall -std=gnu11 -version -fstack-usage -fdata-sections -ffunction-sections -fstack-usage -o /tmp/ccuknewQ.s]
+        ignore line: [GNU C11 (Arm GNU Toolchain 15.3.Rel1 (Build arm-15.149)) version 15.3.1 20260627 (arm-none-eabi)]
+        ignore line: [	compiled by GNU C version 9.2.1 20191120 (Red Hat 9.2.1-2)  GMP version 6.2.1  MPFR version 3.1.6  MPC version 1.0.3  isl version isl-0.15-1-g835ea3a-GMP]
         ignore line: []
         ignore line: [GGC heuristics: --param ggc-min-expand=100 --param ggc-min-heapsize=131072]
-        ignore line: [ignoring duplicate directory "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/../../lib/gcc/arm-none-eabi/13.3.1/include"]
-        ignore line: [ignoring nonexistent directory "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../arm-none-eabi/usr/local/include"]
-        ignore line: [ignoring duplicate directory "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/../../lib/gcc/arm-none-eabi/13.3.1/include-fixed"]
-        ignore line: [ignoring duplicate directory "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/../../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/include"]
-        ignore line: [ignoring duplicate directory "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../arm-none-eabi/include"]
+        ignore line: [ignoring duplicate directory "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/../../lib/gcc/arm-none-eabi/15.3.1/include"]
+        ignore line: [ignoring nonexistent directory "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../arm-none-eabi/usr/local/include"]
+        ignore line: [ignoring duplicate directory "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/../../lib/gcc/arm-none-eabi/15.3.1/include-fixed"]
+        ignore line: [ignoring duplicate directory "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/../../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/include"]
+        ignore line: [ignoring duplicate directory "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../arm-none-eabi/include"]
         ignore line: [#include "..." search starts here:]
         ignore line: [#include <...> search starts here:]
-        ignore line: [ /opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/include]
-        ignore line: [ /opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/include-fixed]
-        ignore line: [ /opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/include]
+        ignore line: [ /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/include]
+        ignore line: [ /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/include-fixed]
+        ignore line: [ /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/include]
         ignore line: [End of search list.]
-        ignore line: [Compiler executable checksum: 9c2ae77c272b305506938e8b4c3643b8]
-        ignore line: [COLLECT_GCC_OPTIONS='-mfpu=fpv5-d16' '-mfloat-abi=hard' '-fstack-usage' '-mcpu=cortex-m7' '-mfpu=fpv5-d16' '-mfloat-abi=hard' '-Wall' '-fdata-sections' '-ffunction-sections' '-fstack-usage' '-std=gnu11' '-v' '-o' 'CMakeFiles/cmTC_7d998.dir/CMakeCCompilerABI.c.obj' '-c' '-mthumb' '-mlibarch=armv7e-m+fp.dp' '-march=armv7e-m+fp.dp' '-dumpdir' 'CMakeFiles/cmTC_7d998.dir/']
-        ignore line: [ /opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/bin/as -v -march=armv7e-m+fp.dp -mfloat-abi=hard -mfloat-abi=hard -mfpu=fpv5-d16 -mfpu=fpv5-d16 -meabi=5 -o CMakeFiles/cmTC_7d998.dir/CMakeCCompilerABI.c.obj /tmp/ccpe9h1B.s]
-        ignore line: [GNU assembler version 2.42.0 (arm-none-eabi) using BFD version (Arm GNU Toolchain 13.3.Rel1 (Build arm-13.24)) 2.42.0.20240614]
-        ignore line: [COMPILER_PATH=/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../libexec/gcc/arm-none-eabi/13.3.1/:/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../libexec/gcc/:/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/bin/]
-        ignore line: [LIBRARY_PATH=/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/thumb/v7e-m+dp/hard/:/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+dp/hard/:/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../arm-none-eabi/lib/thumb/v7e-m+dp/hard/:/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/:/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/:/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/lib/:/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../arm-none-eabi/lib/]
-        ignore line: [COLLECT_GCC_OPTIONS='-mfpu=fpv5-d16' '-mfloat-abi=hard' '-fstack-usage' '-mcpu=cortex-m7' '-mfpu=fpv5-d16' '-mfloat-abi=hard' '-Wall' '-fdata-sections' '-ffunction-sections' '-fstack-usage' '-std=gnu11' '-v' '-o' 'CMakeFiles/cmTC_7d998.dir/CMakeCCompilerABI.c.obj' '-c' '-mthumb' '-mlibarch=armv7e-m+fp.dp' '-march=armv7e-m+fp.dp' '-dumpdir' 'CMakeFiles/cmTC_7d998.dir/CMakeCCompilerABI.c.']
-        ignore line: [[2/2] : && /usr/bin/cmake -E rm -f libcmTC_7d998.a && /opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-ar qc libcmTC_7d998.a  CMakeFiles/cmTC_7d998.dir/CMakeCCompilerABI.c.obj && /opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-ranlib libcmTC_7d998.a && :]
+        ignore line: [Compiler executable checksum: 4c433615ba910cf69e5a0ec230cc296e]
+        ignore line: [COLLECT_GCC_OPTIONS='-mfpu=fpv5-d16' '-mfloat-abi=hard' '-fstack-usage' '-mcpu=cortex-m7' '-mfpu=fpv5-d16' '-mfloat-abi=hard' '-Wall' '-fdata-sections' '-ffunction-sections' '-fstack-usage' '-std=gnu11' '-v' '-o' 'CMakeFiles/cmTC_74486.dir/CMakeCCompilerABI.c.obj' '-c' '-mthumb' '-mlibarch=armv7e-m+fp.dp' '-march=armv7e-m+fp.dp' '-dumpdir' 'CMakeFiles/cmTC_74486.dir/']
+        ignore line: [ /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/bin/as -v -march=armv7e-m+fp.dp -mfloat-abi=hard -mfloat-abi=hard -mfpu=fpv5-d16 -mfpu=fpv5-d16 -meabi=5 -o CMakeFiles/cmTC_74486.dir/CMakeCCompilerABI.c.obj /tmp/ccuknewQ.s]
+        ignore line: [GNU assembler version 2.45.1 (arm-none-eabi) using BFD version (Arm GNU Toolchain 15.3.Rel1 (Build arm-15.149)) 2.45.1.20260126]
+        ignore line: [COMPILER_PATH=/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../libexec/gcc/arm-none-eabi/15.3.1/:/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../libexec/gcc/:/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/bin/]
+        ignore line: [LIBRARY_PATH=/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/thumb/v7e-m+dp/hard/:/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+dp/hard/:/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../arm-none-eabi/lib/thumb/v7e-m+dp/hard/:/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/:/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/:/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/lib/:/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../arm-none-eabi/lib/]
+        ignore line: [COLLECT_GCC_OPTIONS='-mfpu=fpv5-d16' '-mfloat-abi=hard' '-fstack-usage' '-mcpu=cortex-m7' '-mfpu=fpv5-d16' '-mfloat-abi=hard' '-Wall' '-fdata-sections' '-ffunction-sections' '-fstack-usage' '-std=gnu11' '-v' '-o' 'CMakeFiles/cmTC_74486.dir/CMakeCCompilerABI.c.obj' '-c' '-mthumb' '-mlibarch=armv7e-m+fp.dp' '-march=armv7e-m+fp.dp' '-dumpdir' 'CMakeFiles/cmTC_74486.dir/CMakeCCompilerABI.c.']
+        ignore line: [[2/2] : && /usr/bin/cmake -E rm -f libcmTC_74486.a && /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-ar qc libcmTC_74486.a  CMakeFiles/cmTC_74486.dir/CMakeCCompilerABI.c.obj && /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-ranlib libcmTC_74486.a && :]
         ignore line: []
         ignore line: []
         implicit libs: []
@@ -1532,8 +1850,8 @@ events:
     checks:
       - "Detecting CXX compiler ABI info"
     directories:
-      source: "/home/xch/\u684c\u9762/linux/Engneer_H7_Up/build/Debug/CMakeFiles/CMakeScratch/TryCompile-iagOLD"
-      binary: "/home/xch/\u684c\u9762/linux/Engneer_H7_Up/build/Debug/CMakeFiles/CMakeScratch/TryCompile-iagOLD"
+      source: "/home/xch/\u684c\u9762/linux/Engneer_H7_Up/build/Debug/CMakeFiles/CMakeScratch/TryCompile-GfChAp"
+      binary: "/home/xch/\u684c\u9762/linux/Engneer_H7_Up/build/Debug/CMakeFiles/CMakeScratch/TryCompile-GfChAp"
     cmakeVariables:
       CMAKE_CXX_FLAGS: " -mcpu=cortex-m7 -mfpu=fpv5-d16 -mfloat-abi=hard  -Wall -fdata-sections -ffunction-sections -fstack-usage -mcpu=cortex-m7 -mfpu=fpv5-d16 -mfloat-abi=hard  -Wall -fdata-sections -ffunction-sections -fstack-usage -fno-rtti -fno-exceptions -fno-threadsafe-statics"
       CMAKE_CXX_FLAGS_DEBUG: "-O0 -g3"
@@ -1543,48 +1861,48 @@ events:
       variable: "CMAKE_CXX_ABI_COMPILED"
       cached: true
       stdout: |
-        Change Dir: '/home/xch/桌面/linux/Engneer_H7_Up/build/Debug/CMakeFiles/CMakeScratch/TryCompile-iagOLD'
+        Change Dir: '/home/xch/桌面/linux/Engneer_H7_Up/build/Debug/CMakeFiles/CMakeScratch/TryCompile-GfChAp'
         
-        Run Build Command(s): /usr/bin/ninja -v cmTC_062c1
-        [1/2] /opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-g++   -mcpu=cortex-m7 -mfpu=fpv5-d16 -mfloat-abi=hard  -Wall -fdata-sections -ffunction-sections -fstack-usage -mcpu=cortex-m7 -mfpu=fpv5-d16 -mfloat-abi=hard  -Wall -fdata-sections -ffunction-sections -fstack-usage -fno-rtti -fno-exceptions -fno-threadsafe-statics    -v -o CMakeFiles/cmTC_062c1.dir/CMakeCXXCompilerABI.cpp.obj -c /usr/share/cmake-4.2/Modules/CMakeCXXCompilerABI.cpp
+        Run Build Command(s): /usr/bin/ninja -v cmTC_0e29b
+        [1/2] /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-g++   -mcpu=cortex-m7 -mfpu=fpv5-d16 -mfloat-abi=hard  -Wall -fdata-sections -ffunction-sections -fstack-usage -mcpu=cortex-m7 -mfpu=fpv5-d16 -mfloat-abi=hard  -Wall -fdata-sections -ffunction-sections -fstack-usage -fno-rtti -fno-exceptions -fno-threadsafe-statics    -v -o CMakeFiles/cmTC_0e29b.dir/CMakeCXXCompilerABI.cpp.obj -c /usr/share/cmake-4.2/Modules/CMakeCXXCompilerABI.cpp
         Using built-in specs.
-        COLLECT_GCC=/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-g++
+        COLLECT_GCC=/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-g++
         Target: arm-none-eabi
-        Configured with: /data/jenkins/workspace/GNU-toolchain/arm-13/src/gcc/configure --target=arm-none-eabi --prefix=/data/jenkins/workspace/GNU-toolchain/arm-13/build-arm-none-eabi/install --with-gmp=/data/jenkins/workspace/GNU-toolchain/arm-13/build-arm-none-eabi/host-tools --with-mpfr=/data/jenkins/workspace/GNU-toolchain/arm-13/build-arm-none-eabi/host-tools --with-mpc=/data/jenkins/workspace/GNU-toolchain/arm-13/build-arm-none-eabi/host-tools --with-isl=/data/jenkins/workspace/GNU-toolchain/arm-13/build-arm-none-eabi/host-tools --disable-shared --disable-nls --disable-threads --disable-tls --enable-checking=release --enable-languages=c,c++,fortran --with-newlib --with-gnu-as --with-headers=yes --with-gnu-ld --with-native-system-header-dir=/include --with-sysroot=/data/jenkins/workspace/GNU-toolchain/arm-13/build-arm-none-eabi/install/arm-none-eabi --with-multilib-list=aprofile,rmprofile --with-pkgversion='Arm GNU Toolchain 13.3.Rel1 (Build arm-13.24)' --with-bugurl=https://bugs.linaro.org/
+        Configured with: /data/jenkins/workspace/workspace/gnu_toolchains/arm_builds/arm-15/src/gcc/configure --target=arm-none-eabi --prefix=/data/jenkins/workspace/workspace/gnu_toolchains/arm_builds/arm-15/build-arm-none-eabi/install --with-gmp=/data/jenkins/workspace/workspace/gnu_toolchains/arm_builds/arm-15/build-arm-none-eabi/host-tools --with-mpfr=/data/jenkins/workspace/workspace/gnu_toolchains/arm_builds/arm-15/build-arm-none-eabi/host-tools --with-mpc=/data/jenkins/workspace/workspace/gnu_toolchains/arm_builds/arm-15/build-arm-none-eabi/host-tools --with-isl=/data/jenkins/workspace/workspace/gnu_toolchains/arm_builds/arm-15/build-arm-none-eabi/host-tools --with-zstd=/data/jenkins/workspace/workspace/gnu_toolchains/arm_builds/arm-15/build-arm-none-eabi/host-tools --disable-shared --disable-nls --disable-threads --enable-checking=release --enable-languages=c,c++,fortran --with-newlib --with-gnu-as --with-headers=yes --with-gnu-ld --with-native-system-header-dir=/include --with-sysroot=/data/jenkins/workspace/workspace/gnu_toolchains/arm_builds/arm-15/build-arm-none-eabi/install/arm-none-eabi --with-bugurl=https://gitlab.arm.com/tooling/gnu-devtools-for-arm/-/issues/ --with-multilib-list=aprofile,rmprofile --with-pkgversion='Arm GNU Toolchain 15.3.Rel1 (Build arm-15.149)'
         Thread model: single
-        Supported LTO compression algorithms: zlib
-        gcc version 13.3.1 20240614 (Arm GNU Toolchain 13.3.Rel1 (Build arm-13.24)) 
-        COLLECT_GCC_OPTIONS='-mfpu=fpv5-d16' '-mfloat-abi=hard' '-fstack-usage' '-mcpu=cortex-m7' '-mfpu=fpv5-d16' '-mfloat-abi=hard' '-Wall' '-fdata-sections' '-ffunction-sections' '-fstack-usage' '-fno-rtti' '-fno-exceptions' '-fno-threadsafe-statics' '-v' '-o' 'CMakeFiles/cmTC_062c1.dir/CMakeCXXCompilerABI.cpp.obj' '-c' '-mthumb' '-mlibarch=armv7e-m+fp.dp' '-march=armv7e-m+fp.dp' '-dumpdir' 'CMakeFiles/cmTC_062c1.dir/'
-         /opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../libexec/gcc/arm-none-eabi/13.3.1/cc1plus -quiet -v -imultilib thumb/v7e-m+dp/hard -iprefix /opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/ -isysroot /opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../arm-none-eabi -D__USES_INITFINI__ /usr/share/cmake-4.2/Modules/CMakeCXXCompilerABI.cpp -quiet -dumpdir CMakeFiles/cmTC_062c1.dir/ -dumpbase CMakeCXXCompilerABI.cpp.cpp -dumpbase-ext .cpp -mfpu=fpv5-d16 -mfloat-abi=hard -mcpu=cortex-m7 -mfpu=fpv5-d16 -mfloat-abi=hard -mthumb -mlibarch=armv7e-m+fp.dp -march=armv7e-m+fp.dp -Wall -version -fstack-usage -fdata-sections -ffunction-sections -fstack-usage -fno-rtti -fno-exceptions -fno-threadsafe-statics -o /tmp/cczTONyA.s
-        GNU C++17 (Arm GNU Toolchain 13.3.Rel1 (Build arm-13.24)) version 13.3.1 20240614 (arm-none-eabi)
-        	compiled by GNU C version 4.8.5 20150623 (Red Hat 4.8.5-44), GMP version 6.2.1, MPFR version 3.1.6, MPC version 1.0.3, isl version isl-0.15-1-g835ea3a-GMP
+        Supported LTO compression algorithms: zlib zstd
+        gcc version 15.3.1 20260627 (Arm GNU Toolchain 15.3.Rel1 (Build arm-15.149)) 
+        COLLECT_GCC_OPTIONS='-mfpu=fpv5-d16' '-mfloat-abi=hard' '-fstack-usage' '-mcpu=cortex-m7' '-mfpu=fpv5-d16' '-mfloat-abi=hard' '-Wall' '-fdata-sections' '-ffunction-sections' '-fstack-usage' '-fno-rtti' '-fno-exceptions' '-fno-threadsafe-statics' '-v' '-o' 'CMakeFiles/cmTC_0e29b.dir/CMakeCXXCompilerABI.cpp.obj' '-c' '-mthumb' '-mlibarch=armv7e-m+fp.dp' '-march=armv7e-m+fp.dp' '-dumpdir' 'CMakeFiles/cmTC_0e29b.dir/'
+         /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../libexec/gcc/arm-none-eabi/15.3.1/cc1plus -quiet -v -imultilib thumb/v7e-m+dp/hard -iprefix /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/ -isysroot /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../arm-none-eabi -D__USES_INITFINI__ /usr/share/cmake-4.2/Modules/CMakeCXXCompilerABI.cpp -quiet -dumpdir CMakeFiles/cmTC_0e29b.dir/ -dumpbase CMakeCXXCompilerABI.cpp.cpp -dumpbase-ext .cpp -mfpu=fpv5-d16 -mfloat-abi=hard -mcpu=cortex-m7 -mfpu=fpv5-d16 -mfloat-abi=hard -mthumb -mlibarch=armv7e-m+fp.dp -march=armv7e-m+fp.dp -Wall -version -fstack-usage -fdata-sections -ffunction-sections -fstack-usage -fno-rtti -fno-exceptions -fno-threadsafe-statics -o /tmp/ccmz2c1s.s
+        GNU C++17 (Arm GNU Toolchain 15.3.Rel1 (Build arm-15.149)) version 15.3.1 20260627 (arm-none-eabi)
+        	compiled by GNU C version 9.2.1 20191120 (Red Hat 9.2.1-2), GMP version 6.2.1, MPFR version 3.1.6, MPC version 1.0.3, isl version isl-0.15-1-g835ea3a-GMP
         
         GGC heuristics: --param ggc-min-expand=100 --param ggc-min-heapsize=131072
-        ignoring duplicate directory "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/../../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/include/c++/13.3.1"
-        ignoring duplicate directory "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/../../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/include/c++/13.3.1/arm-none-eabi/thumb/v7e-m+dp/hard"
-        ignoring duplicate directory "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/../../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/include/c++/13.3.1/backward"
-        ignoring duplicate directory "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/../../lib/gcc/arm-none-eabi/13.3.1/include"
-        ignoring nonexistent directory "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../arm-none-eabi/usr/local/include"
-        ignoring duplicate directory "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/../../lib/gcc/arm-none-eabi/13.3.1/include-fixed"
-        ignoring duplicate directory "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/../../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/include"
-        ignoring duplicate directory "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../arm-none-eabi/include"
+        ignoring duplicate directory "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/../../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/include/c++/15.3.1"
+        ignoring duplicate directory "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/../../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/include/c++/15.3.1/arm-none-eabi/thumb/v7e-m+dp/hard"
+        ignoring duplicate directory "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/../../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/include/c++/15.3.1/backward"
+        ignoring duplicate directory "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/../../lib/gcc/arm-none-eabi/15.3.1/include"
+        ignoring nonexistent directory "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../arm-none-eabi/usr/local/include"
+        ignoring duplicate directory "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/../../lib/gcc/arm-none-eabi/15.3.1/include-fixed"
+        ignoring duplicate directory "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/../../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/include"
+        ignoring duplicate directory "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../arm-none-eabi/include"
         #include "..." search starts here:
         #include <...> search starts here:
-         /opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/include/c++/13.3.1
-         /opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/include/c++/13.3.1/arm-none-eabi/thumb/v7e-m+dp/hard
-         /opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/include/c++/13.3.1/backward
-         /opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/include
-         /opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/include-fixed
-         /opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/include
+         /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/include/c++/15.3.1
+         /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/include/c++/15.3.1/arm-none-eabi/thumb/v7e-m+dp/hard
+         /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/include/c++/15.3.1/backward
+         /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/include
+         /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/include-fixed
+         /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/include
         End of search list.
-        Compiler executable checksum: 69c9079aa1e4c9516429742f1abb9d10
-        COLLECT_GCC_OPTIONS='-mfpu=fpv5-d16' '-mfloat-abi=hard' '-fstack-usage' '-mcpu=cortex-m7' '-mfpu=fpv5-d16' '-mfloat-abi=hard' '-Wall' '-fdata-sections' '-ffunction-sections' '-fstack-usage' '-fno-rtti' '-fno-exceptions' '-fno-threadsafe-statics' '-v' '-o' 'CMakeFiles/cmTC_062c1.dir/CMakeCXXCompilerABI.cpp.obj' '-c' '-mthumb' '-mlibarch=armv7e-m+fp.dp' '-march=armv7e-m+fp.dp' '-dumpdir' 'CMakeFiles/cmTC_062c1.dir/'
-         /opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/bin/as -v -march=armv7e-m+fp.dp -mfloat-abi=hard -mfloat-abi=hard -mfpu=fpv5-d16 -mfpu=fpv5-d16 -meabi=5 -o CMakeFiles/cmTC_062c1.dir/CMakeCXXCompilerABI.cpp.obj /tmp/cczTONyA.s
-        GNU assembler version 2.42.0 (arm-none-eabi) using BFD version (Arm GNU Toolchain 13.3.Rel1 (Build arm-13.24)) 2.42.0.20240614
-        COMPILER_PATH=/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../libexec/gcc/arm-none-eabi/13.3.1/:/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../libexec/gcc/:/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/bin/
-        LIBRARY_PATH=/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/thumb/v7e-m+dp/hard/:/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+dp/hard/:/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../arm-none-eabi/lib/thumb/v7e-m+dp/hard/:/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/:/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/:/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/lib/:/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../arm-none-eabi/lib/
-        COLLECT_GCC_OPTIONS='-mfpu=fpv5-d16' '-mfloat-abi=hard' '-fstack-usage' '-mcpu=cortex-m7' '-mfpu=fpv5-d16' '-mfloat-abi=hard' '-Wall' '-fdata-sections' '-ffunction-sections' '-fstack-usage' '-fno-rtti' '-fno-exceptions' '-fno-threadsafe-statics' '-v' '-o' 'CMakeFiles/cmTC_062c1.dir/CMakeCXXCompilerABI.cpp.obj' '-c' '-mthumb' '-mlibarch=armv7e-m+fp.dp' '-march=armv7e-m+fp.dp' '-dumpdir' 'CMakeFiles/cmTC_062c1.dir/CMakeCXXCompilerABI.cpp.'
-        [2/2] : && /usr/bin/cmake -E rm -f libcmTC_062c1.a && /opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-ar qc libcmTC_062c1.a  CMakeFiles/cmTC_062c1.dir/CMakeCXXCompilerABI.cpp.obj && /opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-ranlib libcmTC_062c1.a && :
+        Compiler executable checksum: fab8570206304e064abb3db62a3fdc23
+        COLLECT_GCC_OPTIONS='-mfpu=fpv5-d16' '-mfloat-abi=hard' '-fstack-usage' '-mcpu=cortex-m7' '-mfpu=fpv5-d16' '-mfloat-abi=hard' '-Wall' '-fdata-sections' '-ffunction-sections' '-fstack-usage' '-fno-rtti' '-fno-exceptions' '-fno-threadsafe-statics' '-v' '-o' 'CMakeFiles/cmTC_0e29b.dir/CMakeCXXCompilerABI.cpp.obj' '-c' '-mthumb' '-mlibarch=armv7e-m+fp.dp' '-march=armv7e-m+fp.dp' '-dumpdir' 'CMakeFiles/cmTC_0e29b.dir/'
+         /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/bin/as -v -march=armv7e-m+fp.dp -mfloat-abi=hard -mfloat-abi=hard -mfpu=fpv5-d16 -mfpu=fpv5-d16 -meabi=5 -o CMakeFiles/cmTC_0e29b.dir/CMakeCXXCompilerABI.cpp.obj /tmp/ccmz2c1s.s
+        GNU assembler version 2.45.1 (arm-none-eabi) using BFD version (Arm GNU Toolchain 15.3.Rel1 (Build arm-15.149)) 2.45.1.20260126
+        COMPILER_PATH=/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../libexec/gcc/arm-none-eabi/15.3.1/:/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../libexec/gcc/:/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/bin/
+        LIBRARY_PATH=/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/thumb/v7e-m+dp/hard/:/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+dp/hard/:/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../arm-none-eabi/lib/thumb/v7e-m+dp/hard/:/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/:/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/:/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/lib/:/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../arm-none-eabi/lib/
+        COLLECT_GCC_OPTIONS='-mfpu=fpv5-d16' '-mfloat-abi=hard' '-fstack-usage' '-mcpu=cortex-m7' '-mfpu=fpv5-d16' '-mfloat-abi=hard' '-Wall' '-fdata-sections' '-ffunction-sections' '-fstack-usage' '-fno-rtti' '-fno-exceptions' '-fno-threadsafe-statics' '-v' '-o' 'CMakeFiles/cmTC_0e29b.dir/CMakeCXXCompilerABI.cpp.obj' '-c' '-mthumb' '-mlibarch=armv7e-m+fp.dp' '-march=armv7e-m+fp.dp' '-dumpdir' 'CMakeFiles/cmTC_0e29b.dir/CMakeCXXCompilerABI.cpp.'
+        [2/2] : && /usr/bin/cmake -E rm -f libcmTC_0e29b.a && /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-ar qc libcmTC_0e29b.a  CMakeFiles/cmTC_0e29b.dir/CMakeCXXCompilerABI.cpp.obj && /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-ranlib libcmTC_0e29b.a && :
         
       exitCode: 0
   -
@@ -1597,20 +1915,20 @@ events:
       Parsed CXX implicit include dir info: rv=done
         found start of include info
         found start of implicit include info
-          add: [/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/include/c++/13.3.1]
-          add: [/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/include/c++/13.3.1/arm-none-eabi/thumb/v7e-m+dp/hard]
-          add: [/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/include/c++/13.3.1/backward]
-          add: [/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/include]
-          add: [/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/include-fixed]
-          add: [/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/include]
+          add: [/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/include/c++/15.3.1]
+          add: [/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/include/c++/15.3.1/arm-none-eabi/thumb/v7e-m+dp/hard]
+          add: [/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/include/c++/15.3.1/backward]
+          add: [/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/include]
+          add: [/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/include-fixed]
+          add: [/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/include]
         end of search list found
-        collapse include dir [/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/include/c++/13.3.1] ==> [/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/arm-none-eabi/include/c++/13.3.1]
-        collapse include dir [/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/include/c++/13.3.1/arm-none-eabi/thumb/v7e-m+dp/hard] ==> [/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/arm-none-eabi/include/c++/13.3.1/arm-none-eabi/thumb/v7e-m+dp/hard]
-        collapse include dir [/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/include/c++/13.3.1/backward] ==> [/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/arm-none-eabi/include/c++/13.3.1/backward]
-        collapse include dir [/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/include] ==> [/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/lib/gcc/arm-none-eabi/13.3.1/include]
-        collapse include dir [/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/include-fixed] ==> [/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/lib/gcc/arm-none-eabi/13.3.1/include-fixed]
-        collapse include dir [/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/include] ==> [/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/arm-none-eabi/include]
-        implicit include dirs: [/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/arm-none-eabi/include/c++/13.3.1;/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/arm-none-eabi/include/c++/13.3.1/arm-none-eabi/thumb/v7e-m+dp/hard;/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/arm-none-eabi/include/c++/13.3.1/backward;/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/lib/gcc/arm-none-eabi/13.3.1/include;/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/lib/gcc/arm-none-eabi/13.3.1/include-fixed;/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/arm-none-eabi/include]
+        collapse include dir [/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/include/c++/15.3.1] ==> [/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/arm-none-eabi/include/c++/15.3.1]
+        collapse include dir [/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/include/c++/15.3.1/arm-none-eabi/thumb/v7e-m+dp/hard] ==> [/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/arm-none-eabi/include/c++/15.3.1/arm-none-eabi/thumb/v7e-m+dp/hard]
+        collapse include dir [/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/include/c++/15.3.1/backward] ==> [/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/arm-none-eabi/include/c++/15.3.1/backward]
+        collapse include dir [/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/include] ==> [/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/lib/gcc/arm-none-eabi/15.3.1/include]
+        collapse include dir [/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/include-fixed] ==> [/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/lib/gcc/arm-none-eabi/15.3.1/include-fixed]
+        collapse include dir [/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/include] ==> [/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/arm-none-eabi/include]
+        implicit include dirs: [/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/arm-none-eabi/include/c++/15.3.1;/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/arm-none-eabi/include/c++/15.3.1/arm-none-eabi/thumb/v7e-m+dp/hard;/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/arm-none-eabi/include/c++/15.3.1/backward;/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/lib/gcc/arm-none-eabi/15.3.1/include;/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/lib/gcc/arm-none-eabi/15.3.1/include-fixed;/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/arm-none-eabi/include]
       
       
   -
@@ -1623,51 +1941,51 @@ events:
       Parsed CXX implicit link information:
         link line regex: [^( *|.*[/\\])(arm-none-eabi-g\\+\\+|;ld[0-9]*(|\\.[a-rt-z][a-z]*|\\.s[a-np-z][a-z]*|\\.so[a-z]+)|CMAKE_LINK_STARTFILE-NOTFOUND|([^/\\]+-)?ld|collect2)[^/\\]*( |$)]
         linker tool regex: [^[ 	]*(->|"|[0-9]+>[ 	-]*Build:[ 	0-9]+ ms[ 	]*)?[ 	]*(([^"]*[/\\])?(arm-none-eabi-g\\+\\+|;ld[0-9]*(|\\.[a-rt-z][a-z]*|\\.s[a-np-z][a-z]*|\\.so[a-z]+)))("|,| |$)]
-        ignore line: [Change Dir: '/home/xch/桌面/linux/Engneer_H7_Up/build/Debug/CMakeFiles/CMakeScratch/TryCompile-iagOLD']
+        ignore line: [Change Dir: '/home/xch/桌面/linux/Engneer_H7_Up/build/Debug/CMakeFiles/CMakeScratch/TryCompile-GfChAp']
         ignore line: []
-        ignore line: [Run Build Command(s): /usr/bin/ninja -v cmTC_062c1]
-        ignore line: [[1/2] /opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-g++   -mcpu=cortex-m7 -mfpu=fpv5-d16 -mfloat-abi=hard  -Wall -fdata-sections -ffunction-sections -fstack-usage -mcpu=cortex-m7 -mfpu=fpv5-d16 -mfloat-abi=hard  -Wall -fdata-sections -ffunction-sections -fstack-usage -fno-rtti -fno-exceptions -fno-threadsafe-statics    -v -o CMakeFiles/cmTC_062c1.dir/CMakeCXXCompilerABI.cpp.obj -c /usr/share/cmake-4.2/Modules/CMakeCXXCompilerABI.cpp]
+        ignore line: [Run Build Command(s): /usr/bin/ninja -v cmTC_0e29b]
+        ignore line: [[1/2] /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-g++   -mcpu=cortex-m7 -mfpu=fpv5-d16 -mfloat-abi=hard  -Wall -fdata-sections -ffunction-sections -fstack-usage -mcpu=cortex-m7 -mfpu=fpv5-d16 -mfloat-abi=hard  -Wall -fdata-sections -ffunction-sections -fstack-usage -fno-rtti -fno-exceptions -fno-threadsafe-statics    -v -o CMakeFiles/cmTC_0e29b.dir/CMakeCXXCompilerABI.cpp.obj -c /usr/share/cmake-4.2/Modules/CMakeCXXCompilerABI.cpp]
         ignore line: [Using built-in specs.]
-        ignore line: [COLLECT_GCC=/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-g++]
+        ignore line: [COLLECT_GCC=/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-g++]
         ignore line: [Target: arm-none-eabi]
-        ignore line: [Configured with: /data/jenkins/workspace/GNU-toolchain/arm-13/src/gcc/configure --target=arm-none-eabi --prefix=/data/jenkins/workspace/GNU-toolchain/arm-13/build-arm-none-eabi/install --with-gmp=/data/jenkins/workspace/GNU-toolchain/arm-13/build-arm-none-eabi/host-tools --with-mpfr=/data/jenkins/workspace/GNU-toolchain/arm-13/build-arm-none-eabi/host-tools --with-mpc=/data/jenkins/workspace/GNU-toolchain/arm-13/build-arm-none-eabi/host-tools --with-isl=/data/jenkins/workspace/GNU-toolchain/arm-13/build-arm-none-eabi/host-tools --disable-shared --disable-nls --disable-threads --disable-tls --enable-checking=release --enable-languages=c,c++,fortran --with-newlib --with-gnu-as --with-headers=yes --with-gnu-ld --with-native-system-header-dir=/include --with-sysroot=/data/jenkins/workspace/GNU-toolchain/arm-13/build-arm-none-eabi/install/arm-none-eabi --with-multilib-list=aprofile,rmprofile --with-pkgversion='Arm GNU Toolchain 13.3.Rel1 (Build arm-13.24)' --with-bugurl=https://bugs.linaro.org/]
+        ignore line: [Configured with: /data/jenkins/workspace/workspace/gnu_toolchains/arm_builds/arm-15/src/gcc/configure --target=arm-none-eabi --prefix=/data/jenkins/workspace/workspace/gnu_toolchains/arm_builds/arm-15/build-arm-none-eabi/install --with-gmp=/data/jenkins/workspace/workspace/gnu_toolchains/arm_builds/arm-15/build-arm-none-eabi/host-tools --with-mpfr=/data/jenkins/workspace/workspace/gnu_toolchains/arm_builds/arm-15/build-arm-none-eabi/host-tools --with-mpc=/data/jenkins/workspace/workspace/gnu_toolchains/arm_builds/arm-15/build-arm-none-eabi/host-tools --with-isl=/data/jenkins/workspace/workspace/gnu_toolchains/arm_builds/arm-15/build-arm-none-eabi/host-tools --with-zstd=/data/jenkins/workspace/workspace/gnu_toolchains/arm_builds/arm-15/build-arm-none-eabi/host-tools --disable-shared --disable-nls --disable-threads --enable-checking=release --enable-languages=c,c++,fortran --with-newlib --with-gnu-as --with-headers=yes --with-gnu-ld --with-native-system-header-dir=/include --with-sysroot=/data/jenkins/workspace/workspace/gnu_toolchains/arm_builds/arm-15/build-arm-none-eabi/install/arm-none-eabi --with-bugurl=https://gitlab.arm.com/tooling/gnu-devtools-for-arm/-/issues/ --with-multilib-list=aprofile,rmprofile --with-pkgversion='Arm GNU Toolchain 15.3.Rel1 (Build arm-15.149)']
         ignore line: [Thread model: single]
-        ignore line: [Supported LTO compression algorithms: zlib]
-        ignore line: [gcc version 13.3.1 20240614 (Arm GNU Toolchain 13.3.Rel1 (Build arm-13.24)) ]
-        ignore line: [COLLECT_GCC_OPTIONS='-mfpu=fpv5-d16' '-mfloat-abi=hard' '-fstack-usage' '-mcpu=cortex-m7' '-mfpu=fpv5-d16' '-mfloat-abi=hard' '-Wall' '-fdata-sections' '-ffunction-sections' '-fstack-usage' '-fno-rtti' '-fno-exceptions' '-fno-threadsafe-statics' '-v' '-o' 'CMakeFiles/cmTC_062c1.dir/CMakeCXXCompilerABI.cpp.obj' '-c' '-mthumb' '-mlibarch=armv7e-m+fp.dp' '-march=armv7e-m+fp.dp' '-dumpdir' 'CMakeFiles/cmTC_062c1.dir/']
-        ignore line: [ /opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../libexec/gcc/arm-none-eabi/13.3.1/cc1plus -quiet -v -imultilib thumb/v7e-m+dp/hard -iprefix /opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/ -isysroot /opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../arm-none-eabi -D__USES_INITFINI__ /usr/share/cmake-4.2/Modules/CMakeCXXCompilerABI.cpp -quiet -dumpdir CMakeFiles/cmTC_062c1.dir/ -dumpbase CMakeCXXCompilerABI.cpp.cpp -dumpbase-ext .cpp -mfpu=fpv5-d16 -mfloat-abi=hard -mcpu=cortex-m7 -mfpu=fpv5-d16 -mfloat-abi=hard -mthumb -mlibarch=armv7e-m+fp.dp -march=armv7e-m+fp.dp -Wall -version -fstack-usage -fdata-sections -ffunction-sections -fstack-usage -fno-rtti -fno-exceptions -fno-threadsafe-statics -o /tmp/cczTONyA.s]
-        ignore line: [GNU C++17 (Arm GNU Toolchain 13.3.Rel1 (Build arm-13.24)) version 13.3.1 20240614 (arm-none-eabi)]
-        ignore line: [	compiled by GNU C version 4.8.5 20150623 (Red Hat 4.8.5-44)  GMP version 6.2.1  MPFR version 3.1.6  MPC version 1.0.3  isl version isl-0.15-1-g835ea3a-GMP]
+        ignore line: [Supported LTO compression algorithms: zlib zstd]
+        ignore line: [gcc version 15.3.1 20260627 (Arm GNU Toolchain 15.3.Rel1 (Build arm-15.149)) ]
+        ignore line: [COLLECT_GCC_OPTIONS='-mfpu=fpv5-d16' '-mfloat-abi=hard' '-fstack-usage' '-mcpu=cortex-m7' '-mfpu=fpv5-d16' '-mfloat-abi=hard' '-Wall' '-fdata-sections' '-ffunction-sections' '-fstack-usage' '-fno-rtti' '-fno-exceptions' '-fno-threadsafe-statics' '-v' '-o' 'CMakeFiles/cmTC_0e29b.dir/CMakeCXXCompilerABI.cpp.obj' '-c' '-mthumb' '-mlibarch=armv7e-m+fp.dp' '-march=armv7e-m+fp.dp' '-dumpdir' 'CMakeFiles/cmTC_0e29b.dir/']
+        ignore line: [ /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../libexec/gcc/arm-none-eabi/15.3.1/cc1plus -quiet -v -imultilib thumb/v7e-m+dp/hard -iprefix /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/ -isysroot /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../arm-none-eabi -D__USES_INITFINI__ /usr/share/cmake-4.2/Modules/CMakeCXXCompilerABI.cpp -quiet -dumpdir CMakeFiles/cmTC_0e29b.dir/ -dumpbase CMakeCXXCompilerABI.cpp.cpp -dumpbase-ext .cpp -mfpu=fpv5-d16 -mfloat-abi=hard -mcpu=cortex-m7 -mfpu=fpv5-d16 -mfloat-abi=hard -mthumb -mlibarch=armv7e-m+fp.dp -march=armv7e-m+fp.dp -Wall -version -fstack-usage -fdata-sections -ffunction-sections -fstack-usage -fno-rtti -fno-exceptions -fno-threadsafe-statics -o /tmp/ccmz2c1s.s]
+        ignore line: [GNU C++17 (Arm GNU Toolchain 15.3.Rel1 (Build arm-15.149)) version 15.3.1 20260627 (arm-none-eabi)]
+        ignore line: [	compiled by GNU C version 9.2.1 20191120 (Red Hat 9.2.1-2)  GMP version 6.2.1  MPFR version 3.1.6  MPC version 1.0.3  isl version isl-0.15-1-g835ea3a-GMP]
         ignore line: []
         ignore line: [GGC heuristics: --param ggc-min-expand=100 --param ggc-min-heapsize=131072]
-        ignore line: [ignoring duplicate directory "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/../../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/include/c++/13.3.1"]
-        ignore line: [ignoring duplicate directory "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/../../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/include/c++/13.3.1/arm-none-eabi/thumb/v7e-m+dp/hard"]
-        ignore line: [ignoring duplicate directory "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/../../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/include/c++/13.3.1/backward"]
-        ignore line: [ignoring duplicate directory "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/../../lib/gcc/arm-none-eabi/13.3.1/include"]
-        ignore line: [ignoring nonexistent directory "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../arm-none-eabi/usr/local/include"]
-        ignore line: [ignoring duplicate directory "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/../../lib/gcc/arm-none-eabi/13.3.1/include-fixed"]
-        ignore line: [ignoring duplicate directory "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/../../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/include"]
-        ignore line: [ignoring duplicate directory "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../arm-none-eabi/include"]
+        ignore line: [ignoring duplicate directory "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/../../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/include/c++/15.3.1"]
+        ignore line: [ignoring duplicate directory "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/../../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/include/c++/15.3.1/arm-none-eabi/thumb/v7e-m+dp/hard"]
+        ignore line: [ignoring duplicate directory "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/../../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/include/c++/15.3.1/backward"]
+        ignore line: [ignoring duplicate directory "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/../../lib/gcc/arm-none-eabi/15.3.1/include"]
+        ignore line: [ignoring nonexistent directory "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../arm-none-eabi/usr/local/include"]
+        ignore line: [ignoring duplicate directory "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/../../lib/gcc/arm-none-eabi/15.3.1/include-fixed"]
+        ignore line: [ignoring duplicate directory "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/../../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/include"]
+        ignore line: [ignoring duplicate directory "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../arm-none-eabi/include"]
         ignore line: [#include "..." search starts here:]
         ignore line: [#include <...> search starts here:]
-        ignore line: [ /opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/include/c++/13.3.1]
-        ignore line: [ /opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/include/c++/13.3.1/arm-none-eabi/thumb/v7e-m+dp/hard]
-        ignore line: [ /opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/include/c++/13.3.1/backward]
-        ignore line: [ /opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/include]
-        ignore line: [ /opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/include-fixed]
-        ignore line: [ /opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/include]
+        ignore line: [ /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/include/c++/15.3.1]
+        ignore line: [ /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/include/c++/15.3.1/arm-none-eabi/thumb/v7e-m+dp/hard]
+        ignore line: [ /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/include/c++/15.3.1/backward]
+        ignore line: [ /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/include]
+        ignore line: [ /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/include-fixed]
+        ignore line: [ /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/include]
         ignore line: [End of search list.]
-        ignore line: [Compiler executable checksum: 69c9079aa1e4c9516429742f1abb9d10]
-        ignore line: [COLLECT_GCC_OPTIONS='-mfpu=fpv5-d16' '-mfloat-abi=hard' '-fstack-usage' '-mcpu=cortex-m7' '-mfpu=fpv5-d16' '-mfloat-abi=hard' '-Wall' '-fdata-sections' '-ffunction-sections' '-fstack-usage' '-fno-rtti' '-fno-exceptions' '-fno-threadsafe-statics' '-v' '-o' 'CMakeFiles/cmTC_062c1.dir/CMakeCXXCompilerABI.cpp.obj' '-c' '-mthumb' '-mlibarch=armv7e-m+fp.dp' '-march=armv7e-m+fp.dp' '-dumpdir' 'CMakeFiles/cmTC_062c1.dir/']
-        ignore line: [ /opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/bin/as -v -march=armv7e-m+fp.dp -mfloat-abi=hard -mfloat-abi=hard -mfpu=fpv5-d16 -mfpu=fpv5-d16 -meabi=5 -o CMakeFiles/cmTC_062c1.dir/CMakeCXXCompilerABI.cpp.obj /tmp/cczTONyA.s]
-        ignore line: [GNU assembler version 2.42.0 (arm-none-eabi) using BFD version (Arm GNU Toolchain 13.3.Rel1 (Build arm-13.24)) 2.42.0.20240614]
-        ignore line: [COMPILER_PATH=/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../libexec/gcc/arm-none-eabi/13.3.1/:/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../libexec/gcc/:/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/bin/]
-        ignore line: [LIBRARY_PATH=/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/thumb/v7e-m+dp/hard/:/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+dp/hard/:/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../arm-none-eabi/lib/thumb/v7e-m+dp/hard/:/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/:/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/:/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/lib/:/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/../arm-none-eabi/lib/]
-        ignore line: [COLLECT_GCC_OPTIONS='-mfpu=fpv5-d16' '-mfloat-abi=hard' '-fstack-usage' '-mcpu=cortex-m7' '-mfpu=fpv5-d16' '-mfloat-abi=hard' '-Wall' '-fdata-sections' '-ffunction-sections' '-fstack-usage' '-fno-rtti' '-fno-exceptions' '-fno-threadsafe-statics' '-v' '-o' 'CMakeFiles/cmTC_062c1.dir/CMakeCXXCompilerABI.cpp.obj' '-c' '-mthumb' '-mlibarch=armv7e-m+fp.dp' '-march=armv7e-m+fp.dp' '-dumpdir' 'CMakeFiles/cmTC_062c1.dir/CMakeCXXCompilerABI.cpp.']
-        ignore line: [[2/2] : && /usr/bin/cmake -E rm -f libcmTC_062c1.a && /opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-ar qc libcmTC_062c1.a  CMakeFiles/cmTC_062c1.dir/CMakeCXXCompilerABI.cpp.obj && /opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-ranlib libcmTC_062c1.a && :]
+        ignore line: [Compiler executable checksum: fab8570206304e064abb3db62a3fdc23]
+        ignore line: [COLLECT_GCC_OPTIONS='-mfpu=fpv5-d16' '-mfloat-abi=hard' '-fstack-usage' '-mcpu=cortex-m7' '-mfpu=fpv5-d16' '-mfloat-abi=hard' '-Wall' '-fdata-sections' '-ffunction-sections' '-fstack-usage' '-fno-rtti' '-fno-exceptions' '-fno-threadsafe-statics' '-v' '-o' 'CMakeFiles/cmTC_0e29b.dir/CMakeCXXCompilerABI.cpp.obj' '-c' '-mthumb' '-mlibarch=armv7e-m+fp.dp' '-march=armv7e-m+fp.dp' '-dumpdir' 'CMakeFiles/cmTC_0e29b.dir/']
+        ignore line: [ /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/bin/as -v -march=armv7e-m+fp.dp -mfloat-abi=hard -mfloat-abi=hard -mfpu=fpv5-d16 -mfpu=fpv5-d16 -meabi=5 -o CMakeFiles/cmTC_0e29b.dir/CMakeCXXCompilerABI.cpp.obj /tmp/ccmz2c1s.s]
+        ignore line: [GNU assembler version 2.45.1 (arm-none-eabi) using BFD version (Arm GNU Toolchain 15.3.Rel1 (Build arm-15.149)) 2.45.1.20260126]
+        ignore line: [COMPILER_PATH=/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../libexec/gcc/arm-none-eabi/15.3.1/:/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../libexec/gcc/:/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/bin/]
+        ignore line: [LIBRARY_PATH=/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/thumb/v7e-m+dp/hard/:/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+dp/hard/:/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../arm-none-eabi/lib/thumb/v7e-m+dp/hard/:/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/:/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/:/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../lib/gcc/arm-none-eabi/15.3.1/../../../../arm-none-eabi/lib/:/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/../arm-none-eabi/lib/]
+        ignore line: [COLLECT_GCC_OPTIONS='-mfpu=fpv5-d16' '-mfloat-abi=hard' '-fstack-usage' '-mcpu=cortex-m7' '-mfpu=fpv5-d16' '-mfloat-abi=hard' '-Wall' '-fdata-sections' '-ffunction-sections' '-fstack-usage' '-fno-rtti' '-fno-exceptions' '-fno-threadsafe-statics' '-v' '-o' 'CMakeFiles/cmTC_0e29b.dir/CMakeCXXCompilerABI.cpp.obj' '-c' '-mthumb' '-mlibarch=armv7e-m+fp.dp' '-march=armv7e-m+fp.dp' '-dumpdir' 'CMakeFiles/cmTC_0e29b.dir/CMakeCXXCompilerABI.cpp.']
+        ignore line: [[2/2] : && /usr/bin/cmake -E rm -f libcmTC_0e29b.a && /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-ar qc libcmTC_0e29b.a  CMakeFiles/cmTC_0e29b.dir/CMakeCXXCompilerABI.cpp.obj && /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-ranlib libcmTC_0e29b.a && :]
         ignore line: []
         ignore line: []
-        linker tool for 'CXX': [1/2] /opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-g++
+        linker tool for 'CXX': [1/2] /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-g++
         implicit libs: []
         implicit objs: []
         implicit dirs: []
@@ -1682,7 +2000,7 @@ events:
       - "/usr/share/cmake-4.2/Modules/CMakeTestCXXCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
       - "CMakeLists.txt:28 (project)"
     message: |
-      Running the CXX compiler's linker: "[1/2] /opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-g++" "-v"
+      Running the CXX compiler's linker: "[1/2] /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-g++" "-v"
       
   -
     kind: "message-v1"
@@ -1692,7 +2010,7 @@ events:
       - "/usr/share/cmake-4.2/Modules/CMakeTestCXXCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
       - "CMakeLists.txt:28 (project)"
     message: |
-      Running the CXX compiler's linker: "[1/2] /opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-g++" "-V"
+      Running the CXX compiler's linker: "[1/2] /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-g++" "-V"
       
   -
     kind: "message-v1"
@@ -1702,7 +2020,7 @@ events:
       - "/usr/share/cmake-4.2/Modules/CMakeTestCXXCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
       - "CMakeLists.txt:28 (project)"
     message: |
-      Running the CXX compiler's linker: "[1/2] /opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-g++" "--version"
+      Running the CXX compiler's linker: "[1/2] /opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-g++" "--version"
       
   -
     kind: "find-v1"
@@ -1724,8 +2042,18 @@ events:
     names:
       - "arm-none-eabi-gcc"
     candidate_directories:
+      - "/opt/ros/lyrical/opt/gz_math_vendor/bin/"
+      - "/opt/ros/lyrical/opt/gz_math_vendor/sbin/"
+      - "/opt/ros/lyrical/opt/gz_math_vendor/"
+      - "/opt/ros/lyrical/opt/gz_utils_vendor/bin/"
+      - "/opt/ros/lyrical/opt/gz_utils_vendor/sbin/"
+      - "/opt/ros/lyrical/opt/gz_utils_vendor/"
+      - "/opt/ros/lyrical/opt/gz_cmake_vendor/bin/"
+      - "/opt/ros/lyrical/opt/gz_cmake_vendor/sbin/"
+      - "/opt/ros/lyrical/opt/gz_cmake_vendor/"
+      - "/opt/ros/lyrical/bin/"
+      - "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/"
       - "/home/xch/.npm-global/bin/"
-      - "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/"
       - "/home/xch/.local/bin/"
       - "/usr/local/sbin/"
       - "/usr/local/bin/"
@@ -1736,13 +2064,28 @@ events:
       - "/usr/games/"
       - "/usr/local/games/"
       - "/snap/bin/"
+      - "/home/xch/.fishros/bin/"
     searched_directories:
-      - "/home/xch/.npm-global/bin/arm-none-eabi-gcc"
-    found: "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gcc"
+      - "/opt/ros/lyrical/opt/gz_math_vendor/bin/arm-none-eabi-gcc"
+      - "/opt/ros/lyrical/opt/gz_math_vendor/sbin/arm-none-eabi-gcc"
+      - "/opt/ros/lyrical/opt/gz_math_vendor/arm-none-eabi-gcc"
+      - "/opt/ros/lyrical/opt/gz_utils_vendor/bin/arm-none-eabi-gcc"
+      - "/opt/ros/lyrical/opt/gz_utils_vendor/sbin/arm-none-eabi-gcc"
+      - "/opt/ros/lyrical/opt/gz_utils_vendor/arm-none-eabi-gcc"
+      - "/opt/ros/lyrical/opt/gz_cmake_vendor/bin/arm-none-eabi-gcc"
+      - "/opt/ros/lyrical/opt/gz_cmake_vendor/sbin/arm-none-eabi-gcc"
+      - "/opt/ros/lyrical/opt/gz_cmake_vendor/arm-none-eabi-gcc"
+      - "/opt/ros/lyrical/bin/arm-none-eabi-gcc"
+    found: "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gcc"
     search_context:
+      ENV{CMAKE_PREFIX_PATH}:
+        - "/opt/ros/lyrical/opt/gz_math_vendor"
+        - "/opt/ros/lyrical/opt/gz_utils_vendor"
+        - "/opt/ros/lyrical/opt/gz_cmake_vendor"
       ENV{PATH}:
+        - "/opt/ros/lyrical/bin"
+        - "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin"
         - "/home/xch/.npm-global/bin"
-        - "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin"
         - "/home/xch/.local/bin"
         - "/usr/local/sbin"
         - "/usr/local/bin"
@@ -1754,6 +2097,7 @@ events:
         - "/usr/local/games"
         - "/snap/bin"
         - "/snap/bin"
+        - "/home/xch/.fishros/bin/"
       CMAKE_INSTALL_PREFIX: "/usr/local"
       CMAKE_SYSTEM_PROGRAM_PATH:
         - "/bin"
@@ -1765,8 +2109,8 @@ events:
       - "CMakeLists.txt:32 (enable_language)"
     message: |
       Checking whether the ASM compiler is GNU using "--version" matched "(GNU assembler)|(GCC)|(Free Software Foundation)":
-      arm-none-eabi-gcc (Arm GNU Toolchain 13.3.Rel1 (Build arm-13.24)) 13.3.1 20240614
-      Copyright (C) 2023 Free Software Foundation, Inc.
+      arm-none-eabi-gcc (Arm GNU Toolchain 15.3.Rel1 (Build arm-15.149)) 15.3.1 20260627
+      Copyright (C) 2025 Free Software Foundation, Inc.
       This is free software; see the source for copying conditions.  There is NO
       warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
       
@@ -1793,7 +2137,8 @@ events:
       - "arm-none-eabi-gcc-ar"
       - "arm-none-eabi-gcc-ar"
     candidate_directories:
-      - "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/"
+      - "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/"
+      - "/opt/ros/lyrical/bin/"
       - "/home/xch/.npm-global/bin/"
       - "/home/xch/.local/bin/"
       - "/usr/local/sbin/"
@@ -1805,8 +2150,10 @@ events:
       - "/usr/games/"
       - "/usr/local/games/"
       - "/snap/bin/"
+      - "/home/xch/.fishros/bin/"
     searched_directories:
-      - "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gcc-ar-"
+      - "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gcc-ar-"
+      - "/opt/ros/lyrical/bin/arm-none-eabi-gcc-ar-"
       - "/home/xch/.npm-global/bin/arm-none-eabi-gcc-ar-"
       - "/home/xch/.local/bin/arm-none-eabi-gcc-ar-"
       - "/usr/local/sbin/arm-none-eabi-gcc-ar-"
@@ -1818,7 +2165,9 @@ events:
       - "/usr/games/arm-none-eabi-gcc-ar-"
       - "/usr/local/games/arm-none-eabi-gcc-ar-"
       - "/snap/bin/arm-none-eabi-gcc-ar-"
-      - "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gcc-ar-"
+      - "/home/xch/.fishros/bin/arm-none-eabi-gcc-ar-"
+      - "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gcc-ar-"
+      - "/opt/ros/lyrical/bin/arm-none-eabi-gcc-ar-"
       - "/home/xch/.npm-global/bin/arm-none-eabi-gcc-ar-"
       - "/home/xch/.local/bin/arm-none-eabi-gcc-ar-"
       - "/usr/local/sbin/arm-none-eabi-gcc-ar-"
@@ -1830,11 +2179,17 @@ events:
       - "/usr/games/arm-none-eabi-gcc-ar-"
       - "/usr/local/games/arm-none-eabi-gcc-ar-"
       - "/snap/bin/arm-none-eabi-gcc-ar-"
-    found: "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gcc-ar"
+      - "/home/xch/.fishros/bin/arm-none-eabi-gcc-ar-"
+    found: "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gcc-ar"
     search_context:
+      ENV{CMAKE_PREFIX_PATH}:
+        - "/opt/ros/lyrical/opt/gz_math_vendor"
+        - "/opt/ros/lyrical/opt/gz_utils_vendor"
+        - "/opt/ros/lyrical/opt/gz_cmake_vendor"
       ENV{PATH}:
+        - "/opt/ros/lyrical/bin"
+        - "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin"
         - "/home/xch/.npm-global/bin"
-        - "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin"
         - "/home/xch/.local/bin"
         - "/usr/local/sbin"
         - "/usr/local/bin"
@@ -1846,6 +2201,7 @@ events:
         - "/usr/local/games"
         - "/snap/bin"
         - "/snap/bin"
+        - "/home/xch/.fishros/bin/"
       CMAKE_INSTALL_PREFIX: "/usr/local"
       CMAKE_SYSTEM_PROGRAM_PATH:
         - "/bin"
@@ -1872,7 +2228,8 @@ events:
       - "arm-none-eabi-gcc-ranlib"
       - "arm-none-eabi-gcc-ranlib"
     candidate_directories:
-      - "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/"
+      - "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/"
+      - "/opt/ros/lyrical/bin/"
       - "/home/xch/.npm-global/bin/"
       - "/home/xch/.local/bin/"
       - "/usr/local/sbin/"
@@ -1884,8 +2241,10 @@ events:
       - "/usr/games/"
       - "/usr/local/games/"
       - "/snap/bin/"
+      - "/home/xch/.fishros/bin/"
     searched_directories:
-      - "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gcc-ranlib-"
+      - "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gcc-ranlib-"
+      - "/opt/ros/lyrical/bin/arm-none-eabi-gcc-ranlib-"
       - "/home/xch/.npm-global/bin/arm-none-eabi-gcc-ranlib-"
       - "/home/xch/.local/bin/arm-none-eabi-gcc-ranlib-"
       - "/usr/local/sbin/arm-none-eabi-gcc-ranlib-"
@@ -1897,7 +2256,9 @@ events:
       - "/usr/games/arm-none-eabi-gcc-ranlib-"
       - "/usr/local/games/arm-none-eabi-gcc-ranlib-"
       - "/snap/bin/arm-none-eabi-gcc-ranlib-"
-      - "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gcc-ranlib-"
+      - "/home/xch/.fishros/bin/arm-none-eabi-gcc-ranlib-"
+      - "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gcc-ranlib-"
+      - "/opt/ros/lyrical/bin/arm-none-eabi-gcc-ranlib-"
       - "/home/xch/.npm-global/bin/arm-none-eabi-gcc-ranlib-"
       - "/home/xch/.local/bin/arm-none-eabi-gcc-ranlib-"
       - "/usr/local/sbin/arm-none-eabi-gcc-ranlib-"
@@ -1909,11 +2270,17 @@ events:
       - "/usr/games/arm-none-eabi-gcc-ranlib-"
       - "/usr/local/games/arm-none-eabi-gcc-ranlib-"
       - "/snap/bin/arm-none-eabi-gcc-ranlib-"
-    found: "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gcc-ranlib"
+      - "/home/xch/.fishros/bin/arm-none-eabi-gcc-ranlib-"
+    found: "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gcc-ranlib"
     search_context:
+      ENV{CMAKE_PREFIX_PATH}:
+        - "/opt/ros/lyrical/opt/gz_math_vendor"
+        - "/opt/ros/lyrical/opt/gz_utils_vendor"
+        - "/opt/ros/lyrical/opt/gz_cmake_vendor"
       ENV{PATH}:
+        - "/opt/ros/lyrical/bin"
+        - "/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin"
         - "/home/xch/.npm-global/bin"
-        - "/opt/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin"
         - "/home/xch/.local/bin"
         - "/usr/local/sbin"
         - "/usr/local/bin"
@@ -1925,6 +2292,7 @@ events:
         - "/usr/local/games"
         - "/snap/bin"
         - "/snap/bin"
+        - "/home/xch/.fishros/bin/"
       CMAKE_INSTALL_PREFIX: "/usr/local"
       CMAKE_SYSTEM_PROGRAM_PATH:
         - "/bin"

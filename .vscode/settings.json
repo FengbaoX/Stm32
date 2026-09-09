@@ -24,13 +24,10 @@
     "-I${workspaceFolder}/cmake/stm32cubemx/../../Middlewares/Third_Party/FreeRTOS/Source/include",
     "-I${workspaceFolder}/cmake/stm32cubemx/../../Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F",
     "-I${workspaceFolder}/math",
-    "--compile-commands-dir=/home/xch/桌面/linux/Engneer_H7_Up/build/Debug"
+    "--compile-commands-dir=${workspaceFolder}/build/Debug"
   ],
   "clangd.arguments": [
-    "--compile-commands-dir=/home/xch/桌面/linux/Engneer_H7_Up/build/Debug"
-  ],
-  "openocdLiveWatch.variables": [
-    "INS",
-    "rc_ctrl"
+    "--compile-commands-dir=${workspaceFolder}/build/Debug",
+    "--query-driver=/opt/arm-gnu-toolchain-15.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gcc"
   ]
 }

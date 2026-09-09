@@ -80,21 +80,21 @@
 				{
 					"directoryIndex" : 1,
 					"id" : "FreeRTOS::@768a070a0fe75716b479",
-					"jsonFile" : "target-FreeRTOS-Debug-fb14a577894d7ad7e2d3.json",
+					"jsonFile" : "target-FreeRTOS-Debug-57b72c9c87d85677eb5a.json",
 					"name" : "FreeRTOS",
 					"projectIndex" : 0
 				},
 				{
 					"directoryIndex" : 0,
 					"id" : "H723Project::@6890427a1f51a3e7e1df",
-					"jsonFile" : "target-H723Project-Debug-7eebc514363bef9c01e3.json",
+					"jsonFile" : "target-H723Project-Debug-00e86de16239140d9e2b.json",
 					"name" : "H723Project",
 					"projectIndex" : 0
 				},
 				{
 					"directoryIndex" : 1,
 					"id" : "STM32_Drivers::@768a070a0fe75716b479",
-					"jsonFile" : "target-STM32_Drivers-Debug-c3c82116f78955eec989.json",
+					"jsonFile" : "target-STM32_Drivers-Debug-4a313d18f45bca2d1907.json",
 					"name" : "STM32_Drivers",
 					"projectIndex" : 0
 				}

@@ -243,18 +243,6 @@ SECTIONS
 
 
 
-  /* DMA-accessible RAM in RAM_D1 (AXI SRAM, 0x24000000) */
-  /* DTCMRAM (0x20000000) is NOT accessible by DMA on STM32H7 */
-  .ram_d1 (NOLOAD) :
-  {
-    . = ALIGN(4);
-    _sram_d1 = .;
-    *(.ram_d1)
-    *(.ram_d1*)
-    . = ALIGN(4);
-    _eram_d1 = .;
-  } >RAM_D1
-
   /* Remove information from the standard libraries */
   /DISCARD/ :
   {

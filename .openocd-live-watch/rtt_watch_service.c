@@ -4,7 +4,10 @@
 #include <string.h>
 #include <stdio.h>
 
-static uint8_t _rtt_buf[2048];  // 高速推送需要大缓冲
+#ifndef RTT_WATCH_BUF_SIZE
+#define RTT_WATCH_BUF_SIZE  4096  // 推送缓冲 — 变量多时请调大
+#endif
+static uint8_t _rtt_buf[RTT_WATCH_BUF_SIZE];
 
 void RTT_Watch_Init(void) {
     // 高速推送需在 SEGGER_RTT_Conf.h 中设 BUFFER_SIZE_UP 4096 以上
@@ -13,9 +16,11 @@ void RTT_Watch_Init(void) {
     SEGGER_RTT_Write(0, "LW:__RTT_OK__=1\n", 16);
 }
 
-// MCU 时间戳函数 — 按需修改为你的系统 tick 函数
+// 时间戳 — 默认 HAL_GetTick()（毫秒）。需要更高精度可覆盖，例如：
+//   #define RTT_GET_TICK()  ((uint32_t)((uint64_t)DWT->CYCCNT * 1000 / SystemCoreClock))
 #ifndef RTT_GET_TICK
-#define RTT_GET_TICK() HAL_GetTick()  // 或 xTaskGetTickCount()*portTICK_PERIOD_MS
+#include "main.h"   // 提供 HAL_GetTick() 原型（STM32CubeMX 工程均有 main.h）
+#define RTT_GET_TICK()  HAL_GetTick()
 #endif
 
 void RTT_Watch_Update(void) {
@@ -32,7 +37,7 @@ void RTT_Watch_Update(void) {
         if (item->is_float) {
             float f; memcpy(&f, &raw, 4);
             n = snprintf((char*)_rtt_buf + pos, sizeof(_rtt_buf) - pos,
-                "LW:%s=%.6f\n", item->name, (double)f);
+                "LW:%s=%.6g\n", item->name, (double)f);
         } else if (item->is_signed) {
             int32_t s = (item->size==1)?(int8_t)raw:(item->size==2)?(int16_t)raw:(int32_t)raw;
             n = snprintf((char*)_rtt_buf + pos, sizeof(_rtt_buf) - pos,

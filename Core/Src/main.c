@@ -107,7 +107,6 @@ int main(void)
 
   /* USER CODE BEGIN SysInit */
 	DWT_Init(480);
-	DWT_Delay(2);
   /* USER CODE END SysInit */
 
   /* Initialize all configured peripherals */

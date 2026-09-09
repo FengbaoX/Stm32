@@ -5,6 +5,35 @@ import re
 import sys
 from pathlib import Path
 
+# =============================================================================
+# 可配置参数（按需修改本区域即可，无需改动下方逻辑）
+# =============================================================================
+
+# 调试探针类型，与 DEFAULT_OPENOCD_INTERFACE 配套使用。常用值：
+#   "cmsis-dap"  DAPLink / CMSIS-DAP 调试器
+#   "stlink"     ST-LINK 调试器
+#   "jlink"      J-Link 调试器
+DEFAULT_DEBUG_PROBE = "cmsis-dap"
+
+# OpenOCD 调试器接口配置文件（相对 /usr/share/openocd/scripts 的路径），
+# 需要与 DEFAULT_DEBUG_PROBE 对应，例如：
+#   "interface/cmsis-dap.cfg"
+#   "interface/stlink.cfg"
+#   "interface/jlink.cfg"
+DEFAULT_OPENOCD_INTERFACE = "interface/cmsis-dap.cfg"
+
+# OpenOCD 目标芯片配置文件（相对 /usr/share/openocd/scripts 的路径）。
+# 例如 STM32H7 系列用 "target/stm32h7x.cfg"，F4 用 "target/stm32f4x.cfg"。
+DEFAULT_OPENOCD_TARGET = "target/stm32h7x.cfg"
+
+# OpenOCD 可执行文件的完整路径。
+DEFAULT_OPENOCD_PATH = "/usr/bin/openocd"
+
+# clangd 查询系统头文件路径时使用的编译器（对应 clangd 的 --query-driver）。
+# CubeMX/HAL 代码会 #include <math.h>，该头文件在 arm-none-eabi-gcc 的
+# sysroot 中，clangd 默认找不到；改成你实际使用的 arm-none-eabi-gcc 路径。
+DEFAULT_QUERY_DRIVER = "/usr/bin/arm-none-eabi-gcc"
+
 
 def load_jsonc(path: Path) -> dict:
     if not path.exists():
@@ -59,17 +88,18 @@ def discover_compile_commands(root: Path):
 
 def parse_compile_commands(path: Path):
     if not path or not path.exists():
-        return {"defines": [], "include_paths": [], "compile_flags": []}
+        return {"defines": [], "include_paths": [], "compile_flags": [], "compiler": ""}
 
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
     except Exception as exc:
         print(f"Failed to parse {path}: {exc}", file=sys.stderr)
-        return {"defines": [], "include_paths": [], "compile_flags": []}
+        return {"defines": [], "include_paths": [], "compile_flags": [], "compiler": ""}
 
     defines = []
     include_paths = []
     compile_flags = []
+    compiler = ""
 
     for entry in data:
         if not isinstance(entry, dict):
@@ -78,6 +108,8 @@ def parse_compile_commands(path: Path):
         if not command:
             continue
         tokens = re.findall(r"(?:\S+)", command)
+        if not compiler and tokens:
+            compiler = tokens[0]
         for token in tokens:
             if token.startswith("-D"):
                 defines.append(token[2:])
@@ -90,6 +122,7 @@ def parse_compile_commands(path: Path):
         "defines": sorted(set(defines)),
         "include_paths": sorted(set(include_paths)),
         "compile_flags": sorted(set(compile_flags)),
+        "compiler": compiler,
     }
 
 
@@ -134,12 +167,6 @@ def load_profiles(path: Path) -> dict:
         return {}
 
 
-DEFAULT_DEBUG_PROBE = "cmsis-dap"
-DEFAULT_OPENOCD_INTERFACE = "interface/cmsis-dap.cfg"
-DEFAULT_OPENOCD_TARGET = "target/stm32h7x.cfg"
-DEFAULT_OPENOCD_PATH = "/usr/bin/openocd"
-
-
 def detect_elf(root: Path) -> str:
     candidates = [
         root / "build" / "Debug" / "111.elf",
@@ -159,9 +186,9 @@ def detect_elf(root: Path) -> str:
 
 
 def detect_target_from_ioc(root: Path) -> str:
-    ioc_path = root / "111.ioc"
-    if ioc_path.exists():
-        text = ioc_path.read_text(encoding="utf-8", errors="ignore").lower()
+    ioc_files = sorted(root.glob("*.ioc"))
+    if ioc_files:
+        text = ioc_files[0].read_text(encoding="utf-8", errors="ignore").lower()
         if "stm32h723" in text or "stm32h7" in text:
             return "stm32h7x.cfg"
         if "stm32f4" in text:
@@ -177,7 +204,7 @@ def build_launch_config(root: Path | None = None) -> str:
     root = root or Path(__file__).resolve().parent
     probe = DEFAULT_DEBUG_PROBE
     interface_cfg = DEFAULT_OPENOCD_INTERFACE
-    target_cfg = DEFAULT_OPENOCD_TARGET
+    target_cfg = detect_target_from_ioc(root)
 
     if not interface_cfg.startswith("interface/"):
         interface_cfg = f"interface/{interface_cfg}"
@@ -247,10 +274,15 @@ def build_settings() -> dict:
         if profile.get("fallbackFlags"):
             profile_flags = [f for f in profile["fallbackFlags"] if f not in define_flags]
             flags = profile_flags + flags
-        flags.append(f"--compile-commands-dir={compile_commands.parent}")
+        compile_commands_dir = str(compile_commands.parent).replace(str(root), workspace)
+        flags.append(f"--compile-commands-dir={compile_commands_dir}")
+        query_driver = parsed.get("compiler") or DEFAULT_QUERY_DRIVER
         return {
             "clangd.fallbackFlags": flags,
-            "clangd.arguments": [f"--compile-commands-dir={compile_commands.parent}"],
+            "clangd.arguments": [
+                f"--compile-commands-dir={compile_commands_dir}",
+                f"--query-driver={query_driver}",
+            ],
         }
 
     cmake_file = discover_cmake_config(root)
@@ -262,7 +294,10 @@ def build_settings() -> dict:
         flags.append(f"--compile-commands-dir={workspace}/build/Debug")
         return {
             "clangd.fallbackFlags": flags,
-            "clangd.arguments": [f"--compile-commands-dir={workspace}/build/Debug"],
+            "clangd.arguments": [
+                f"--compile-commands-dir={workspace}/build/Debug",
+                f"--query-driver={DEFAULT_QUERY_DRIVER}",
+            ],
         }
 
     flags = [
@@ -288,7 +323,10 @@ def build_settings() -> dict:
         flags = profile_flags + flags
     return {
         "clangd.fallbackFlags": flags,
-        "clangd.arguments": [f"--compile-commands-dir={workspace}/build/Debug"],
+        "clangd.arguments": [
+            f"--compile-commands-dir={workspace}/build/Debug",
+            f"--query-driver={DEFAULT_QUERY_DRIVER}",
+        ],
     }
 
 

@@ -166,11 +166,17 @@ void RC_MODE_CONTROL()
          * Without this, after system reset the D-Cache may contain stale data,
          * causing DMA (FDCAN/UART) communication failures.
          * Same issue observed when entering and exiting Debug mode.
+         *
+         * IMPORTANT: Disable IRQs BEFORE cache maintenance to prevent interrupt
+         * handlers from corrupting cache state during the multi-cycle operation.
+         * Without this, the system may hang on reset (卡死).
          */
-        __ASM volatile("DSB");
-        __ASM volatile("ISB");
-        SCB_CleanInvalidateDCache();
-        __disable_irq();
+        __disable_irq();                        /* Disable ALL interrupts FIRST */
+        __ASM volatile("DSB");                  /* Ensure all memory ops complete */
+        __ASM volatile("ISB");                  /* Flush instruction pipeline */
+        SCB_CleanInvalidateDCache();            /* Safe: no interrupts can fire now */
+        __ASM volatile("DSB");                  /* Ensure cache maintenance done */
+        __ASM volatile("ISB");                  /* Flush pipeline before reset */
         HAL_NVIC_SystemReset();
     }
     if (rc_ctrl.rc.s[0] == RC_SW_MID)
@@ -187,7 +193,7 @@ void RC_MODE_CONTROL()
         if (rc_ctrl.rc.s[1] == RC_SW_MID)
             Infantry_Mode = PC_Control;
         else  if(rc_ctrl.rc.s[1] == RC_SW_DOWN)
-            Infantry_Mode = Cheak_mode;
+            Infantry_Mode = Check_mode;
     }
     else
         Infantry_Mode = No_Force_mode;

@@ -1,6 +1,8 @@
 {
   "variables": [
+    "vtm_CTRL",
     "rc_ctrl",
-    "Infantry_Mode"
+    "DIY_Remote_Data",
+    "SBUS_rx_buf"
   ]
 }

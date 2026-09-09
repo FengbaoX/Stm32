@@ -104,7 +104,7 @@ typedef enum
 	Separation_mode,
 	PC_Control,
 	Arm_mode,
-	Cheak_mode,
+	Check_mode,
 } rc_mode_t;
 
 typedef struct {

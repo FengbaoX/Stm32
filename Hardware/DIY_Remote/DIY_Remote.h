@@ -2,7 +2,7 @@
 #define __DIY_REMOTE_H_
 
 #include "stdint.h"
-#define is_NewRemote 1
+#define is_NewRemote 0
 #define MAX_RX_BUFFER_SIZE 64  // 根据实际需求调整
 #define CRC8_INIT 0xFF        // 根据实际CRC8算法调整
 #define CRC16_INIT 0xFFFF     // 根据实际CRC16算法调整
