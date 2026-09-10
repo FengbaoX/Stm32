@@ -1,6 +1,6 @@
 const PHONE_PATTERN = /^1[3-9]\d{9}$/;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/;
-const TRACKS = new Set(["mechanical", "embedded", "vision", "promotion", "support"]);
+const TRACKS = new Set(["mechanical", "hardware", "embedded", "vision", "promotion"]);
 const HOURS = new Set(["4-6", "6-10", "10+"]);
 const GRADES = new Set(["大一", "大二", "大三", "大四", "研究生"]);
 

@@ -1,12 +1,12 @@
 -- 在 Supabase SQL Editor 中执行。每次招新通过 cycle 区分，历史数据不会互相冲突。
 create table if not exists public.applications (
-  id bigint generated always as identity primary key,
+  id uuid primary key default gen_random_uuid(),
   cycle text not null,
   name text not null check (char_length(btrim(name)) between 2 and 40),
   phone text not null check (phone ~ '^1[3-9][0-9]{9}$'),
   email text not null check (email ~* '^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$'),
   grade text not null check (grade in ('大一', '大二', '大三', '大四', '研究生')),
-  track text not null check (track in ('mechanical', 'embedded', 'vision', 'promotion', 'support')),
+  track text not null check (track in ('mechanical', 'hardware', 'embedded', 'vision', 'promotion')),
   hours text not null check (hours in ('4-6', '6-10', '10+')),
   message text not null default '',
   source text,

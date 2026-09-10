@@ -14,6 +14,14 @@ Success. No rows returned
 
 因为创建表、索引和权限不会返回数据行。
 
+如果 `applications` 表已经创建过，还需要在 Supabase SQL Editor 中执行一次：
+
+```text
+deploy/migrate-2026-09-10.sql
+```
+
+这个迁移会把 ID 从可能因失败提交跳号的 `bigint identity` 改为 UUID，并同步新的机械、硬件、电控、视觉、宣传分组。
+
 ### 1. 确认报名表存在
 
 在 Supabase 左侧打开：
@@ -237,28 +245,6 @@ Deployments → 最新部署 → Retry deployment
 ```
 
 或修改一次代码重新部署，使环境变量生效。
-
-## 六、检查 Worker 配置
-
-部署完成后，先打开：
-
-```text
-https://你的Worker地址/api/health
-```
-
-正常情况下会返回：
-
-```json
-{
-  "ok": true,
-  "api": "ready",
-  "supabaseUrlConfigured": true,
-  "supabaseKeyConfigured": true,
-  "recruitmentCycle": "2026-autumn"
-}
-```
-
-如果两个 `Configured` 是 `false`，说明 Cloudflare 运行时变量尚未生效。如果访问返回 404，说明最新 Worker 代码尚未部署成功。
 
 ## 六、测试报名流程
 

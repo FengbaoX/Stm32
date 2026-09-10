@@ -1005,7 +1005,7 @@ p {
 
 .direction-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 14px;
 }
 
@@ -1049,6 +1049,7 @@ p {
 }
 
 .direction-card--mechanical { --card-accent: #ff9f55; }
+.direction-card--hardware { --card-accent: #ffd166; }
 .direction-card--embedded { --card-accent: #4da3ff; }
 .direction-card--vision { --card-accent: #a88bff; }
 .direction-card--promotion { --card-accent: #47e6d1; }
@@ -2165,6 +2166,12 @@ p {
   .reveal {
     opacity: 1;
     transform: none;
+  }
+}
+
+@media (min-width: 1600px) {
+  .direction-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }
 
