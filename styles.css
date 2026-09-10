@@ -1814,6 +1814,40 @@ p {
   border-bottom: 1px solid rgba(71, 230, 209, 0.28);
 }
 
+.group-qr-card {
+  max-width: 420px;
+  display: grid;
+  grid-template-columns: 118px minmax(0, 1fr);
+  align-items: center;
+  gap: 18px;
+  padding: 16px;
+  margin-top: 28px;
+  background: rgba(13, 32, 52, 0.62);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+
+.group-qr-card img {
+  width: 118px;
+  height: auto;
+  object-fit: contain;
+  border-radius: 12px;
+}
+
+.group-qr-card strong {
+  display: block;
+  margin-bottom: 6px;
+  color: #e7f2fb;
+  font-size: 0.9rem;
+}
+
+.group-qr-card p {
+  margin: 0;
+  color: #71899f;
+  font-size: 0.7rem;
+  line-height: 1.65;
+}
+
 .application-form {
   width: 100%;
   min-width: 0;
@@ -2667,6 +2701,15 @@ p {
 
   .contact-list li {
     grid-template-columns: 70px 1fr;
+  }
+
+  .group-qr-card {
+    grid-template-columns: 96px minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .group-qr-card img {
+    width: 96px;
   }
 
   .footer-grid {
