@@ -144,7 +144,54 @@ formEndpoint: "/api/submit",
 → Supabase applications 表
 ```
 
-## 三、把代码上传到 GitHub
+## 三、配置邮箱验证码和人机验证
+
+报名邮箱验证码使用 Supabase Auth。进入 Supabase Dashboard：
+
+```text
+Authentication
+→ Email Templates
+→ Magic Link
+```
+
+模板中必须包含六位验证码变量：
+
+```html
+<h2>大学生创新创业中心报名验证码</h2>
+<p>你的验证码是：{{ .Token }}</p>
+<p>验证码用于本次报名，请勿转发给他人。</p>
+```
+
+默认 Supabase 邮件服务限制较多，只适合测试。正式招新建议在：
+
+```text
+Authentication → SMTP Settings
+```
+
+配置腾讯云邮件推送、阿里云邮件推送、Resend 或 SendGrid。
+
+然后添加以下 Cloudflare Worker 运行时变量：
+
+```text
+EMAIL_OTP_ENABLED=true
+TURNSTILE_SITE_KEY=你的 Turnstile Site Key
+TURNSTILE_SECRET_KEY=你的 Turnstile Secret Key
+```
+
+开启后的流程：
+
+```text
+填写邮箱
+→ 完成 Turnstile 人机验证
+→ 获取邮箱验证码
+→ 输入 6 位验证码
+→ 验证邮箱
+→ 提交报名
+```
+
+Worker 会向 Supabase Auth 再次验证临时令牌，并确保已验证邮箱与报名邮箱完全一致。
+
+## 四、把代码上传到 GitHub
 
 ### 方法一：使用 Git 命令
 
@@ -190,7 +237,7 @@ git push -u origin main
 
 `functions/api/submit.js` 必须在仓库根目录的 `functions` 文件夹中，否则 Cloudflare 无法识别 `/api/submit`。
 
-## 四、使用 Cloudflare Pages 发布
+## 五、使用 Cloudflare Pages 发布
 
 1. 访问 `https://dash.cloudflare.com/`。
 2. 登录或注册账户。
@@ -220,7 +267,7 @@ https://lab-recruitment.pages.dev
 
 不需要立刻购买域名，这两个月直接使用 `pages.dev` 地址即可。
 
-## 五、配置 Cloudflare 环境变量
+## 六、配置 Cloudflare 环境变量
 
 部署完成后进入 Cloudflare Pages 项目：
 
@@ -246,7 +293,7 @@ Deployments → 最新部署 → Retry deployment
 
 或修改一次代码重新部署，使环境变量生效。
 
-## 六、测试报名流程
+## 七、测试报名流程
 
 打开 Cloudflare 给你的 `pages.dev` 地址，依次测试下面的情况。
 
@@ -351,7 +398,7 @@ RECRUITMENT_CYCLE=2026-autumn
 
 再次重新部署。之后提交的数据都会带上 `2026-autumn`。
 
-## 七、查看和提取报名信息
+## 八、查看和提取报名信息
 
 进入 Supabase：
 
@@ -386,7 +433,7 @@ order by created_at desc;
 
 不要直接公开报名表。当前权限只允许网站提交报名，不允许公开访问者查询手机号或邮箱。
 
-## 八、本次招新时间
+## 九、本次招新时间
 
 网站当前报名时间已经设置为：
 
@@ -396,7 +443,7 @@ order by created_at desc;
 
 正式上线前请确认页面中的顶部公告、报名卡和流程时间均为正确版本。
 
-## 九、两个月后再次启用
+## 十、两个月后再次启用
 
 不要删除 Cloudflare Pages 和 Supabase 项目。
 
@@ -417,7 +464,7 @@ RECRUITMENT_CYCLE=2027-autumn
 
 如果 Supabase 免费项目因长期无访问被暂停，可以在 Supabase 控制台手动恢复，历史数据通常会保留。
 
-## 十、常见问题
+## 十一、常见问题
 
 ### 页面提示 404
 
@@ -457,7 +504,7 @@ RECRUITMENT_CYCLE
 
 `pages.dev` 在不同运营商和地区下表现可能不同。上线前请让使用校园网、移动数据和其他运营商的同学分别测试。如果主要用户访问不稳定，可以把静态网站迁移到腾讯云 CloudBase 等国内平台，数据仍可继续使用 Supabase。
 
-## 十一、关于 IP
+## 十二、关于 IP
 
 `functions/api/submit.js` 会记录 Cloudflare 提供的访问 IP，但不要用 IP 防止重复报名。校园网、宿舍网和运营商网络都可能有很多学生共享同一个出口 IP，按 IP 拦截会误伤正常报名者。
 

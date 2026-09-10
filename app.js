@@ -94,6 +94,8 @@ const STORAGE_KEY = "lab-training-progress-v1";
 const APPLICATION_KEY = "lab-demo-applications-v1";
 const progress = loadProgress();
 let activeTrack = "mechanical";
+let emailOtpEnabled = false;
+let resetEmailVerification = () => {};
 
 function loadProgress() {
   try {
@@ -343,6 +345,13 @@ function validateForm(form) {
     }
   });
 
+  if (emailOtpEnabled && !form.elements.emailVerificationToken.value) {
+    const verificationField = document.getElementById("email-verification-field");
+    verificationField.classList.add("is-invalid");
+    setEmailCodeStatus("请先获取并验证邮箱验证码。", "error");
+    if (!firstInvalid) firstInvalid = form.elements.emailCode;
+  }
+
   const consent = form.elements.consent;
   if (!consent.checked) {
     form.querySelector(".consent-error").style.display = "block";
@@ -357,19 +366,178 @@ function validateForm(form) {
   return !firstInvalid;
 }
 
-function setupTurnstile() {
+async function setupSecurityFeatures() {
+  let health = {};
+  try {
+    const response = await fetch("/api/health", { cache: "no-store" });
+    if (response.ok) health = await response.json();
+  } catch {
+    // Local file previews do not provide the Worker health endpoint.
+  }
+
+  setupTurnstile(siteConfig.turnstileSiteKey || health.turnstileSiteKey || "");
+  setupEmailOtp(Boolean(health.emailOtpConfigured));
+}
+
+function setupTurnstile(siteKey) {
   const field = document.getElementById("turnstile-field");
   const widget = document.getElementById("turnstile-widget");
-  if (!field || !widget || !siteConfig.turnstileSiteKey) return;
+  if (!field || !widget || !siteKey || document.querySelector("script[data-turnstile]")) return;
 
   field.hidden = false;
-  widget.dataset.sitekey = siteConfig.turnstileSiteKey;
+  widget.dataset.sitekey = siteKey;
 
   const script = document.createElement("script");
   script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js";
   script.async = true;
   script.defer = true;
+  script.dataset.turnstile = "true";
   document.head.appendChild(script);
+}
+
+function setEmailCodeStatus(message, type = "") {
+  const status = document.getElementById("email-code-status");
+  if (!status) return;
+  status.textContent = message;
+  status.classList.toggle("is-success", type === "success");
+  status.classList.toggle("is-error", type === "error");
+}
+
+function setupEmailOtp(enabled) {
+  emailOtpEnabled = enabled;
+  if (!enabled) return;
+
+  const form = document.getElementById("application-form");
+  const field = document.getElementById("email-verification-field");
+  const emailInput = form.elements.email;
+  const codeInput = form.elements.emailCode;
+  const tokenInput = form.elements.emailVerificationToken;
+  const sendButton = document.getElementById("send-email-code");
+  const verifyButton = document.getElementById("verify-email-code");
+  let countdownTimer;
+  let countdown = 0;
+
+  field.hidden = false;
+
+  const resetVerification = () => {
+    clearInterval(countdownTimer);
+    tokenInput.value = "";
+    codeInput.disabled = false;
+    sendButton.disabled = false;
+    verifyButton.disabled = false;
+    verifyButton.textContent = "验证邮箱";
+    field.classList.remove("is-invalid");
+    setEmailCodeStatus("请先获取并验证邮箱验证码。");
+  };
+  resetEmailVerification = resetVerification;
+  emailInput.addEventListener("input", resetVerification);
+  codeInput.addEventListener("input", () => setEmailCodeStatus("请输入收到的 6 位验证码。"));
+
+  function startCountdown() {
+    clearInterval(countdownTimer);
+    countdown = 60;
+    sendButton.disabled = true;
+    sendButton.textContent = `${countdown} 秒后重发`;
+    countdownTimer = setInterval(() => {
+      countdown -= 1;
+      if (countdown <= 0) {
+        clearInterval(countdownTimer);
+        sendButton.disabled = false;
+        sendButton.textContent = "重新获取";
+        return;
+      }
+      sendButton.textContent = `${countdown} 秒后重发`;
+    }, 1000);
+  }
+
+  sendButton.addEventListener("click", async () => {
+    const email = emailInput.value.trim().toLowerCase();
+    if (!EMAIL_PATTERN.test(email)) {
+      setEmailCodeStatus("请先填写格式正确的邮箱。", "error");
+      emailInput.focus();
+      return;
+    }
+
+    const turnstileToken = String(new FormData(form).get("cf-turnstile-response") || "");
+    if (!document.getElementById("turnstile-field").hidden && !turnstileToken) {
+      setEmailCodeStatus("请先完成人机验证。", "error");
+      return;
+    }
+
+    sendButton.disabled = true;
+    sendButton.textContent = "发送中...";
+    try {
+      const response = await fetch("/api/send-email-code", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ email, turnstileToken }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        const message = result.error === "email_rate_limited"
+          ? "发送过于频繁，请稍后再试。"
+          : result.error === "captcha_failed"
+            ? "人机验证失败，请重新验证。"
+            : "验证码发送失败，请稍后重试。";
+        setEmailCodeStatus(message, "error");
+        window.turnstile?.reset();
+        sendButton.disabled = false;
+        sendButton.textContent = "重新获取";
+        return;
+      }
+      setEmailCodeStatus(`验证码已发送到 ${email}。`, "success");
+      window.turnstile?.reset();
+      startCountdown();
+    } catch (error) {
+      console.error(error);
+      setEmailCodeStatus("验证码发送失败，请检查网络。", "error");
+      sendButton.disabled = false;
+      sendButton.textContent = "重新获取";
+    }
+  });
+
+  verifyButton.addEventListener("click", async () => {
+    const email = emailInput.value.trim().toLowerCase();
+    const token = codeInput.value.trim();
+    if (!EMAIL_PATTERN.test(email)) {
+      setEmailCodeStatus("邮箱格式不正确。", "error");
+      return;
+    }
+    if (!/^\d{6}$/.test(token)) {
+      setEmailCodeStatus("请输入 6 位数字验证码。", "error");
+      return;
+    }
+
+    verifyButton.disabled = true;
+    verifyButton.textContent = "验证中...";
+    try {
+      const response = await fetch("/api/verify-email-code", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ email, token }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || !result.accessToken) {
+        setEmailCodeStatus("验证码错误或已过期，请重新获取。", "error");
+        verifyButton.disabled = false;
+        verifyButton.textContent = "验证邮箱";
+        return;
+      }
+
+      tokenInput.value = result.accessToken;
+      codeInput.disabled = true;
+      sendButton.disabled = true;
+      verifyButton.disabled = true;
+      verifyButton.textContent = "已验证";
+      field.classList.remove("is-invalid");
+      setEmailCodeStatus("邮箱验证成功，可以提交报名。", "success");
+    } catch (error) {
+      console.error(error);
+      setEmailCodeStatus("验证服务暂时不可用，请稍后重试。", "error");
+      verifyButton.disabled = false;
+      verifyButton.textContent = "验证邮箱";
+    }
+  });
 }
 
 function setupForm() {
@@ -434,6 +602,11 @@ function setupForm() {
           }
           return;
         }
+        if (response.status === 401) {
+          showToast("邮箱尚未验证", "请重新获取并验证邮箱验证码后提交。", "error");
+          resetEmailVerification();
+          return;
+        }
         if (response.status === 404) {
           showToast("报名接口未部署", "Cloudflare Worker 可能尚未部署最新版本，请稍后重试。", "error");
           return;
@@ -458,6 +631,7 @@ function setupForm() {
         showToast("报名信息已暂存", "演示模式已保存到当前浏览器；正式上线前请配置表单提交接口。", "success");
       }
       form.reset();
+      resetEmailVerification();
     } catch (error) {
       console.error(error);
       showToast("提交失败", "请检查网络后重试，或直接通过邮件联系我们。", "error");
@@ -500,7 +674,7 @@ setupReveal();
 setupActiveSection();
 setupTabs();
 renderTrack();
-setupTurnstile();
+setupSecurityFeatures();
 setupForm();
 setupFaq();
 document.getElementById("current-year").textContent = String(new Date().getFullYear());

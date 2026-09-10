@@ -1,3 +1,5 @@
+import { verifyEmailSession } from "../../lib/email-otp.js";
+
 const PHONE_PATTERN = /^1[3-9]\d{9}$/;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/;
 const TRACKS = new Set(["mechanical", "hardware", "embedded", "vision", "promotion"]);
@@ -55,7 +57,15 @@ export async function onRequestPost({ request, env }) {
   if (!TRACKS.has(application.track)) return json({ error: "invalid_track" }, 400);
   if (!HOURS.has(application.hours)) return json({ error: "invalid_hours" }, 400);
 
-  if (env.TURNSTILE_SECRET_KEY) {
+  if (env.EMAIL_OTP_ENABLED === "true") {
+    const verificationToken = cleanText(input.emailVerificationToken, 4096);
+    const verifiedEmail = await verifyEmailSession(env, verificationToken);
+    if (!verifiedEmail || verifiedEmail !== application.email) {
+      return json({ error: "email_verification_required" }, 401);
+    }
+  }
+
+  if (env.TURNSTILE_SECRET_KEY && env.EMAIL_OTP_ENABLED !== "true") {
     const token = cleanText(input.turnstileToken, 2048);
     if (!token) return json({ error: "captcha_required" }, 400);
 

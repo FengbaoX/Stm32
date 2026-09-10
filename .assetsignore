@@ -1,5 +1,6 @@
 .git
 functions
+lib
 deploy
 worker.js
 wrangler.jsonc

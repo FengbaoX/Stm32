@@ -1,4 +1,5 @@
 import { onRequestPost } from "./functions/api/submit.js";
+import { sendEmailCode, verifyEmailCode } from "./lib/email-otp.js";
 
 export default {
   async fetch(request, env, ctx) {
@@ -19,10 +20,34 @@ export default {
           supabaseUrlConfigured: Boolean(env.SUPABASE_URL),
           supabaseKeyConfigured: Boolean(env.SUPABASE_ANON_KEY),
           turnstileConfigured: Boolean(env.TURNSTILE_SECRET_KEY),
+          turnstileSiteKey: env.TURNSTILE_SITE_KEY || "",
+          emailOtpConfigured: env.EMAIL_OTP_ENABLED === "true",
           recruitmentCycle: env.RECRUITMENT_CYCLE || "2026-autumn",
         }),
         { headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } },
       );
+    }
+
+    if (url.pathname === "/api/send-email-code") {
+      if (request.method !== "POST") {
+        return new Response(JSON.stringify({ error: "method_not_allowed" }), {
+          status: 405,
+          headers: { "Content-Type": "application/json; charset=utf-8", Allow: "POST" },
+        });
+      }
+
+      return sendEmailCode({ request, env, ctx });
+    }
+
+    if (url.pathname === "/api/verify-email-code") {
+      if (request.method !== "POST") {
+        return new Response(JSON.stringify({ error: "method_not_allowed" }), {
+          status: 405,
+          headers: { "Content-Type": "application/json; charset=utf-8", Allow: "POST" },
+        });
+      }
+
+      return verifyEmailCode({ request, env, ctx });
     }
 
     if (url.pathname === "/api/submit") {

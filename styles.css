@@ -1987,6 +1987,30 @@ p {
   overflow: hidden;
 }
 
+.verification-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 9px;
+}
+
+.verification-controls input {
+  min-width: 0;
+}
+
+.verification-status {
+  color: #6f879c;
+  font-size: 0.68rem;
+  line-height: 1.55;
+}
+
+.verification-status.is-success {
+  color: var(--cyan);
+}
+
+.verification-status.is-error {
+  color: var(--danger);
+}
+
 .turnstile-field .cf-turnstile {
   min-height: 65px;
 }
@@ -2590,6 +2614,14 @@ p {
 
   .application-form {
     padding: 25px 18px;
+  }
+
+  .verification-controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .verification-controls input {
+    grid-column: 1 / -1;
   }
 
   .form-grid {
