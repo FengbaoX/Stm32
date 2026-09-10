@@ -372,7 +372,7 @@
             </details>
             <details>
               <summary>培训会很占时间吗？<span aria-hidden="true">+</span></summary>
-              <p>训练营阶段建议每周投入 6–10 小时。课程与任务可以回看，但硬件联调、算法测试和团队讨论需要保证固定参与时间。请在报名时如实填写可投入时长。</p>
+              <p>训练营阶段建议每天投入 6–10 小时。课程与任务可以回看，但硬件联调、算法测试和团队讨论需要保证固定参与时间。请在报名时如实填写每天可投入时长。</p>
             </details>
             <details>
               <summary>需要通过面试才能参加培训吗？<span aria-hidden="true">+</span></summary>
@@ -451,11 +451,11 @@
                 <small class="field-error">请选择方向</small>
               </label>
               <label class="field field--full">
-                <span>每周可投入时间 <b>*</b></span>
+                <span>每天可投入时间 <b>*</b></span>
                 <div class="choice-row">
-                  <label><input type="radio" name="hours" value="4-6" required /><span>4–6 小时</span></label>
-                  <label><input type="radio" name="hours" value="6-10" /><span>6–10 小时</span></label>
-                  <label><input type="radio" name="hours" value="10+" /><span>10 小时以上</span></label>
+                  <label><input type="radio" name="hours" value="4-6" required /><span>4–6 小时/天</span></label>
+                  <label><input type="radio" name="hours" value="6-10" /><span>6–10 小时/天</span></label>
+                  <label><input type="radio" name="hours" value="10+" /><span>10 小时以上/天</span></label>
                 </div>
                 <small class="field-error">请选择可投入时间</small>
               </label>
@@ -464,6 +464,17 @@
                 <textarea name="message" rows="3" placeholder="例如：我希望参与 RoboMaster 的机械或算法工作。"></textarea>
               </label>
             </div>
+
+            <label class="honeypot-field" aria-hidden="true">
+              <span>网站</span>
+              <input type="text" name="website" tabindex="-1" autocomplete="off" />
+            </label>
+
+            <label class="field field--full turnstile-field" id="turnstile-field" hidden>
+              <span>人机验证 <b>*</b></span>
+              <div class="cf-turnstile" id="turnstile-widget" data-theme="dark" data-action="recruitment-submit"></div>
+              <small>用于防止机器批量提交，请完成验证后再报名。</small>
+            </label>
 
             <label class="consent">
               <input type="checkbox" name="consent" required />

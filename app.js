@@ -8,8 +8,10 @@ const siteConfig = {
   groupText: "点击加入咨询群",
   location: "以群内通知为准",
   recruitmentCycle: "2026-autumn",
+  // 在 Cloudflare Turnstile 创建站点后，把公开的 Site Key 填在这里。
+  turnstileSiteKey: "",
 
-  // Cloudflare Pages 可填写 "/api/submit"；未配置时仅为浏览器本地演示。
+  // Cloudflare Workers 使用 "/api/submit"；未配置时仅为浏览器本地演示。
   formEndpoint: "/api/submit",
 };
 
@@ -355,6 +357,21 @@ function validateForm(form) {
   return !firstInvalid;
 }
 
+function setupTurnstile() {
+  const field = document.getElementById("turnstile-field");
+  const widget = document.getElementById("turnstile-widget");
+  if (!field || !widget || !siteConfig.turnstileSiteKey) return;
+
+  field.hidden = false;
+  widget.dataset.sitekey = siteConfig.turnstileSiteKey;
+
+  const script = document.createElement("script");
+  script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js";
+  script.async = true;
+  script.defer = true;
+  document.head.appendChild(script);
+}
+
 function setupForm() {
   const form = document.getElementById("application-form");
   const toast = document.getElementById("toast");
@@ -383,6 +400,8 @@ function setupForm() {
     data.phone = data.phone.replace(/[\s-]/g, "");
     data.email = data.email.trim().toLowerCase();
     data.message = data.message.trim();
+    data.turnstileToken = data["cf-turnstile-response"] || "";
+    delete data["cf-turnstile-response"];
     data.cycle = siteConfig.recruitmentCycle;
     data.source = window.location.href;
     data.submittedAt = new Date().toISOString();
@@ -402,7 +421,17 @@ function setupForm() {
           return;
         }
         if (response.status === 400) {
-          showToast("信息未通过校验", "请检查手机号、邮箱和报名方向后重新提交。", "error");
+          let errorPayload = {};
+          try {
+            errorPayload = await response.json();
+          } catch {
+            // Keep the generic message when the response is not JSON.
+          }
+          if (errorPayload.error === "captcha_required" || errorPayload.error === "captcha_failed") {
+            showToast("人机验证失败", "请完成验证码后重新提交。", "error");
+          } else {
+            showToast("信息未通过校验", "请检查手机号、邮箱和报名方向后重新提交。", "error");
+          }
           return;
         }
         if (response.status === 404) {
@@ -435,6 +464,7 @@ function setupForm() {
     } finally {
       submitButton.disabled = false;
       submitLabel.textContent = "提交报名申请";
+      window.turnstile?.reset();
     }
   });
 
@@ -470,6 +500,7 @@ setupReveal();
 setupActiveSection();
 setupTabs();
 renderTrack();
+setupTurnstile();
 setupForm();
 setupFaq();
 document.getElementById("current-year").textContent = String(new Date().getFullYear());

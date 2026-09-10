@@ -1979,6 +1979,24 @@ p {
   border-color: rgba(71, 230, 209, 0.45);
 }
 
+.honeypot-field {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.turnstile-field .cf-turnstile {
+  min-height: 65px;
+}
+
+.turnstile-field > small {
+  color: #60798f;
+  font-size: 0.66rem;
+  line-height: 1.55;
+}
+
 .consent {
   display: flex;
   align-items: start;

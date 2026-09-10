@@ -3,6 +3,7 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/;
 const TRACKS = new Set(["mechanical", "hardware", "embedded", "vision", "promotion"]);
 const HOURS = new Set(["4-6", "6-10", "10+"]);
 const GRADES = new Set(["大一", "大二", "大三", "大四", "研究生"]);
+const TURNSTILE_VERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 
 function json(body, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -31,6 +32,8 @@ export async function onRequestPost({ request, env }) {
     return json({ error: "invalid_json" }, 400);
   }
 
+  if (cleanText(input.website, 200)) return json({ error: "spam_detected" }, 400);
+
   const application = {
     cycle: cleanText(env.RECRUITMENT_CYCLE || "2026-autumn", 40),
     name: cleanText(input.name, 40),
@@ -51,6 +54,34 @@ export async function onRequestPost({ request, env }) {
   if (!GRADES.has(application.grade)) return json({ error: "invalid_grade" }, 400);
   if (!TRACKS.has(application.track)) return json({ error: "invalid_track" }, 400);
   if (!HOURS.has(application.hours)) return json({ error: "invalid_hours" }, 400);
+
+  if (env.TURNSTILE_SECRET_KEY) {
+    const token = cleanText(input.turnstileToken, 2048);
+    if (!token) return json({ error: "captcha_required" }, 400);
+
+    const verificationBody = new URLSearchParams({
+      secret: env.TURNSTILE_SECRET_KEY,
+      response: token,
+    });
+    if (application.ip) verificationBody.set("remoteip", application.ip);
+
+    let verificationResponse;
+    try {
+      verificationResponse = await fetch(TURNSTILE_VERIFY_URL, {
+        method: "POST",
+        body: verificationBody,
+      });
+    } catch (error) {
+      console.error("Turnstile verification request failed", error);
+      return json({ error: "captcha_unavailable" }, 502);
+    }
+
+    const verification = await verificationResponse.json().catch(() => ({ success: false }));
+    if (!verification.success) {
+      console.warn("Turnstile verification failed", verification["error-codes"] || []);
+      return json({ error: "captcha_failed" }, 400);
+    }
+  }
 
   const endpoint = `${String(env.SUPABASE_URL).replace(/\/$/, "")}/rest/v1/applications`;
   let response;

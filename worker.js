@@ -18,6 +18,7 @@ export default {
           api: "ready",
           supabaseUrlConfigured: Boolean(env.SUPABASE_URL),
           supabaseKeyConfigured: Boolean(env.SUPABASE_ANON_KEY),
+          turnstileConfigured: Boolean(env.TURNSTILE_SECRET_KEY),
           recruitmentCycle: env.RECRUITMENT_CYCLE || "2026-autumn",
         }),
         { headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } },
