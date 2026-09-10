@@ -48,3 +48,49 @@ end $$;
 drop sequence if exists public.applications_id_seq;
 
 commit;
+
+-- 允许申请人在招新截止前使用已验证邮箱更新自己的报名信息。
+alter table public.applications
+  add column if not exists updated_at timestamptz not null default now(),
+  add column if not exists edit_count integer not null default 0;
+
+create or replace function public.touch_application_updated_at()
+returns trigger
+language plpgsql
+as $$
+begin
+  new.updated_at = now();
+  new.edit_count = coalesce(old.edit_count, 0) + 1;
+  return new;
+end;
+$$;
+
+drop trigger if exists applications_touch_updated_at on public.applications;
+create trigger applications_touch_updated_at
+  before update on public.applications
+  for each row
+  execute function public.touch_application_updated_at();
+
+grant select, insert, update on table public.applications to authenticated;
+
+drop policy if exists "authenticated_can_read_own_application" on public.applications;
+create policy "authenticated_can_read_own_application"
+  on public.applications
+  for select
+  to authenticated
+  using (lower(auth.jwt() ->> 'email') = lower(email));
+
+drop policy if exists "authenticated_can_insert_own_application" on public.applications;
+create policy "authenticated_can_insert_own_application"
+  on public.applications
+  for insert
+  to authenticated
+  with check (lower(auth.jwt() ->> 'email') = lower(email));
+
+drop policy if exists "authenticated_can_update_own_application" on public.applications;
+create policy "authenticated_can_update_own_application"
+  on public.applications
+  for update
+  to authenticated
+  using (lower(auth.jwt() ->> 'email') = lower(email))
+  with check (lower(auth.jwt() ->> 'email') = lower(email));

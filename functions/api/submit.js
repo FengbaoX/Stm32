@@ -57,9 +57,10 @@ export async function onRequestPost({ request, env }) {
   if (!TRACKS.has(application.track)) return json({ error: "invalid_track" }, 400);
   if (!HOURS.has(application.hours)) return json({ error: "invalid_hours" }, 400);
 
+  let emailVerificationToken = "";
   if (env.EMAIL_OTP_ENABLED === "true") {
-    const verificationToken = cleanText(input.emailVerificationToken, 4096);
-    const verifiedEmail = await verifyEmailSession(env, verificationToken);
+    emailVerificationToken = cleanText(input.emailVerificationToken, 4096);
+    const verifiedEmail = await verifyEmailSession(env, emailVerificationToken);
     if (!verifiedEmail || verifiedEmail !== application.email) {
       return json({ error: "email_verification_required" }, 401);
     }
@@ -93,17 +94,62 @@ export async function onRequestPost({ request, env }) {
     }
   }
 
-  const endpoint = `${String(env.SUPABASE_URL).replace(/\/$/, "")}/rest/v1/applications`;
+  const baseUrl = String(env.SUPABASE_URL).replace(/\/$/, "");
+  const authToken = emailVerificationToken || env.SUPABASE_ANON_KEY;
+  const headers = {
+    "Content-Type": "application/json",
+    apikey: env.SUPABASE_ANON_KEY,
+    Authorization: `Bearer ${authToken}`,
+  };
+
+  if (emailVerificationToken) {
+    const filters = new URLSearchParams({
+      cycle: `eq.${application.cycle}`,
+      email: `eq.${application.email}`,
+    });
+
+    let existingResponse;
+    try {
+      existingResponse = await fetch(`${baseUrl}/rest/v1/applications?${filters.toString()}&select=id`, { headers });
+    } catch (error) {
+      console.error("Supabase lookup failed", error);
+      return json({ error: "database_unreachable" }, 502);
+    }
+
+    if (!existingResponse.ok) {
+      console.error("Supabase lookup failed", existingResponse.status, await existingResponse.text());
+      return json({ error: "database_permission_error" }, 502);
+    }
+
+    const existing = await existingResponse.json().catch(() => []);
+    if (Array.isArray(existing) && existing.length > 0) {
+      let updateResponse;
+      try {
+        updateResponse = await fetch(`${baseUrl}/rest/v1/applications?${filters.toString()}`, {
+          method: "PATCH",
+          headers: { ...headers, Prefer: "return=minimal" },
+          body: JSON.stringify(application),
+        });
+      } catch (error) {
+        console.error("Supabase update failed", error);
+        return json({ error: "database_unreachable" }, 502);
+      }
+
+      if (updateResponse.status === 409) return json({ error: "duplicate_application" }, 409);
+      if (!updateResponse.ok) {
+        console.error("Supabase update failed", updateResponse.status, await updateResponse.text());
+        return json({ error: "database_error" }, 500);
+      }
+
+      return json({ ok: true, action: "updated" }, 200);
+    }
+  }
+
   let response;
   try {
-    response = await fetch(endpoint, {
+    response = await fetch(`${baseUrl}/rest/v1/applications`, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        apikey: env.SUPABASE_ANON_KEY,
-        Authorization: `Bearer ${env.SUPABASE_ANON_KEY}`,
-        Prefer: "return=minimal",
-      },
+      headers: { ...headers, Prefer: "return=minimal" },
       body: JSON.stringify(application),
     });
   } catch (error) {
@@ -117,5 +163,5 @@ export async function onRequestPost({ request, env }) {
     return json({ error: "database_error" }, 500);
   }
 
-  return json({ ok: true }, 201);
+  return json({ ok: true, action: "created" }, 201);
 }

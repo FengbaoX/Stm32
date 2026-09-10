@@ -13,6 +13,8 @@ create table if not exists public.applications (
   ip inet,
   user_agent text,
   created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  edit_count integer not null default 0,
   constraint applications_cycle_phone_unique unique (cycle, phone),
   constraint applications_cycle_email_unique unique (cycle, email)
 );
@@ -20,11 +22,29 @@ create table if not exists public.applications (
 create index if not exists applications_cycle_created_at_idx
   on public.applications (cycle, created_at desc);
 
+create or replace function public.touch_application_updated_at()
+returns trigger
+language plpgsql
+as $$
+begin
+  new.updated_at = now();
+  new.edit_count = coalesce(old.edit_count, 0) + 1;
+  return new;
+end;
+$$;
+
+drop trigger if exists applications_touch_updated_at on public.applications;
+create trigger applications_touch_updated_at
+  before update on public.applications
+  for each row
+  execute function public.touch_application_updated_at();
+
 alter table public.applications enable row level security;
 
 -- 前端只能新增，不能通过公开 API 查询、修改或删除报名信息。
 revoke all on table public.applications from anon, authenticated;
 grant insert on table public.applications to anon;
+grant select, insert, update on table public.applications to authenticated;
 
 drop policy if exists "public_can_submit_applications" on public.applications;
 create policy "public_can_submit_applications"
@@ -32,3 +52,25 @@ create policy "public_can_submit_applications"
   for insert
   to anon
   with check (true);
+
+drop policy if exists "authenticated_can_read_own_application" on public.applications;
+create policy "authenticated_can_read_own_application"
+  on public.applications
+  for select
+  to authenticated
+  using (lower(auth.jwt() ->> 'email') = lower(email));
+
+drop policy if exists "authenticated_can_insert_own_application" on public.applications;
+create policy "authenticated_can_insert_own_application"
+  on public.applications
+  for insert
+  to authenticated
+  with check (lower(auth.jwt() ->> 'email') = lower(email));
+
+drop policy if exists "authenticated_can_update_own_application" on public.applications;
+create policy "authenticated_can_update_own_application"
+  on public.applications
+  for update
+  to authenticated
+  using (lower(auth.jwt() ->> 'email') = lower(email))
+  with check (lower(auth.jwt() ->> 'email') = lower(email));

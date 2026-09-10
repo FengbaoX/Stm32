@@ -621,7 +621,12 @@ function setupForm() {
           return;
         }
         if (!response.ok) throw new Error(`Submission failed: ${response.status}`);
-        showToast("报名申请已提交", "我们会通过邮件或短信发送后续安排，请保持联系方式畅通。", "success");
+        const result = await response.json().catch(() => ({}));
+        if (result.action === "updated") {
+          showToast("报名信息已更新", "原报名记录已经更新，不会新增重复记录。", "success");
+        } else {
+          showToast("报名申请已提交", "我们会通过邮件或短信发送后续安排，请保持联系方式畅通。", "success");
+        }
       } else {
         const saved = JSON.parse(localStorage.getItem(APPLICATION_KEY) || "[]");
         const duplicate = saved.some(

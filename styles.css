@@ -1997,6 +1997,12 @@ p {
   min-width: 0;
 }
 
+.verification-hint {
+  color: #60798f;
+  font-size: 0.65rem;
+  line-height: 1.55;
+}
+
 .verification-status {
   color: #6f879c;
   font-size: 0.68rem;
