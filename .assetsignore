@@ -1,0 +1,8 @@
+.git
+functions
+deploy
+worker.js
+wrangler.jsonc
+.assetsignore
+README.md
+DEPLOYMENT.md
