@@ -2,6 +2,12 @@
   "$schema": "https://unpkg.com/wrangler/config-schema.json",
   "name": "lab-recruitment",
   "main": "worker.js",
+  "routes": [
+    {
+      "pattern": "recruit.fengbaoteam.xyz",
+      "custom_domain": true
+    }
+  ],
   "compatibility_date": "2026-09-10",
   "assets": {
     "directory": ".",
