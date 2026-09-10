@@ -74,7 +74,6 @@ export async function onRequestPost({ request, env }) {
       secret: env.TURNSTILE_SECRET_KEY,
       response: token,
     });
-    if (application.ip) verificationBody.set("remoteip", application.ip);
 
     let verificationResponse;
     try {

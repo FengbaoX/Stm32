@@ -391,6 +391,19 @@ function setupTurnstile(siteKey) {
   const widget = document.getElementById("turnstile-widget");
   if (!field || !widget || !siteKey || document.querySelector("script[data-turnstile]")) return;
 
+  window.onTurnstileSuccess = () => {
+    if (emailOtpEnabled && !document.querySelector('input[name="emailVerificationToken"]')?.value) {
+      setEmailCodeStatus("人机验证已完成。", "success");
+    }
+  };
+  window.onTurnstileExpired = () => {
+    if (emailOtpEnabled) setEmailCodeStatus("人机验证已过期，正在自动刷新。", "error");
+    window.turnstile?.reset();
+  };
+  window.onTurnstileError = () => {
+    if (emailOtpEnabled) setEmailCodeStatus("人机验证暂时不可用，请稍后重试。", "error");
+  };
+
   field.hidden = false;
   widget.dataset.sitekey = siteKey;
 
@@ -502,7 +515,8 @@ function setupEmailOtp(enabled) {
       startCountdown();
     } catch (error) {
       console.error(error);
-      setEmailCodeStatus("验证码发送失败，请检查网络。", "error");
+      setEmailCodeStatus("验证码发送失败，请检查网络后重试。", "error");
+      window.turnstile?.reset();
       sendButton.disabled = false;
       sendButton.textContent = "重新获取";
     }

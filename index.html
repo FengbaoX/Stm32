@@ -492,7 +492,7 @@
 
             <label class="field field--full turnstile-field" id="turnstile-field" hidden>
               <span>人机验证 <b>*</b></span>
-              <div class="cf-turnstile" id="turnstile-widget" data-theme="dark" data-action="recruitment-submit"></div>
+              <div class="cf-turnstile" id="turnstile-widget" data-theme="dark" data-action="recruitment-submit" data-callback="onTurnstileSuccess" data-expired-callback="onTurnstileExpired" data-error-callback="onTurnstileError" data-refresh-expired="auto" data-retry="auto" data-retry-interval="2000"></div>
               <small>用于防止机器批量提交，请完成验证后再报名。</small>
             </label>
 
