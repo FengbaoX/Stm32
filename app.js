@@ -330,6 +330,7 @@ function validateForm(form) {
 
   form.querySelectorAll(".field").forEach((field) => field.classList.remove("is-invalid"));
   form.querySelector(".consent-error").style.display = "none";
+  form.querySelector(".accuracy-error").style.display = "none";
 
   const phone = form.elements.phone;
   const email = form.elements.email;
@@ -350,6 +351,12 @@ function validateForm(form) {
     verificationField.classList.add("is-invalid");
     setEmailCodeStatus("请先获取并验证邮箱验证码。", "error");
     if (!firstInvalid) firstInvalid = form.elements.emailCode;
+  }
+
+  const confirmAccuracy = form.elements.confirmAccuracy;
+  if (!confirmAccuracy.checked) {
+    form.querySelector(".accuracy-error").style.display = "block";
+    if (!firstInvalid) firstInvalid = confirmAccuracy;
   }
 
   const consent = form.elements.consent;
@@ -535,7 +542,20 @@ function setupEmailOtp(enabled) {
       verifyButton.disabled = true;
       verifyButton.textContent = "已验证";
       field.classList.remove("is-invalid");
-      setEmailCodeStatus("邮箱验证成功，可以提交报名。", "success");
+
+      if (result.application) {
+        const saved = result.application;
+        form.elements.name.value = saved.name || "";
+        form.elements.phone.value = saved.phone || "";
+        form.elements.grade.value = saved.grade || "";
+        form.elements.track.value = saved.track || "";
+        form.elements.message.value = saved.message || "";
+        const hoursInput = form.querySelector(`input[name="hours"][value="${CSS.escape(saved.hours || "")}"]`);
+        if (hoursInput) hoursInput.checked = true;
+        setEmailCodeStatus("邮箱验证成功，已载入原报名内容，修改后重新提交即可。", "success");
+      } else {
+        setEmailCodeStatus("邮箱验证成功，可以提交报名。", "success");
+      }
     } catch (error) {
       console.error(error);
       setEmailCodeStatus("验证服务暂时不可用，请稍后重试。", "error");
@@ -556,6 +576,7 @@ function setupForm() {
     if (field) field.classList.remove("is-invalid");
     event.target.setCustomValidity?.("");
     if (event.target.name === "consent") form.querySelector(".consent-error").style.display = "none";
+    if (event.target.name === "confirmAccuracy") form.querySelector(".accuracy-error").style.display = "none";
   });
 
   form.addEventListener("change", (event) => {
@@ -569,6 +590,7 @@ function setupForm() {
 
     const data = Object.fromEntries(new FormData(form).entries());
     delete data.consent;
+    delete data.confirmAccuracy;
     data.name = data.name.trim();
     data.phone = data.phone.replace(/[\s-]/g, "");
     data.email = data.email.trim().toLowerCase();
