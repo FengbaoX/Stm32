@@ -1,0 +1,463 @@
+# 上线与报名数据处理指南
+
+本项目使用 **Cloudflare Pages + Supabase**。Cloudflare 负责发布网站，Supabase 负责保存报名信息，`functions/api/submit.js` 负责服务端校验和写入数据库。
+
+这套方案适合本次招新使用约两个月，也适合下一届再次启用。每一届用不同的 `cycle` 标识，不需要重新建表。
+
+## 一、确认 Supabase 数据库
+
+你已经执行过一次 `deploy/supabase.sql`，出现下面提示是正确的：
+
+```text
+Success. No rows returned
+```
+
+因为创建表、索引和权限不会返回数据行。
+
+### 1. 确认报名表存在
+
+在 Supabase 左侧打开：
+
+```text
+Table Editor → public → applications
+```
+
+`applications` 表中应该包含这些字段：
+
+```text
+id
+cycle
+name
+phone
+email
+grade
+track
+hours
+message
+source
+ip
+user_agent
+created_at
+```
+
+如果看不到，刷新浏览器，然后确认左侧 Schema 选择的是 `public`。
+
+也可以在 `SQL Editor` 中执行下面的查询确认字段：
+
+```sql
+select column_name, data_type
+from information_schema.columns
+where table_schema = 'public'
+  and table_name = 'applications'
+order by ordinal_position;
+```
+
+这次应该会返回 13 行数据。
+
+### 2. 确认数据库约束
+
+可以在 SQL Editor 中确认唯一约束：
+
+```sql
+select conname, pg_get_constraintdef(oid)
+from pg_constraint
+where conrelid = 'public.applications'::regclass
+order by conname;
+```
+
+应当能看到：
+
+```text
+applications_cycle_phone_unique
+applications_cycle_email_unique
+```
+
+这两个约束分别阻止同一届招新出现重复手机号和重复邮箱。
+
+### 3. 获取 Supabase 参数
+
+在 Supabase 左侧进入：
+
+```text
+Project Settings → API
+```
+
+找到并复制：
+
+```text
+Project URL
+anon public key
+```
+
+新版控制台可能将它显示为：
+
+```text
+Publishable key
+```
+
+也可以使用新版 Publishable key。不要复制或公开 `service_role`、`Secret key` 等管理员密钥。
+
+后面在 Cloudflare 中填写时，环境变量名称统一使用：
+
+```text
+SUPABASE_URL
+SUPABASE_ANON_KEY
+```
+
+## 二、修改网站接口配置
+
+打开：
+
+```text
+/home/xch/桌面/lab-recruitment-site/app.js
+```
+
+找到文件最上面的：
+
+```js
+formEndpoint: "",
+```
+
+改成：
+
+```js
+formEndpoint: "/api/submit",
+```
+
+保存文件。
+
+现在的报名流程是：
+
+```text
+网站表单
+→ /api/submit
+→ functions/api/submit.js
+→ 服务端校验
+→ Supabase applications 表
+```
+
+## 三、把代码上传到 GitHub
+
+### 方法一：使用 Git 命令
+
+打开终端，执行：
+
+```bash
+cd /home/xch/桌面/lab-recruitment-site
+git init
+git add .
+git commit -m "lab recruitment site"
+git branch -M main
+```
+
+然后在 GitHub 新建一个空仓库，不要勾选自动创建 README。
+
+GitHub 会给你一个仓库地址，例如：
+
+```text
+https://github.com/你的用户名/lab-recruitment.git
+```
+
+继续执行：
+
+```bash
+git remote add origin https://github.com/你的用户名/lab-recruitment.git
+git push -u origin main
+```
+
+如果提示没有 Git 账号权限，按提示使用 GitHub 网页登录或配置访问令牌。
+
+### 方法二：网页上传
+
+1. 在 GitHub 新建空仓库。
+2. 点击 `Add file` → `Upload files`。
+3. 打开 `/home/xch/桌面/lab-recruitment-site`。
+4. 上传文件夹里面的内容，不要把外层 `lab-recruitment-site` 文件夹再套一层。
+5. 确认仓库根目录能直接看到：
+   - `index.html`
+   - `styles.css`
+   - `app.js`
+   - `functions` 文件夹
+   - `deploy` 文件夹
+
+`functions/api/submit.js` 必须在仓库根目录的 `functions` 文件夹中，否则 Cloudflare 无法识别 `/api/submit`。
+
+## 四、使用 Cloudflare Pages 发布
+
+1. 访问 `https://dash.cloudflare.com/`。
+2. 登录或注册账户。
+3. 打开 `Workers & Pages`。
+4. 点击 `Create application`。
+5. 选择 `Pages`。
+6. 选择 `Connect to Git`。
+7. 授权 Cloudflare 访问 GitHub。
+8. 选择刚才创建的仓库。
+9. 构建设置填写：
+
+```text
+Project name: lab-recruitment
+Production branch: main
+Framework preset: None
+Build command: exit 0
+Build output directory: .
+```
+
+10. 点击 `Save and Deploy`。
+
+部署完成后会得到类似下面的网址：
+
+```text
+https://lab-recruitment.pages.dev
+```
+
+不需要立刻购买域名，这两个月直接使用 `pages.dev` 地址即可。
+
+## 五、配置 Cloudflare 环境变量
+
+部署完成后进入 Cloudflare Pages 项目：
+
+```text
+Settings → Variables and Secrets
+```
+
+添加以下生产环境变量：
+
+```text
+SUPABASE_URL=https://你的项目.supabase.co
+SUPABASE_ANON_KEY=你的 anon public key 或 Publishable key
+RECRUITMENT_CYCLE=test-2026
+```
+
+第一次部署先用 `test-2026` 测试，不要直接写正式周期。
+
+添加完成后，进入：
+
+```text
+Deployments → 最新部署 → Retry deployment
+```
+
+或修改一次代码重新部署，使环境变量生效。
+
+## 六、测试报名流程
+
+打开 Cloudflare 给你的 `pages.dev` 地址，依次测试下面的情况。
+
+### 1. 正常提交
+
+使用测试信息：
+
+```text
+姓名：测试同学
+手机号：13800138000
+邮箱：test@example.com
+年级：大一
+方向：电控组
+每周时间：6-10 小时
+```
+
+点击提交后，应看到：
+
+```text
+报名申请已提交
+```
+
+打开 Supabase：
+
+```text
+Table Editor → applications
+```
+
+筛选：
+
+```text
+cycle = test-2026
+```
+
+应该能看到刚才的测试记录。
+
+### 2. 测试重复报名
+
+用相同的手机号，换一个邮箱再次提交：
+
+```text
+手机号：13800138000
+邮箱：another@example.com
+```
+
+网站应该提示：
+
+```text
+请勿重复报名
+```
+
+再用不同手机号、相同邮箱测试一次，也应被拒绝。
+
+### 3. 测试错误手机号
+
+提交下面这些号码，应被前端或服务端拒绝：
+
+```text
+12800138000
+1380013800
+138001380000
+```
+
+合法示例只有：
+
+```text
+13800138000
+19912345678
+```
+
+### 4. 测试错误邮箱
+
+下面这些邮箱应被拒绝：
+
+```text
+bad@
+bad.com
+student@example
+```
+
+合法示例：
+
+```text
+student@example.com
+student+lab@example.edu.cn
+```
+
+### 5. 删除测试数据
+
+确认流程正常后，在 SQL Editor 执行：
+
+```sql
+delete from public.applications
+where cycle = 'test-2026';
+```
+
+然后把 Cloudflare 环境变量改成正式周期：
+
+```text
+RECRUITMENT_CYCLE=2026-autumn
+```
+
+再次重新部署。之后提交的数据都会带上 `2026-autumn`。
+
+## 七、查看和提取报名信息
+
+进入 Supabase：
+
+```text
+Table Editor → applications
+```
+
+点击过滤条件，选择：
+
+```text
+cycle = 2026-autumn
+```
+
+建议使用下面的 SQL 查看报名信息：
+
+```sql
+select
+  name,
+  phone,
+  email,
+  grade,
+  track,
+  hours,
+  message,
+  created_at
+from public.applications
+where cycle = '2026-autumn'
+order by created_at desc;
+```
+
+在 SQL Editor 的结果面板点击导出或下载 CSV，也可以直接在 Table Editor 中导出整张筛选后的表。
+
+不要直接公开报名表。当前权限只允许网站提交报名，不允许公开访问者查询手机号或邮箱。
+
+## 八、本次招新时间
+
+网站当前报名时间已经设置为：
+
+```text
+2026 年 9 月 11 日至 2026 年 10 月 1 日
+```
+
+正式上线前请确认页面中的顶部公告、报名卡和流程时间均为正确版本。
+
+## 九、两个月后再次启用
+
+不要删除 Cloudflare Pages 和 Supabase 项目。
+
+下一届只需要：
+
+1. 将 `RECRUITMENT_CYCLE` 改成新的标识，例如：
+
+```text
+RECRUITMENT_CYCLE=2027-autumn
+```
+
+2. 修改网站中的报名时间。
+3. 修改 `app.js` 里的 `applicationPeriodText` 和 `deadlineText`。
+4. 重新部署 Cloudflare Pages。
+5. 继续使用同一张 `applications` 表。
+
+同一手机号可以在不同 `cycle` 中再次报名，不会和旧一届冲突。
+
+如果 Supabase 免费项目因长期无访问被暂停，可以在 Supabase 控制台手动恢复，历史数据通常会保留。
+
+## 十、常见问题
+
+### 页面提示 404
+
+检查仓库根目录是否存在：
+
+```text
+functions/api/submit.js
+```
+
+同时确认 `app.js` 中配置的是：
+
+```js
+formEndpoint: "/api/submit",
+```
+
+### 页面提示 500 或 server_not_configured
+
+通常是 Cloudflare 环境变量没有配置，或者添加变量后还没有重新部署。
+
+检查：
+
+```text
+SUPABASE_URL
+SUPABASE_ANON_KEY
+RECRUITMENT_CYCLE
+```
+
+### 页面提示数据库权限错误
+
+重新执行 `deploy/supabase.sql` 最后一部分的 RLS 和 `grant insert` 语句。
+
+### 提示提交失败
+
+先在 Supabase 的 `Logs` 中查看错误，再检查 Cloudflare Pages 最新部署的 Functions 日志。常见原因是 Supabase URL 写错、anon key 复制不完整，或者数据库表没有创建成功。
+
+### 国内访问不稳定
+
+`pages.dev` 在不同运营商和地区下表现可能不同。上线前请让使用校园网、移动数据和其他运营商的同学分别测试。如果主要用户访问不稳定，可以把静态网站迁移到腾讯云 CloudBase 等国内平台，数据仍可继续使用 Supabase。
+
+## 十一、关于 IP
+
+`functions/api/submit.js` 会记录 Cloudflare 提供的访问 IP，但不要用 IP 防止重复报名。校园网、宿舍网和运营商网络都可能有很多学生共享同一个出口 IP，按 IP 拦截会误伤正常报名者。
+
+防重复应该使用：
+
+```text
+同一 cycle + 相同手机号
+同一 cycle + 相同邮箱
+```
+
+IP 只适合用于异常排查和安全审计。

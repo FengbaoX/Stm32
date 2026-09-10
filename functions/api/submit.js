@@ -1,0 +1,74 @@
+const PHONE_PATTERN = /^1[3-9]\d{9}$/;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/;
+const TRACKS = new Set(["mechanical", "embedded", "vision", "promotion", "support"]);
+const HOURS = new Set(["4-6", "6-10", "10+"]);
+const GRADES = new Set(["大一", "大二", "大三", "大四", "研究生"]);
+
+function json(body, status = 200) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
+  });
+}
+
+function cleanText(value, maxLength) {
+  return String(value ?? "").trim().slice(0, maxLength);
+}
+
+export async function onRequestPost({ request, env }) {
+  if (!env.SUPABASE_URL || !env.SUPABASE_ANON_KEY) {
+    console.error("Missing SUPABASE_URL or SUPABASE_ANON_KEY");
+    return json({ error: "server_not_configured" }, 500);
+  }
+
+  const contentLength = Number(request.headers.get("Content-Length") || 0);
+  if (contentLength > 20_000) return json({ error: "payload_too_large" }, 413);
+
+  let input;
+  try {
+    input = await request.json();
+  } catch {
+    return json({ error: "invalid_json" }, 400);
+  }
+
+  const application = {
+    cycle: cleanText(env.RECRUITMENT_CYCLE || "2026-autumn", 40),
+    name: cleanText(input.name, 40),
+    phone: cleanText(input.phone, 20).replace(/[\s-]/g, ""),
+    email: cleanText(input.email, 120).toLowerCase(),
+    grade: cleanText(input.grade, 20),
+    track: cleanText(input.track, 30),
+    hours: cleanText(input.hours, 20),
+    message: cleanText(input.message, 800),
+    source: cleanText(input.source, 500),
+    ip: cleanText(request.headers.get("CF-Connecting-IP") || request.headers.get("X-Forwarded-For")?.split(",")[0], 64),
+    user_agent: cleanText(request.headers.get("User-Agent"), 500),
+  };
+
+  if (application.name.length < 2) return json({ error: "invalid_name" }, 400);
+  if (!PHONE_PATTERN.test(application.phone)) return json({ error: "invalid_phone" }, 400);
+  if (!EMAIL_PATTERN.test(application.email)) return json({ error: "invalid_email" }, 400);
+  if (!GRADES.has(application.grade)) return json({ error: "invalid_grade" }, 400);
+  if (!TRACKS.has(application.track)) return json({ error: "invalid_track" }, 400);
+  if (!HOURS.has(application.hours)) return json({ error: "invalid_hours" }, 400);
+
+  const endpoint = `${String(env.SUPABASE_URL).replace(/\/$/, "")}/rest/v1/applications`;
+  const response = await fetch(endpoint, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      apikey: env.SUPABASE_ANON_KEY,
+      Authorization: `Bearer ${env.SUPABASE_ANON_KEY}`,
+      Prefer: "return=minimal",
+    },
+    body: JSON.stringify(application),
+  });
+
+  if (response.status === 409) return json({ error: "duplicate_application" }, 409);
+  if (!response.ok) {
+    console.error("Supabase insert failed", response.status, await response.text());
+    return json({ error: "database_error" }, 500);
+  }
+
+  return json({ ok: true }, 201);
+}
