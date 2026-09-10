@@ -196,7 +196,7 @@ git push -u origin main
 
 ```text
 Project name: lab-recruitment
-Production branch: main
+Production branch: zhaoxin
 Framework preset: None
 Build command: exit 0
 Build output directory: .
