@@ -431,7 +431,7 @@ function setupEmailOtp(enabled) {
   };
   resetEmailVerification = resetVerification;
   emailInput.addEventListener("input", resetVerification);
-  codeInput.addEventListener("input", () => setEmailCodeStatus("请输入收到的 6 位验证码。"));
+  codeInput.addEventListener("input", () => setEmailCodeStatus("请输入收到的验证码。"));
 
   function startCountdown() {
     clearInterval(countdownTimer);
@@ -508,8 +508,8 @@ function setupEmailOtp(enabled) {
       setEmailCodeStatus("邮箱格式不正确。", "error");
       return;
     }
-    if (!/^\d{6}$/.test(token)) {
-      setEmailCodeStatus("请输入 6 位数字验证码。", "error");
+    if (!/^\d{6,10}$/.test(token)) {
+      setEmailCodeStatus("请输入收到的验证码。", "error");
       return;
     }
 

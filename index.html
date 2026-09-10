@@ -433,7 +433,7 @@
               <div class="field field--full email-verification" id="email-verification-field" hidden>
                 <span>邮箱验证码 <b>*</b></span>
                 <div class="verification-controls">
-                  <input type="text" name="emailCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="6 位验证码" />
+                  <input type="text" name="emailCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" pattern="[0-9]{6,10}" placeholder="6-10 位验证码" />
                   <button type="button" class="button button--ghost button--small" id="send-email-code">获取验证码</button>
                   <button type="button" class="button button--primary button--small" id="verify-email-code">验证邮箱</button>
                 </div>
