@@ -53,16 +53,22 @@ export async function onRequestPost({ request, env }) {
   if (!HOURS.has(application.hours)) return json({ error: "invalid_hours" }, 400);
 
   const endpoint = `${String(env.SUPABASE_URL).replace(/\/$/, "")}/rest/v1/applications`;
-  const response = await fetch(endpoint, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      apikey: env.SUPABASE_ANON_KEY,
-      Authorization: `Bearer ${env.SUPABASE_ANON_KEY}`,
-      Prefer: "return=minimal",
-    },
-    body: JSON.stringify(application),
-  });
+  let response;
+  try {
+    response = await fetch(endpoint, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        apikey: env.SUPABASE_ANON_KEY,
+        Authorization: `Bearer ${env.SUPABASE_ANON_KEY}`,
+        Prefer: "return=minimal",
+      },
+      body: JSON.stringify(application),
+    });
+  } catch (error) {
+    console.error("Supabase request failed", error);
+    return json({ error: "database_unreachable" }, 502);
+  }
 
   if (response.status === 409) return json({ error: "duplicate_application" }, 409);
   if (!response.ok) {

@@ -238,6 +238,28 @@ Deployments → 最新部署 → Retry deployment
 
 或修改一次代码重新部署，使环境变量生效。
 
+## 六、检查 Worker 配置
+
+部署完成后，先打开：
+
+```text
+https://你的Worker地址/api/health
+```
+
+正常情况下会返回：
+
+```json
+{
+  "ok": true,
+  "api": "ready",
+  "supabaseUrlConfigured": true,
+  "supabaseKeyConfigured": true,
+  "recruitmentCycle": "2026-autumn"
+}
+```
+
+如果两个 `Configured` 是 `false`，说明 Cloudflare 运行时变量尚未生效。如果访问返回 404，说明最新 Worker 代码尚未部署成功。
+
 ## 六、测试报名流程
 
 打开 Cloudflare 给你的 `pages.dev` 地址，依次测试下面的情况。

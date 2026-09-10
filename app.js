@@ -402,6 +402,18 @@ function setupForm() {
           showToast("请勿重复报名", "同一招新周期内，该手机号或邮箱已经提交过报名信息。", "error");
           return;
         }
+        if (response.status === 400) {
+          showToast("信息未通过校验", "请检查手机号、邮箱和报名方向后重新提交。", "error");
+          return;
+        }
+        if (response.status === 404) {
+          showToast("报名接口未部署", "Cloudflare Worker 可能尚未部署最新版本，请稍后重试。", "error");
+          return;
+        }
+        if (response.status >= 500) {
+          showToast("服务器配置异常", "数据库连接或环境变量可能尚未配置，请稍后重试。", "error");
+          return;
+        }
         if (!response.ok) throw new Error(`Submission failed: ${response.status}`);
         showToast("报名申请已提交", "我们会通过邮件或短信发送后续安排，请保持联系方式畅通。", "success");
       } else {
