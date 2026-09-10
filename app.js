@@ -474,12 +474,17 @@ function setupEmailOtp(enabled) {
       });
       const result = await response.json().catch(() => ({}));
       if (!response.ok) {
-        const message = result.error === "email_rate_limited"
-          ? "发送过于频繁，请稍后再试。"
-          : result.error === "captcha_failed"
-            ? "人机验证失败，请重新验证。"
-            : "验证码发送失败，请稍后重试。";
-        setEmailCodeStatus(message, "error");
+        const messageMap = {
+          email_rate_limited: "发送过于频繁，请等待 60 秒后重试。",
+          captcha_failed: "人机验证失败，请重新验证。",
+          email_signup_disabled: "Supabase 当前不允许新用户注册，请开启邮箱注册。",
+          email_request_rejected: "Supabase 拒绝了验证码请求，请检查邮箱登录配置。",
+          email_smtp_error: "Supabase 邮件发送失败，请检查 SMTP 配置。",
+          email_otp_disabled: "邮箱验证码功能尚未启用。",
+          supabase_not_configured: "Supabase 地址或密钥未配置。",
+        };
+        const message = messageMap[result.error] || "验证码发送失败，请稍后重试。";
+        setEmailCodeStatus(`${message}（${result.error || "unknown"}）`, "error");
         window.turnstile?.reset();
         sendButton.disabled = false;
         sendButton.textContent = "重新获取";
