@@ -49,6 +49,23 @@ drop sequence if exists public.applications_id_seq;
 
 commit;
 
+-- 支持第二志愿和服从调剂。
+alter table public.applications
+  add column if not exists second_track text,
+  add column if not exists accept_adjustment boolean not null default false;
+
+alter table public.applications
+  drop constraint if exists applications_second_track_check;
+alter table public.applications
+  add constraint applications_second_track_check
+  check (second_track is null or second_track in ('mechanical', 'hardware', 'embedded', 'vision', 'promotion'));
+
+alter table public.applications
+  drop constraint if exists applications_second_track_differs;
+alter table public.applications
+  add constraint applications_second_track_differs
+  check (second_track is null or second_track <> track);
+
 -- 允许申请人在招新截止前使用已验证邮箱更新自己的报名信息。
 alter table public.applications
   add column if not exists updated_at timestamptz not null default now(),
@@ -71,7 +88,24 @@ create trigger applications_touch_updated_at
   for each row
   execute function public.touch_application_updated_at();
 
-grant select, insert, update on table public.applications to authenticated;
+revoke all on table public.applications from anon, authenticated;
+drop policy if exists "public_can_submit_applications" on public.applications;
+
+grant select (
+  id, cycle, name, phone, email, grade, track, second_track,
+  accept_adjustment, hours, message, source, ip, user_agent,
+  created_at, updated_at, edit_count
+) on table public.applications to authenticated;
+
+grant insert (
+  cycle, name, phone, email, grade, track, second_track,
+  accept_adjustment, hours, message, source, ip, user_agent
+) on table public.applications to authenticated;
+
+grant update (
+  name, phone, grade, track, second_track, accept_adjustment,
+  hours, message, source, ip, user_agent
+) on table public.applications to authenticated;
 
 drop policy if exists "authenticated_can_read_own_application" on public.applications;
 create policy "authenticated_can_read_own_application"
@@ -94,20 +128,3 @@ create policy "authenticated_can_update_own_application"
   to authenticated
   using (lower(auth.jwt() ->> 'email') = lower(email))
   with check (lower(auth.jwt() ->> 'email') = lower(email));
-
--- 支持第二志愿和服从调剂。
-alter table public.applications
-  add column if not exists second_track text,
-  add column if not exists accept_adjustment boolean not null default false;
-
-alter table public.applications
-  drop constraint if exists applications_second_track_check;
-alter table public.applications
-  add constraint applications_second_track_check
-  check (second_track is null or second_track in ('mechanical', 'hardware', 'embedded', 'vision', 'promotion'));
-
-alter table public.applications
-  drop constraint if exists applications_second_track_differs;
-alter table public.applications
-  add constraint applications_second_track_differs
-  check (second_track is null or second_track <> track);

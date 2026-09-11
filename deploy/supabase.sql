@@ -44,17 +44,26 @@ create trigger applications_touch_updated_at
 
 alter table public.applications enable row level security;
 
--- 前端只能新增，不能通过公开 API 查询、修改或删除报名信息。
+-- 匿名用户不能直接访问报名表。只有通过 Supabase Auth 验证邮箱的用户，
+-- 才能新增或修改自己的记录，并且不能修改 ID、招新周期和邮箱。
 revoke all on table public.applications from anon, authenticated;
-grant insert on table public.applications to anon;
-grant select, insert, update on table public.applications to authenticated;
-
 drop policy if exists "public_can_submit_applications" on public.applications;
-create policy "public_can_submit_applications"
-  on public.applications
-  for insert
-  to anon
-  with check (true);
+
+grant select (
+  id, cycle, name, phone, email, grade, track, second_track,
+  accept_adjustment, hours, message, source, ip, user_agent,
+  created_at, updated_at, edit_count
+) on table public.applications to authenticated;
+
+grant insert (
+  cycle, name, phone, email, grade, track, second_track,
+  accept_adjustment, hours, message, source, ip, user_agent
+) on table public.applications to authenticated;
+
+grant update (
+  name, phone, grade, track, second_track, accept_adjustment,
+  hours, message, source, ip, user_agent
+) on table public.applications to authenticated;
 
 drop policy if exists "authenticated_can_read_own_application" on public.applications;
 create policy "authenticated_can_read_own_application"

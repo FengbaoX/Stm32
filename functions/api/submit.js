@@ -135,12 +135,16 @@ export async function onRequestPost({ request, env }) {
 
     const existing = await existingResponse.json().catch(() => []);
     if (Array.isArray(existing) && existing.length > 0) {
+      const updatePayload = { ...application };
+      delete updatePayload.cycle;
+      delete updatePayload.email;
+
       let updateResponse;
       try {
         updateResponse = await fetch(`${baseUrl}/rest/v1/applications?${filters.toString()}`, {
           method: "PATCH",
           headers: { ...headers, Prefer: "return=minimal" },
-          body: JSON.stringify(application),
+          body: JSON.stringify(updatePayload),
         });
       } catch (error) {
         console.error("Supabase update failed", error);
