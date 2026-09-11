@@ -20,6 +20,7 @@ export default {
           supabaseUrlConfigured: Boolean(env.SUPABASE_URL),
           supabaseKeyConfigured: Boolean(env.SUPABASE_ANON_KEY),
           turnstileConfigured: Boolean(env.TURNSTILE_SECRET_KEY),
+          turnstileRequired: env.TURNSTILE_REQUIRED === "true",
           turnstileSiteKey: env.TURNSTILE_SITE_KEY || "",
           emailOtpConfigured: env.EMAIL_OTP_ENABLED === "true",
           recruitmentCycle: env.RECRUITMENT_CYCLE || "2026-autumn",

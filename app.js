@@ -97,6 +97,7 @@ let activeTrack = "mechanical";
 let emailOtpEnabled = false;
 let resetEmailVerification = () => {};
 let turnstileWidgetId = null;
+let turnstileRequired = true;
 
 function loadProgress() {
   try {
@@ -391,6 +392,7 @@ async function setupSecurityFeatures() {
     // Local file previews do not provide the Worker health endpoint.
   }
 
+  turnstileRequired = health.turnstileRequired !== false;
   setupTurnstile(siteConfig.turnstileSiteKey || health.turnstileSiteKey || "");
   setupEmailOtp(Boolean(health.emailOtpConfigured));
 }
@@ -410,11 +412,23 @@ function setupTurnstile(siteKey) {
     resetTurnstile();
   };
   window.onTurnstileError = () => {
+    if (!turnstileRequired && emailOtpEnabled) {
+      field.hidden = true;
+      setEmailCodeStatus("人机验证暂时不可用，可继续使用邮箱验证码。");
+      return;
+    }
     if (emailOtpEnabled) setEmailCodeStatus("人机验证暂时不可用，请稍后重试。", "error");
   };
 
   field.hidden = false;
   widget.dataset.sitekey = siteKey;
+
+  let loadTimer;
+  const markUnavailable = () => {
+    if (turnstileRequired || !emailOtpEnabled) return;
+    field.hidden = true;
+    setEmailCodeStatus("人机验证暂时不可用，可继续使用邮箱验证码。");
+  };
 
   const script = document.createElement("script");
   script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
@@ -422,6 +436,7 @@ function setupTurnstile(siteKey) {
   script.defer = true;
   script.dataset.turnstile = "true";
   script.onload = () => {
+    if (loadTimer) clearTimeout(loadTimer);
     turnstileWidgetId = window.turnstile.render(widget, {
       sitekey: siteKey,
       theme: "dark",
@@ -435,9 +450,14 @@ function setupTurnstile(siteKey) {
     });
   };
   script.onerror = () => {
-    if (emailOtpEnabled) setEmailCodeStatus("人机验证加载失败，请刷新页面重试。", "error");
+    if (loadTimer) clearTimeout(loadTimer);
+    markUnavailable();
+    if (turnstileRequired && emailOtpEnabled) {
+      setEmailCodeStatus("人机验证加载失败，请刷新页面重试。", "error");
+    }
   };
   document.head.appendChild(script);
+  loadTimer = setTimeout(markUnavailable, 10000);
 }
 
 function resetTurnstile() {
@@ -510,7 +530,7 @@ function setupEmailOtp(enabled) {
     }
 
     const turnstileToken = String(new FormData(form).get("cf-turnstile-response") || "");
-    if (!document.getElementById("turnstile-field").hidden && !turnstileToken) {
+    if (turnstileRequired && !document.getElementById("turnstile-field").hidden && !turnstileToken) {
       setEmailCodeStatus("请先完成人机验证。", "error");
       return;
     }
