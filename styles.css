@@ -2041,6 +2041,17 @@ p {
   line-height: 1.55;
 }
 
+.verification-notice {
+  display: block;
+  padding: 8px 10px;
+  color: #d8b477;
+  background: rgba(255, 159, 85, 0.06);
+  border: 1px solid rgba(255, 159, 85, 0.2);
+  border-radius: 8px;
+  font-size: 0.65rem;
+  line-height: 1.6;
+}
+
 .verification-status {
   color: #6f879c;
   font-size: 0.68rem;
