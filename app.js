@@ -96,6 +96,7 @@ const progress = loadProgress();
 let activeTrack = "mechanical";
 let emailOtpEnabled = false;
 let resetEmailVerification = () => {};
+let turnstileWidgetId = null;
 
 function loadProgress() {
   try {
@@ -406,7 +407,7 @@ function setupTurnstile(siteKey) {
   };
   window.onTurnstileExpired = () => {
     if (emailOtpEnabled) setEmailCodeStatus("人机验证已过期，正在自动刷新。", "error");
-    window.turnstile?.reset();
+    resetTurnstile();
   };
   window.onTurnstileError = () => {
     if (emailOtpEnabled) setEmailCodeStatus("人机验证暂时不可用，请稍后重试。", "error");
@@ -416,11 +417,33 @@ function setupTurnstile(siteKey) {
   widget.dataset.sitekey = siteKey;
 
   const script = document.createElement("script");
-  script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js";
+  script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
   script.async = true;
   script.defer = true;
   script.dataset.turnstile = "true";
+  script.onload = () => {
+    turnstileWidgetId = window.turnstile.render(widget, {
+      sitekey: siteKey,
+      theme: "dark",
+      action: "recruitment-submit",
+      callback: window.onTurnstileSuccess,
+      "expired-callback": window.onTurnstileExpired,
+      "error-callback": window.onTurnstileError,
+      "refresh-expired": "auto",
+      retry: "auto",
+      "retry-interval": 2000,
+    });
+  };
+  script.onerror = () => {
+    if (emailOtpEnabled) setEmailCodeStatus("人机验证加载失败，请刷新页面重试。", "error");
+  };
   document.head.appendChild(script);
+}
+
+function resetTurnstile() {
+  if (turnstileWidgetId !== null && window.turnstile) {
+    window.turnstile.reset(turnstileWidgetId);
+  }
 }
 
 function setEmailCodeStatus(message, type = "") {
@@ -513,18 +536,18 @@ function setupEmailOtp(enabled) {
         };
         const message = messageMap[result.error] || "验证码发送失败，请稍后重试。";
         setEmailCodeStatus(`${message}（${result.error || "unknown"}）`, "error");
-        window.turnstile?.reset();
+        resetTurnstile();
         sendButton.disabled = false;
         sendButton.textContent = "重新获取";
         return;
       }
       setEmailCodeStatus(`验证码已发送到 ${email}。`, "success");
-      window.turnstile?.reset();
+      resetTurnstile();
       startCountdown();
     } catch (error) {
       console.error(error);
       setEmailCodeStatus("验证码发送失败，请检查网络后重试。", "error");
-      window.turnstile?.reset();
+      resetTurnstile();
       sendButton.disabled = false;
       sendButton.textContent = "重新获取";
     }
@@ -701,7 +724,7 @@ function setupForm() {
     } finally {
       submitButton.disabled = false;
       submitLabel.textContent = "提交报名申请";
-      window.turnstile?.reset();
+      resetTurnstile();
     }
   });
 
