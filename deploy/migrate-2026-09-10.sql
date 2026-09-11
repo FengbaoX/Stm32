@@ -94,3 +94,20 @@ create policy "authenticated_can_update_own_application"
   to authenticated
   using (lower(auth.jwt() ->> 'email') = lower(email))
   with check (lower(auth.jwt() ->> 'email') = lower(email));
+
+-- 支持第二志愿和服从调剂。
+alter table public.applications
+  add column if not exists second_track text,
+  add column if not exists accept_adjustment boolean not null default false;
+
+alter table public.applications
+  drop constraint if exists applications_second_track_check;
+alter table public.applications
+  add constraint applications_second_track_check
+  check (second_track is null or second_track in ('mechanical', 'hardware', 'embedded', 'vision', 'promotion'));
+
+alter table public.applications
+  drop constraint if exists applications_second_track_differs;
+alter table public.applications
+  add constraint applications_second_track_differs
+  check (second_track is null or second_track <> track);

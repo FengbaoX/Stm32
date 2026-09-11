@@ -7,6 +7,8 @@ create table if not exists public.applications (
   email text not null check (email ~* '^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$'),
   grade text not null check (grade in ('大一', '大二', '大三', '大四', '研究生')),
   track text not null check (track in ('mechanical', 'hardware', 'embedded', 'vision', 'promotion')),
+  second_track text check (second_track is null or second_track in ('mechanical', 'hardware', 'embedded', 'vision', 'promotion')),
+  accept_adjustment boolean not null default false,
   hours text not null check (hours in ('4-6', '6-10', '10+')),
   message text not null default '',
   source text,
@@ -16,7 +18,8 @@ create table if not exists public.applications (
   updated_at timestamptz not null default now(),
   edit_count integer not null default 0,
   constraint applications_cycle_phone_unique unique (cycle, phone),
-  constraint applications_cycle_email_unique unique (cycle, email)
+  constraint applications_cycle_email_unique unique (cycle, email),
+  constraint applications_second_track_differs check (second_track is null or second_track <> track)
 );
 
 create index if not exists applications_cycle_created_at_idx

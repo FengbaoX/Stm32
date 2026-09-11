@@ -40,6 +40,8 @@ phone
 email
 grade
 track
+second_track
+accept_adjustment
 hours
 message
 source
@@ -421,6 +423,8 @@ select
   email,
   grade,
   track,
+  second_track,
+  accept_adjustment,
   hours,
   message,
   created_at

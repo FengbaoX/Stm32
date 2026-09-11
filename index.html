@@ -459,7 +459,7 @@
                 <small class="field-error">请选择年级</small>
               </label>
               <label class="field">
-                <span>意向方向 <b>*</b></span>
+                <span>第一志愿 <b>*</b></span>
                 <select name="track" required>
                   <option value="">请选择</option>
                   <option value="mechanical">机械组</option>
@@ -468,7 +468,27 @@
                   <option value="vision">视觉组</option>
                   <option value="promotion">宣传组（非技术）</option>
                 </select>
-                <small class="field-error">请选择方向</small>
+                <small class="field-error">请选择第一志愿</small>
+              </label>
+              <label class="field">
+                <span>第二志愿（选填）</span>
+                <select name="second_track">
+                  <option value="">不填报第二志愿</option>
+                  <option value="mechanical">机械组</option>
+                  <option value="hardware">硬件组</option>
+                  <option value="embedded">电控组</option>
+                  <option value="vision">视觉组</option>
+                  <option value="promotion">宣传组（非技术）</option>
+                </select>
+                <small class="field-error">第二志愿不能与第一志愿相同</small>
+              </label>
+              <label class="field field--full">
+                <span>是否服从调剂 <b>*</b></span>
+                <div class="choice-row choice-row--two">
+                  <label><input type="radio" name="accept_adjustment" value="true" required /><span>服从调剂</span></label>
+                  <label><input type="radio" name="accept_adjustment" value="false" /><span>不服从调剂</span></label>
+                </div>
+                <small class="field-error">请选择是否服从调剂</small>
               </label>
               <label class="field field--full">
                 <span>每天可投入时间 <b>*</b></span>

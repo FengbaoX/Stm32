@@ -36,6 +36,11 @@ export async function onRequestPost({ request, env }) {
 
   if (cleanText(input.website, 200)) return json({ error: "spam_detected" }, 400);
 
+  const adjustmentRaw = input.accept_adjustment;
+  if (![true, false, "true", "false"].includes(adjustmentRaw)) {
+    return json({ error: "invalid_adjustment" }, 400);
+  }
+
   const application = {
     cycle: cleanText(env.RECRUITMENT_CYCLE || "2026-autumn", 40),
     name: cleanText(input.name, 40),
@@ -43,6 +48,8 @@ export async function onRequestPost({ request, env }) {
     email: cleanText(input.email, 120).toLowerCase(),
     grade: cleanText(input.grade, 20),
     track: cleanText(input.track, 30),
+    second_track: cleanText(input.second_track, 30) || null,
+    accept_adjustment: adjustmentRaw === true || adjustmentRaw === "true",
     hours: cleanText(input.hours, 20),
     message: cleanText(input.message, 800),
     source: cleanText(input.source, 500),
@@ -55,6 +62,12 @@ export async function onRequestPost({ request, env }) {
   if (!EMAIL_PATTERN.test(application.email)) return json({ error: "invalid_email" }, 400);
   if (!GRADES.has(application.grade)) return json({ error: "invalid_grade" }, 400);
   if (!TRACKS.has(application.track)) return json({ error: "invalid_track" }, 400);
+  if (application.second_track && !TRACKS.has(application.second_track)) {
+    return json({ error: "invalid_second_track" }, 400);
+  }
+  if (application.second_track === application.track) {
+    return json({ error: "invalid_second_track" }, 400);
+  }
   if (!HOURS.has(application.hours)) return json({ error: "invalid_hours" }, 400);
 
   let emailVerificationToken = "";
