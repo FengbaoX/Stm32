@@ -10,6 +10,7 @@ create table if not exists public.applications (
   second_track text check (second_track is null or second_track in ('mechanical', 'hardware', 'embedded', 'vision', 'promotion')),
   accept_adjustment boolean not null default false,
   hours text not null check (hours in ('4-6', '6-10', '10+')),
+  status text not null default '已提交',
   message text not null default '',
   source text,
   ip inet,
@@ -51,7 +52,7 @@ drop policy if exists "public_can_submit_applications" on public.applications;
 
 grant select (
   id, cycle, name, phone, email, grade, track, second_track,
-  accept_adjustment, hours, message, source, ip, user_agent,
+  accept_adjustment, hours, message, status, source, ip, user_agent,
   created_at, updated_at, edit_count
 ) on table public.applications to authenticated;
 

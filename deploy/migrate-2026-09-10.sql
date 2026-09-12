@@ -93,7 +93,7 @@ drop policy if exists "public_can_submit_applications" on public.applications;
 
 grant select (
   id, cycle, name, phone, email, grade, track, second_track,
-  accept_adjustment, hours, message, source, ip, user_agent,
+  accept_adjustment, hours, message, status, source, ip, user_agent,
   created_at, updated_at, edit_count
 ) on table public.applications to authenticated;
 
@@ -128,3 +128,7 @@ create policy "authenticated_can_update_own_application"
   to authenticated
   using (lower(auth.jwt() ->> 'email') = lower(email))
   with check (lower(auth.jwt() ->> 'email') = lower(email));
+
+-- 报名状态由管理员在 Supabase Table Editor 中更新。
+alter table public.applications
+  add column if not exists status text not null default '已提交';

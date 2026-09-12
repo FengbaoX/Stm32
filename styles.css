@@ -2052,6 +2052,32 @@ p {
   line-height: 1.6;
 }
 
+.application-status-card {
+  display: grid;
+  gap: 4px;
+  padding: 13px 15px;
+  color: #dcebf7;
+  background: linear-gradient(120deg, rgba(71, 230, 209, 0.08), rgba(77, 163, 255, 0.08));
+  border: 1px solid rgba(71, 230, 209, 0.25);
+  border-radius: 10px;
+}
+
+.application-status-card span {
+  color: #7890a5;
+  font-size: 0.65rem;
+}
+
+.application-status-card strong {
+  color: var(--cyan);
+  font-size: 1rem;
+}
+
+.application-status-card small {
+  color: #71899f;
+  font-size: 0.64rem;
+  line-height: 1.55;
+}
+
 .verification-status {
   color: #6f879c;
   font-size: 0.68rem;

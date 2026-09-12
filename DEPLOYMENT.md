@@ -43,6 +43,7 @@ track
 second_track
 accept_adjustment
 hours
+status
 message
 source
 ip
@@ -402,6 +403,8 @@ RECRUITMENT_CYCLE=2026-autumn
 
 ## 八、查看和提取报名信息
 
+报名状态由管理员在 Supabase 的 `Table Editor → applications → status` 中修改。报名人使用自己的报名邮箱完成验证码验证后，可以在网站表单中看到该状态。可用状态示例：`已提交`、`审核中`、`进入沟通`、`已通过`、`候补`、`未通过`。
+
 进入 Supabase：
 
 ```text
@@ -426,6 +429,7 @@ select
   second_track,
   accept_adjustment,
   hours,
+  status,
   message,
   created_at
 from public.applications

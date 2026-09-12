@@ -482,6 +482,9 @@ function setupEmailOtp(enabled) {
   const emailInput = form.elements.email;
   const codeInput = form.elements.emailCode;
   const tokenInput = form.elements.emailVerificationToken;
+  const statusCard = document.getElementById("application-status-card");
+  const statusValue = document.getElementById("application-status-value");
+  const statusNote = document.getElementById("application-status-note");
   const sendButton = document.getElementById("send-email-code");
   const verifyButton = document.getElementById("verify-email-code");
   let countdownTimer;
@@ -497,6 +500,7 @@ function setupEmailOtp(enabled) {
     verifyButton.disabled = false;
     verifyButton.textContent = "验证邮箱";
     field.classList.remove("is-invalid");
+    statusCard.hidden = true;
     setEmailCodeStatus("请先获取并验证邮箱验证码。");
   };
   resetEmailVerification = resetVerification;
@@ -609,6 +613,9 @@ function setupEmailOtp(enabled) {
 
       if (result.application) {
         const saved = result.application;
+        statusValue.textContent = saved.status || "已提交";
+        statusNote.textContent = "状态由中心审核更新；修改报名信息不会改变审核状态。";
+        statusCard.hidden = false;
         form.elements.name.value = saved.name || "";
         form.elements.phone.value = saved.phone || "";
         form.elements.grade.value = saved.grade || "";
@@ -621,6 +628,9 @@ function setupEmailOtp(enabled) {
         if (hoursInput) hoursInput.checked = true;
         setEmailCodeStatus("邮箱验证成功，已载入原报名内容，修改后重新提交即可。", "success");
       } else {
+        statusValue.textContent = "尚未提交";
+        statusNote.textContent = "当前邮箱没有找到本届报名记录，请填写并提交报名表。";
+        statusCard.hidden = false;
         setEmailCodeStatus("邮箱验证成功，可以提交报名。", "success");
       }
     } catch (error) {
