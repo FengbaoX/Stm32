@@ -18,9 +18,11 @@ Success. No rows returned
 
 ```text
 deploy/migrate-2026-09-10.sql
+deploy/admin.sql
 ```
 
 这个迁移会把 ID 从可能因失败提交跳号的 `bigint identity` 改为 UUID，并同步新的机械、硬件、电控、视觉、宣传分组。
+`deploy/admin.sql` 会创建自建 `/admin` 后台需要的角色、面试分配、评价和审计表。
 
 ### 1. 确认报名表存在
 
@@ -63,7 +65,7 @@ where table_schema = 'public'
 order by ordinal_position;
 ```
 
-这次应该会返回 13 行数据。
+这次应该会返回 18 行数据。
 
 ### 2. 确认数据库约束
 
@@ -98,22 +100,55 @@ Project Settings → API
 ```text
 Project URL
 anon public key
+service_role key
 ```
 
 新版控制台可能将它显示为：
 
 ```text
 Publishable key
+Secret key
 ```
 
-也可以使用新版 Publishable key。不要复制或公开 `service_role`、`Secret key` 等管理员密钥。
+`anon public key` 可以使用新版 Publishable key；`service_role` 可以使用新版 Secret key。
+
+**安全要求：`service_role` 只能放进 Cloudflare 环境变量，绝对不要写入网页代码、GitHub、聊天记录或发给面试官。**后台的所有数据库请求都由 Cloudflare Worker 在服务端完成，浏览器不会接触这个密钥。建议把 Supabase 控制台的 `service_role` 单独保存为密码。
 
 后面在 Cloudflare 中填写时，环境变量名称统一使用：
 
 ```text
 SUPABASE_URL
 SUPABASE_ANON_KEY
+SUPABASE_SERVICE_ROLE_KEY
 ```
+
+### 4. 初始化后台工作人员
+
+在 Supabase SQL Editor 中执行：
+
+```text
+deploy/admin.sql
+```
+
+然后把下面这段 SQL 里的邮箱和名字改成你自己的，再执行一次：
+
+```sql
+insert into public.staff_profiles (email, display_name, role)
+values ('you@example.com', '你的名字', 'admin')
+on conflict (email) do update
+set display_name = excluded.display_name,
+    role = 'admin',
+    active = true;
+```
+
+这个邮箱就是第一个后台管理员。保存后，再执行一次：
+
+```sql
+select email, display_name, role, active
+from public.staff_profiles;
+```
+
+应该能看到刚才添加的管理员。之后其他管理员和面试官可以直接在 `/admin` 的“工作人员”页面添加。
 
 ## 二、修改网站接口配置
 
@@ -283,10 +318,13 @@ Settings → Variables and Secrets
 ```text
 SUPABASE_URL=https://你的项目.supabase.co
 SUPABASE_ANON_KEY=你的 anon public key 或 Publishable key
+SUPABASE_SERVICE_ROLE_KEY=你的 service_role key 或 Secret key
 RECRUITMENT_CYCLE=test-2026
 ```
 
 第一次部署先用 `test-2026` 测试，不要直接写正式周期。
+
+`SUPABASE_SERVICE_ROLE_KEY` 必须添加为 Cloudflare 的加密 Secret，不能写成普通变量供浏览器读取。
 
 添加完成后，进入：
 
@@ -310,7 +348,7 @@ Deployments → 最新部署 → Retry deployment
 邮箱：test@example.com
 年级：大一
 方向：电控组
-每周时间：6-10 小时
+每天时间：6-10 小时
 ```
 
 点击提交后，应看到：
@@ -401,45 +439,69 @@ RECRUITMENT_CYCLE=2026-autumn
 
 再次重新部署。之后提交的数据都会带上 `2026-autumn`。
 
-## 八、查看和提取报名信息
+## 八、使用自建管理后台
 
-报名状态由管理员在 Supabase 的 `Table Editor → applications → status` 中修改。报名人使用自己的报名邮箱完成验证码验证后，可以在网站表单中看到该状态。可用状态示例：`已提交`、`审核中`、`进入沟通`、`已通过`、`候补`、`未通过`。
+部署完成后打开：
 
-进入 Supabase：
+```text
+https://你的域名/admin/
+```
+
+管理员和面试官都使用已经添加到 `staff_profiles` 的邮箱接收验证码，不需要密码，也不需要访问 Supabase Table Editor。
+
+### 管理员可以做什么
+
+- 按姓名、邮箱、手机号、方向和状态筛选候选人
+- 查看完整报名信息和报名陈述
+- 给一个候选人分配一名或多名面试官
+- 修改最终状态：`已提交`、`审核中`、`进入沟通`、`已通过`、`候补`、`未通过`
+- 查看所有面试评分和评语
+- 添加、停用其他管理员或面试官
+- 导出当前招新周期的 CSV
+
+### 面试官可以做什么
+
+- 只看到分配给自己的候选人
+- 手机号和邮箱自动脱敏
+- 对技术基础、项目经历、解决问题、沟通表达、积极性、综合评价进行 1–5 分评分
+- 填写推荐结论和面试评语
+- 先保存草稿，确认后正式提交；正式提交后不能自行修改
+
+面试官只提交评价，不直接修改最终报名状态。最终状态由管理员决定，所有状态变化和分配变化都会写入 `application_events`，方便后续追查。
+
+### 修改最终状态
+
+登录 `/admin`，打开候选人详情，在“最终报名状态”中选择状态并填写可选备注，然后点击“更新状态”。报名者重新验证邮箱后，网站表单中会显示更新后的状态。
+
+### 添加面试官
+
+管理员进入 `/admin` 的“工作人员”页面，填写对方邮箱、显示名称和角色：
+
+```text
+邮箱：interviewer@example.com
+角色：面试官
+```
+
+保存后通知对方打开 `/admin`，用同一个邮箱获取验证码即可登录。面试官第一次登录时，系统会在 Supabase Auth 中自动创建对应账号。
+
+### 直接从 Supabase 查看与恢复
+
+日常审核不再需要打开 Supabase。出现故障或需要核对原始数据时，仍可在：
 
 ```text
 Table Editor → applications
 ```
 
-点击过滤条件，选择：
+筛选 `cycle = 2026-autumn`。后台相关表包括：
 
 ```text
-cycle = 2026-autumn
+staff_profiles
+interview_assignments
+interview_reviews
+application_events
 ```
 
-建议使用下面的 SQL 查看报名信息：
-
-```sql
-select
-  name,
-  phone,
-  email,
-  grade,
-  track,
-  second_track,
-  accept_adjustment,
-  hours,
-  status,
-  message,
-  created_at
-from public.applications
-where cycle = '2026-autumn'
-order by created_at desc;
-```
-
-在 SQL Editor 的结果面板点击导出或下载 CSV，也可以直接在 Table Editor 中导出整张筛选后的表。
-
-不要直接公开报名表。当前权限只允许网站提交报名，不允许公开访问者查询手机号或邮箱。
+不要直接公开报名表，也不要把 Supabase Dashboard 账号、`service_role` 或 Secret key 发给面试官。面试官只能使用 `/admin`。
 
 ## 九、本次招新时间
 
@@ -497,8 +559,19 @@ formEndpoint: "/api/submit",
 ```text
 SUPABASE_URL
 SUPABASE_ANON_KEY
+SUPABASE_SERVICE_ROLE_KEY
 RECRUITMENT_CYCLE
 ```
+
+其中 `SUPABASE_SERVICE_ROLE_KEY` 只影响 `/admin` 后台，不会影响报名提交。
+
+### 后台提示数据库暂时不可用
+
+确认已经执行 `deploy/admin.sql`，并且 Cloudflare 中配置了正确的 `SUPABASE_SERVICE_ROLE_KEY`。修改 Secret 后需要重新部署。
+
+### 后台发送验证码后收不到邮件
+
+后台登录复用 Supabase Auth 邮件服务。先确认报名验证码能正常收到，再检查该邮箱是否已经添加到 `/admin` 的工作人员名单。系统不会提示邮箱是否存在，以避免泄露工作人员名单。
 
 ### 页面提示数据库权限错误
 

@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>招新管理后台</title>
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./admin.css" />
+  </head>
+  <body>
+    <div class="login-shell" id="login-view">
+      <div class="login-glow login-glow--one"></div>
+      <div class="login-glow login-glow--two"></div>
+      <main class="login-card">
+        <a class="back-link" href="/">← 返回招新网站</a>
+        <div class="brand-mark" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </div>
+        <p class="eyebrow">RECRUITMENT CONSOLE</p>
+        <h1>招新管理后台</h1>
+        <p class="login-intro">管理员和面试官使用已登记的邮箱登录，无需密码。</p>
+
+        <form class="login-form" id="email-form">
+          <label for="login-email">工作人员邮箱</label>
+          <div class="input-action">
+            <input id="login-email" name="email" type="email" autocomplete="email" placeholder="name@example.com" required />
+            <button class="button button--primary" id="send-code-button" type="submit">发送验证码</button>
+          </div>
+        </form>
+
+        <form class="login-form" id="code-form" hidden>
+          <label for="login-code">邮箱验证码</label>
+          <div class="input-action">
+            <input
+              id="login-code"
+              name="code"
+              type="text"
+              inputmode="numeric"
+              autocomplete="one-time-code"
+              pattern="[0-9]{6,10}"
+              maxlength="10"
+              placeholder="6 位验证码"
+              required
+            />
+            <button class="button button--primary" id="verify-code-button" type="submit">进入后台</button>
+          </div>
+          <button class="text-button" id="change-email-button" type="button">更换邮箱或重新发送</button>
+        </form>
+
+        <p class="form-message" id="login-message" role="status" aria-live="polite"></p>
+        <p class="login-note">只有已添加到工作人员名单中的邮箱可以进入。首次使用前请先执行 <code>deploy/admin.sql</code> 并添加管理员。</p>
+      </main>
+    </div>
+
+    <div class="admin-shell" id="admin-view" hidden>
+      <header class="topbar">
+        <div class="topbar-inner">
+          <a class="topbar-brand" href="/admin/">
+            <span class="brand-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span>
+              <strong>招新管理后台</strong>
+              <small id="cycle-label">2026-autumn</small>
+            </span>
+          </a>
+          <div class="topbar-actions">
+            <span class="user-pill">
+              <span class="user-avatar" id="user-avatar">管</span>
+              <span><strong id="user-name">管理员</strong><small id="user-role">管理员</small></span>
+            </span>
+            <button class="button button--ghost" id="refresh-button" type="button">刷新数据</button>
+            <button class="button button--ghost" id="logout-button" type="button">退出</button>
+          </div>
+        </div>
+      </header>
+
+      <main class="admin-main">
+        <nav class="tabs" aria-label="后台页面">
+          <button class="tab is-active" data-tab="candidates" type="button">候选人</button>
+          <button class="tab" data-tab="staff" id="staff-tab-button" type="button" hidden>工作人员</button>
+        </nav>
+
+        <section class="admin-section" id="candidates-tab">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">APPLICATION OVERVIEW</p>
+              <h1 id="candidate-heading">候选人审核</h1>
+              <p id="candidate-subtitle">查看本届报名信息、分配面试官并跟进审批状态。</p>
+            </div>
+            <button class="button button--primary" id="export-button" type="button" hidden>导出 CSV</button>
+          </div>
+
+          <div class="stat-grid">
+            <article class="stat-card">
+              <span>本届报名</span>
+              <strong id="stat-total">0</strong>
+              <small>当前筛选周期</small>
+            </article>
+            <article class="stat-card stat-card--blue">
+              <span>待处理</span>
+              <strong id="stat-pending">0</strong>
+              <small>已提交或审核中</small>
+            </article>
+            <article class="stat-card stat-card--amber">
+              <span>已分配</span>
+              <strong id="stat-assigned">0</strong>
+              <small>至少一位面试官</small>
+            </article>
+            <article class="stat-card stat-card--green">
+              <span>已提交评价</span>
+              <strong id="stat-reviewed">0</strong>
+              <small>已有正式评价</small>
+            </article>
+          </div>
+
+          <div class="panel">
+            <div class="toolbar">
+              <label class="search-field">
+                <span class="sr-only">搜索候选人</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
+                <input id="search-input" type="search" placeholder="搜索姓名、邮箱或手机号" />
+              </label>
+              <select id="track-filter" aria-label="按方向筛选">
+                <option value="">全部方向</option>
+                <option value="mechanical">机械组</option>
+                <option value="hardware">硬件组</option>
+                <option value="embedded">电控组</option>
+                <option value="vision">视觉组</option>
+                <option value="promotion">宣传组</option>
+              </select>
+              <select id="status-filter" aria-label="按状态筛选">
+                <option value="">全部状态</option>
+                <option value="已提交">已提交</option>
+                <option value="审核中">审核中</option>
+                <option value="进入沟通">进入沟通</option>
+                <option value="已通过">已通过</option>
+                <option value="候补">候补</option>
+                <option value="未通过">未通过</option>
+              </select>
+              <select id="assignment-filter" aria-label="按分配情况筛选">
+                <option value="">全部分配情况</option>
+                <option value="assigned">已分配</option>
+                <option value="unassigned">未分配</option>
+                <option value="reviewed">我已评价</option>
+              </select>
+              <label class="cycle-field" id="cycle-field">
+                <span>招新周期</span>
+                <input id="cycle-input" type="text" maxlength="40" />
+                <button class="text-button" id="cycle-apply-button" type="button">切换</button>
+              </label>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>候选人</th>
+                    <th>方向</th>
+                    <th>年级 / 时间</th>
+                    <th>联系方式</th>
+                    <th>面试官</th>
+                    <th>评价</th>
+                    <th>状态</th>
+                    <th>提交时间</th>
+                    <th><span class="sr-only">操作</span></th>
+                  </tr>
+                </thead>
+                <tbody id="candidate-table-body"></tbody>
+              </table>
+              <div class="empty-state" id="candidate-empty" hidden>
+                <strong>没有符合条件的候选人</strong>
+                <span>尝试清除筛选条件，或等待新的报名提交。</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="admin-section" id="staff-tab" hidden>
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">STAFF &amp; ACCESS</p>
+              <h1>工作人员与权限</h1>
+              <p>只把需要处理报名的人员加入名单。面试官只能看到分配给自己的候选人。</p>
+            </div>
+          </div>
+
+          <div class="staff-layout">
+            <form class="panel staff-form" id="staff-form">
+              <div class="panel-heading">
+                <div>
+                  <h2 id="staff-form-title">添加工作人员</h2>
+                  <p>新成员使用相同邮箱接收登录验证码。</p>
+                </div>
+              </div>
+              <label>
+                <span>邮箱</span>
+                <input id="staff-email" type="email" autocomplete="off" required />
+              </label>
+              <label>
+                <span>显示名称</span>
+                <input id="staff-name" type="text" maxlength="40" required />
+              </label>
+              <label>
+                <span>角色</span>
+                <select id="staff-role">
+                  <option value="interviewer">面试官</option>
+                  <option value="admin">管理员</option>
+                </select>
+              </label>
+              <label class="check-field">
+                <input id="staff-active" type="checkbox" checked />
+                <span>允许登录并接收分配</span>
+              </label>
+              <div class="form-actions">
+                <button class="button button--primary" type="submit">保存工作人员</button>
+                <button class="button button--ghost" id="staff-cancel-button" type="button" hidden>取消编辑</button>
+              </div>
+              <p class="form-message" id="staff-message" role="status" aria-live="polite"></p>
+            </form>
+
+            <div class="panel staff-list-panel">
+              <div class="panel-heading">
+                <div>
+                  <h2>工作人员名单</h2>
+                  <p>停用后无法登录，也不会出现在新的分配选项中。</p>
+                </div>
+              </div>
+              <div class="staff-list" id="staff-list"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div class="drawer" id="candidate-drawer" aria-hidden="true">
+      <button class="drawer-backdrop" data-close-drawer type="button" aria-label="关闭候选人详情"></button>
+      <aside class="drawer-panel" aria-label="候选人详情">
+        <header class="drawer-header">
+          <div>
+            <p class="eyebrow">CANDIDATE DETAIL</p>
+            <h2 id="drawer-title">候选人</h2>
+            <p id="drawer-subtitle"></p>
+          </div>
+          <button class="icon-button" data-close-drawer type="button" aria-label="关闭">×</button>
+        </header>
+        <div class="drawer-body" id="drawer-body"></div>
+      </aside>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="./admin.js"></script>
+  </body>
+</html>

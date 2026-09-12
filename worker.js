@@ -1,4 +1,5 @@
 import { onRequestPost } from "./functions/api/submit.js";
+import { onAdminRequest } from "./functions/api/admin.js";
 import { sendEmailCode, verifyEmailCode } from "./lib/email-otp.js";
 
 export default {
@@ -23,10 +24,17 @@ export default {
           turnstileRequired: env.TURNSTILE_REQUIRED === "true",
           turnstileSiteKey: env.TURNSTILE_SITE_KEY || "",
           emailOtpConfigured: env.EMAIL_OTP_ENABLED === "true",
+          adminConfigured: Boolean(
+            env.SUPABASE_URL && env.SUPABASE_ANON_KEY && env.SUPABASE_SERVICE_ROLE_KEY,
+          ),
           recruitmentCycle: env.RECRUITMENT_CYCLE || "2026-autumn",
         }),
         { headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } },
       );
+    }
+
+    if (url.pathname.startsWith("/api/admin/")) {
+      return onAdminRequest({ request, env, ctx });
     }
 
     if (url.pathname === "/api/send-email-code") {
