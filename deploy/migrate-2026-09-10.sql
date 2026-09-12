@@ -66,6 +66,10 @@ alter table public.applications
   add constraint applications_second_track_differs
   check (second_track is null or second_track <> track);
 
+-- 报名状态由管理员在 Supabase Table Editor 中更新。
+alter table public.applications
+  add column if not exists status text not null default '已提交';
+
 -- 允许申请人在招新截止前使用已验证邮箱更新自己的报名信息。
 alter table public.applications
   add column if not exists updated_at timestamptz not null default now(),
@@ -128,7 +132,3 @@ create policy "authenticated_can_update_own_application"
   to authenticated
   using (lower(auth.jwt() ->> 'email') = lower(email))
   with check (lower(auth.jwt() ->> 'email') = lower(email));
-
--- 报名状态由管理员在 Supabase Table Editor 中更新。
-alter table public.applications
-  add column if not exists status text not null default '已提交';
