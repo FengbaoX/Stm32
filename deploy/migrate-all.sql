@@ -23,6 +23,14 @@ create table if not exists public.applications (
   constraint applications_second_track_differs check (second_track is null or second_track <> track)
 );
 
+-- 让旧表也能安全补齐后续新增字段。
+alter table public.applications
+  add column if not exists updated_at timestamptz not null default now(),
+  add column if not exists edit_count integer not null default 0,
+  add column if not exists second_track text,
+  add column if not exists accept_adjustment boolean not null default false,
+  add column if not exists status text not null default '已提交';
+
 create index if not exists applications_cycle_created_at_idx
   on public.applications (cycle, created_at desc);
 
