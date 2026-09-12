@@ -1,7 +1,7 @@
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/;
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-const STAFF_ROLES = new Set(["admin", "interviewer"]);
+const STAFF_ROLES = new Set(["admin", "interviewer", "full_interviewer"]);
 const APPLICATION_STATUSES = new Set(["已提交", "审核中", "进入沟通", "已通过", "候补", "未通过"]);
 const RECOMMENDATIONS = new Set(["strong_yes", "yes", "hold", "no"]);
 const SCORE_FIELDS = [
@@ -303,6 +303,7 @@ function mapReview(review, staffByEmail) {
   return {
     reviewer_email: review.reviewer_email,
     reviewer_name: review.reviewer_name || staffByEmail.get(review.reviewer_email)?.display_name || review.reviewer_email,
+    reviewer_role: review.reviewer_role || staffByEmail.get(review.reviewer_email)?.role || "interviewer",
     score_technical: review.score_technical,
     score_project: review.score_project,
     score_problem_solving: review.score_problem_solving,
@@ -333,7 +334,7 @@ async function loadAdminData(env, profile, cycle) {
     }),
     serviceRequest(env, "interview_reviews", {
       query: {
-        select: "id,application_id,reviewer_email,reviewer_name,score_technical,score_project,score_problem_solving,score_communication,score_motivation,score_overall,recommendation,notes,submitted_at,updated_at",
+        select: "id,application_id,reviewer_email,reviewer_name,reviewer_role,score_technical,score_project,score_problem_solving,score_communication,score_motivation,score_overall,recommendation,notes,submitted_at,updated_at",
         order: "updated_at.desc",
       },
     }),
@@ -365,8 +366,11 @@ async function loadAdminData(env, profile, cycle) {
   }
 
   const isAdmin = profile.role === "admin";
+  const isFullInterviewer = profile.role === "full_interviewer";
+  const canViewAll = isAdmin || isFullInterviewer;
+  const canViewAllReviews = isAdmin || isFullInterviewer;
   const visibleApplications = applications.filter((application) => {
-    if (isAdmin) return true;
+    if (canViewAll) return true;
     return (assignmentsByApplication.get(application.id) || []).some(
       (assignment) => assignment.interviewer_email === profile.email,
     );
@@ -389,7 +393,7 @@ async function loadAdminData(env, profile, cycle) {
       email: isAdmin ? application.email : maskEmail(application.email),
       phone: isAdmin ? application.phone : maskPhone(application.phone),
       assignments: candidateAssignments,
-      reviews: isAdmin ? candidateReviews : undefined,
+      reviews: canViewAllReviews ? candidateReviews : undefined,
       my_review: myReview,
     };
   });
@@ -689,7 +693,11 @@ async function handleReview({ request, env }) {
       ),
     ]);
 
-    if (!assignmentRows.length) return json({ error: "not_assigned" }, 403);
+    const canReviewWithoutAssignment =
+      context.profile.role === "admin" || context.profile.role === "full_interviewer";
+    if (!assignmentRows.length && !canReviewWithoutAssignment) {
+      return json({ error: "not_assigned" }, 403);
+    }
     if (existingRows[0]?.submitted_at && context.profile.role !== "admin") {
       return json({ error: "review_locked" }, 409);
     }
@@ -698,6 +706,7 @@ async function handleReview({ request, env }) {
       application_id: applicationId,
       reviewer_email: context.profile.email,
       reviewer_name: context.profile.display_name,
+      reviewer_role: context.profile.role,
       ...scores,
       recommendation,
       notes,

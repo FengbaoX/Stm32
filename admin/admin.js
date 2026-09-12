@@ -170,7 +170,9 @@ function recommendationLabel(value) {
 }
 
 function roleLabel(role) {
-  return role === "admin" ? "管理员" : "面试官";
+  if (role === "admin") return "管理员";
+  if (role === "full_interviewer") return "全职面试官";
+  return "面试官";
 }
 
 function statusBadge(status) {
@@ -293,6 +295,8 @@ function renderShell() {
   showAdmin();
 
   const isAdmin = state.profile.role === "admin";
+  const isFullInterviewer = state.profile.role === "full_interviewer";
+  const canViewAll = isAdmin || isFullInterviewer;
   elements.userAvatar.textContent = state.profile.display_name.slice(0, 1);
   elements.userName.textContent = state.profile.display_name;
   elements.userRole.textContent = roleLabel(state.profile.role);
@@ -301,11 +305,17 @@ function renderShell() {
   elements.staffTabButton.hidden = !isAdmin;
   elements.exportButton.hidden = !isAdmin;
   elements.cycleField.hidden = !isAdmin;
-  elements.candidateHeading.textContent = isAdmin ? "候选人审核" : "我的面试候选人";
+  elements.candidateHeading.textContent = isAdmin
+    ? "候选人审核"
+    : isFullInterviewer
+      ? "全职面试官工作台"
+      : "我的面试候选人";
   elements.candidateSubtitle.textContent = isAdmin
     ? "查看本届报名信息、分配面试官并跟进审批状态。"
-    : "这里只会显示分配给你的候选人，联系方式已自动脱敏。";
-  elements.assignmentFilter.querySelector('option[value="reviewed"]').textContent = isAdmin
+    : isFullInterviewer
+      ? "可以查看全部候选人并提交面试评价，联系方式已自动脱敏。"
+      : "这里只会显示分配给你的候选人，联系方式已自动脱敏。";
+  elements.assignmentFilter.querySelector('option[value="reviewed"]').textContent = canViewAll
     ? "已有正式评价"
     : "我已评价";
 
@@ -320,7 +330,9 @@ function renderStats() {
   const pending = applications.filter((item) => ["已提交", "审核中"].includes(item.status)).length;
   const assigned = applications.filter((item) => item.assignments?.length).length;
   const reviewed = applications.filter((item) => {
-    if (state.profile?.role === "admin") return (item.reviews || []).some((review) => review.submitted_at);
+    if (["admin", "full_interviewer"].includes(state.profile?.role)) {
+      return (item.reviews || []).some((review) => review.submitted_at);
+    }
     return Boolean(item.my_review?.submitted_at);
   }).length;
 
@@ -342,7 +354,7 @@ function filteredCandidates() {
     if (assignment === "assigned" && !candidate.assignments?.length) return false;
     if (assignment === "unassigned" && candidate.assignments?.length) return false;
     if (assignment === "reviewed") {
-      const hasReview = state.profile?.role === "admin"
+      const hasReview = ["admin", "full_interviewer"].includes(state.profile?.role)
         ? (candidate.reviews || []).some((review) => review.submitted_at)
         : Boolean(candidate.my_review?.submitted_at);
       if (!hasReview) return false;
@@ -369,7 +381,7 @@ function renderCandidateTable() {
       : `<span class="muted-line">尚未分配</span>`;
 
     let reviewContent = "";
-    if (state.profile?.role === "admin") {
+    if (["admin", "full_interviewer"].includes(state.profile?.role)) {
       const submitted = (candidate.reviews || []).filter((review) => review.submitted_at).length;
       reviewContent = `<div class="review-count"><strong>${submitted}</strong><small>份正式评价</small></div>`;
     } else {
@@ -444,7 +456,7 @@ function renderReviewCard(review) {
     <article class="review-card">
       <div class="review-card__head">
         <div>
-          <h4>${escapeHtml(review.reviewer_name)}</h4>
+          <h4>${escapeHtml(review.reviewer_name)} <small>${escapeHtml(roleLabel(review.reviewer_role))}</small></h4>
           <small>${review.submitted_at ? `提交于 ${escapeHtml(formatDateTime(review.submitted_at))}` : `草稿 · 更新于 ${escapeHtml(formatDateTime(review.updated_at))}`}</small>
         </div>
         ${recommendationBadge(review.recommendation)}
@@ -459,8 +471,11 @@ function renderReviewCard(review) {
 
 function renderDrawer(candidate) {
   const isAdmin = state.profile?.role === "admin";
+  const isFullInterviewer = state.profile?.role === "full_interviewer";
+  const canViewAllReviews = isAdmin || isFullInterviewer;
+  const canReviewAll = isAdmin || isFullInterviewer;
   const reviews = candidate.reviews || [];
-  const isAssignedToMe = candidate.assignments?.some((item) => item.email === state.profile.email);
+  const isAssignedToMe = canReviewAll || candidate.assignments?.some((item) => item.email === state.profile.email);
   const myReview = candidate.my_review || reviews.find((review) => review.reviewer_email === state.profile.email) || null;
   const reviewLocked = Boolean(myReview?.submitted_at && !isAdmin);
 
@@ -473,7 +488,7 @@ function renderDrawer(candidate) {
       <p class="section-help">可以分配多名面试官。面试官登录后只会看到分配给自己的候选人。</p>
       <form id="assignment-form">
         <div class="assignment-grid">
-          ${state.staff.filter((member) => member.active).map((member) => `
+          ${state.staff.filter((member) => member.active && member.role === "interviewer").map((member) => `
             <label class="assignment-option">
               <input type="checkbox" name="interviewer" value="${escapeHtml(member.email)}" ${candidate.assignments.some((item) => item.email === member.email) ? "checked" : ""} />
               <span>
@@ -520,7 +535,7 @@ function renderDrawer(candidate) {
     </section>
   ` : "";
 
-  const reviewListBlock = isAdmin ? `
+  const reviewListBlock = canViewAllReviews ? `
     <section class="detail-block">
       <h3>面试评价 <span class="tag">${reviews.filter((review) => review.submitted_at).length} 份已提交</span></h3>
       <div class="review-list">

@@ -102,7 +102,7 @@ create policy "authenticated_can_update_own_application"
 create table if not exists public.staff_profiles (
   email text primary key,
   display_name text not null check (char_length(btrim(display_name)) between 1 and 40),
-  role text not null default 'interviewer' check (role in ('admin', 'interviewer')),
+  role text not null default 'interviewer' check (role in ('admin', 'interviewer', 'full_interviewer')),
   active boolean not null default true,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
@@ -123,6 +123,7 @@ create table if not exists public.interview_reviews (
   application_id uuid not null references public.applications(id) on delete cascade,
   reviewer_email text not null references public.staff_profiles(email) on delete restrict,
   reviewer_name text not null default '',
+  reviewer_role text not null default 'interviewer' check (reviewer_role in ('interviewer', 'full_interviewer', 'admin')),
   score_technical smallint check (score_technical between 1 and 5),
   score_project smallint check (score_project between 1 and 5),
   score_problem_solving smallint check (score_problem_solving between 1 and 5),
@@ -149,6 +150,20 @@ create table if not exists public.application_events (
   note text not null default '' check (char_length(note) <= 500),
   created_at timestamptz not null default now()
 );
+
+alter table public.staff_profiles
+  drop constraint if exists staff_profiles_role_check;
+alter table public.staff_profiles
+  add constraint staff_profiles_role_check
+  check (role in ('admin', 'interviewer', 'full_interviewer'));
+
+alter table public.interview_reviews
+  add column if not exists reviewer_role text not null default 'interviewer';
+alter table public.interview_reviews
+  drop constraint if exists interview_reviews_reviewer_role_check;
+alter table public.interview_reviews
+  add constraint interview_reviews_reviewer_role_check
+  check (reviewer_role in ('interviewer', 'full_interviewer', 'admin'));
 
 create index if not exists interview_assignments_email_idx
   on public.interview_assignments (interviewer_email, created_at desc);
