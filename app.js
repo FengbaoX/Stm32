@@ -17,6 +17,11 @@ const siteConfig = {
 
 const PHONE_PATTERN = /^1[3-9]\d{9}$/;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/;
+const SENSITIVE_TEXT_PATTERNS = [
+  /(?:\d[ -]?){16,19}/,
+  /[1-9]\d{5}(?:19|20)\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])\d{3}[0-9Xx]/,
+  /(身份证|银行卡|信用卡|社保卡|医保卡|护照号|病历|诊断书|医疗记录|家庭住址|详细住址)/i,
+];
 
 const tracks = {
   embedded: {
@@ -337,9 +342,13 @@ function validateForm(form) {
   const email = form.elements.email;
   const track = form.elements.track;
   const secondTrack = form.elements.second_track;
+  const motivation = form.elements.message;
   phone.setCustomValidity(PHONE_PATTERN.test(phone.value.trim()) ? "" : "请输入有效的 11 位手机号");
   email.setCustomValidity(EMAIL_PATTERN.test(email.value.trim()) ? "" : "请输入格式正确的邮箱地址");
   secondTrack.setCustomValidity(secondTrack.value && secondTrack.value === track.value ? "第二志愿不能与第一志愿相同" : "");
+  motivation.setCustomValidity(
+    SENSITIVE_TEXT_PATTERNS.some((pattern) => pattern.test(motivation.value)) ? "请勿填写身份证号、银行卡号或医疗健康信息" : "",
+  );
 
   form.querySelectorAll("[required]").forEach((input) => {
     const valid = input.checkValidity();
@@ -349,6 +358,11 @@ function validateForm(form) {
       if (!firstInvalid) firstInvalid = input;
     }
   });
+
+  if (SENSITIVE_TEXT_PATTERNS.some((pattern) => pattern.test(motivation.value))) {
+    motivation.closest(".field")?.classList.add("is-invalid");
+    if (!firstInvalid) firstInvalid = motivation;
+  }
 
   if (secondTrack.value && secondTrack.value === track.value) {
     secondTrack.closest(".field")?.classList.add("is-invalid");
@@ -708,6 +722,8 @@ function setupForm() {
             showToast("第二志愿有误", "第二志愿不能与第一志愿相同。", "error");
           } else if (errorPayload.error === "invalid_adjustment") {
             showToast("请选择服从调剂", "请选择服从调剂或不服从调剂。", "error");
+          } else if (errorPayload.error === "sensitive_information_detected") {
+            showToast("请勿填写敏感信息", "请删除身份证号、银行卡号、医疗健康等敏感信息后重新提交。", "error");
           } else {
             showToast("信息未通过校验", "请检查手机号、邮箱和报名方向后重新提交。", "error");
           }

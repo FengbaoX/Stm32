@@ -774,6 +774,21 @@ async function handleExport({ request, env }) {
     const applications = data.applications.filter((application) => selectedIds.has(application.id));
     if (!applications.length) return json({ error: "application_not_found" }, 404);
 
+    // 导出行为必须留痕；审计写入失败时不返回 CSV。
+    await readRows(
+      await serviceRequest(env, "admin_audit_logs", {
+        method: "POST",
+        body: {
+          actor_email: context.profile.email,
+          action: "applications_exported",
+          target_ids: applications.map((application) => application.id),
+          metadata: { cycle, count: applications.length },
+        },
+        prefer: "return=minimal",
+      }),
+      "export_audit",
+    );
+
     const headers = [
       "姓名",
       "手机号",

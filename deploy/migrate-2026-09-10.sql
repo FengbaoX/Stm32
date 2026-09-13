@@ -72,6 +72,13 @@ alter table public.applications
   add column if not exists privacy_consent_version text,
   add column if not exists privacy_consent_at timestamptz;
 
+-- 数据最小化：清除历史报名记录中的原始 IP 和浏览器标识。
+-- 云服务商仍可能在短期安全日志中保留访问信息，但报名表不再保存这些字段。
+update public.applications
+set ip = null,
+    user_agent = null
+where ip is not null or user_agent is not null;
+
 -- 允许申请人在招新截止前使用已验证邮箱更新自己的报名信息。
 alter table public.applications
   add column if not exists updated_at timestamptz not null default now(),

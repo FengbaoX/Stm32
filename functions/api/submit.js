@@ -6,6 +6,11 @@ const TRACKS = new Set(["mechanical", "hardware", "embedded", "vision", "promoti
 const HOURS = new Set(["4-6", "6-10", "10+"]);
 const GRADES = new Set(["大一", "大二", "大三", "大四", "研究生"]);
 const TURNSTILE_VERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
+const SENSITIVE_TEXT_PATTERNS = [
+  /(?:\d[ -]?){16,19}/,
+  /[1-9]\d{5}(?:19|20)\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])\d{3}[0-9Xx]/,
+  /(身份证|银行卡|信用卡|社保卡|医保卡|护照号|病历|诊断书|医疗记录|家庭住址|详细住址)/i,
+];
 
 function json(body, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -56,8 +61,6 @@ export async function onRequestPost({ request, env }) {
     hours: cleanText(input.hours, 20),
     message: cleanText(input.message, 800),
     source: cleanText(input.source, 500),
-    ip: cleanText(request.headers.get("CF-Connecting-IP") || request.headers.get("X-Forwarded-For")?.split(",")[0], 64),
-    user_agent: cleanText(request.headers.get("User-Agent"), 500),
     privacy_consent_version: "2026-09-13",
     privacy_consent_at: new Date().toISOString(),
   };
@@ -74,6 +77,9 @@ export async function onRequestPost({ request, env }) {
     return json({ error: "invalid_second_track" }, 400);
   }
   if (!HOURS.has(application.hours)) return json({ error: "invalid_hours" }, 400);
+  if (SENSITIVE_TEXT_PATTERNS.some((pattern) => pattern.test(application.message))) {
+    return json({ error: "sensitive_information_detected" }, 400);
+  }
 
   let emailVerificationToken = "";
   if (env.EMAIL_OTP_ENABLED === "true") {
