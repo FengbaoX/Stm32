@@ -11,6 +11,7 @@
 - 浏览器本地学习进度记录
 - 常见问题折叠面板
 - 带手机号、邮箱、重复报名校验的报名表
+- 隐私政策、跨境数据传输提示和用户同意记录
 - Supabase 邮箱验证码与 Cloudflare Turnstile 人机验证
 - 自建 `/admin` 审核后台，支持面试分配、评分、状态管理和 CSV 导出
 - 桌面端与移动端自适应布局
@@ -76,6 +77,7 @@ SUPABASE_SERVICE_ROLE_KEY=你的 Supabase service_role / Secret key
 ## 文件说明
 
 - `index.html`：页面结构和中文内容
+- `privacy.html`：隐私政策与跨境数据传输声明
 - `styles.css`：视觉样式与响应式布局
 - `app.js`：内容配置、培训数据、进度记录、表单与交互
 - `DEPLOYMENT.md`：上线、报名数据导出和下一届复用说明

@@ -666,6 +666,7 @@ function setupForm() {
     if (!validateForm(form)) return;
 
     const data = Object.fromEntries(new FormData(form).entries());
+    data.privacyConsent = data.consent === "on";
     delete data.consent;
     delete data.confirmAccuracy;
     data.name = data.name.trim();

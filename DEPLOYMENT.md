@@ -523,7 +523,26 @@ application_events
 
 不要直接公开报名表，也不要把 Supabase Dashboard 账号、`service_role` 或 Secret key 发给面试官。面试官只能使用 `/admin`。
 
-## 九、本次招新时间
+## 九、隐私与数据安全
+
+报名页已加入跨境数据处理提示，并强制用户阅读和同意：
+
+```text
+privacy.html
+```
+
+系统会记录：
+
+```text
+privacy_consent_version
+privacy_consent_at
+```
+
+管理员可以在候选人详情中看到用户同意声明的版本和授权时间。未同意声明的请求会被 Worker 拒绝。
+
+本网站涉及境外云服务、邮件服务和跨境数据传输。正式的隐私声明已经放在 `privacy.html`，上线前应由中心负责人根据学校政策和实际服务商再次审核，但不要删除必要的跨境处理提示和用户同意步骤。
+
+## 十、本次招新时间
 
 网站当前报名时间已经设置为：
 
@@ -533,7 +552,7 @@ application_events
 
 正式上线前请确认页面中的顶部公告、报名卡和流程时间均为正确版本。
 
-## 十、两个月后再次启用
+## 十一、两个月后再次启用
 
 不要删除 Cloudflare Pages 和 Supabase 项目。
 
@@ -554,7 +573,7 @@ RECRUITMENT_CYCLE=2027-autumn
 
 如果 Supabase 免费项目因长期无访问被暂停，可以在 Supabase 控制台手动恢复，历史数据通常会保留。
 
-## 十一、常见问题
+## 十二、常见问题
 
 ### 页面提示 404
 
@@ -605,7 +624,7 @@ RECRUITMENT_CYCLE
 
 `pages.dev` 在不同运营商和地区下表现可能不同。上线前请让使用校园网、移动数据和其他运营商的同学分别测试。如果主要用户访问不稳定，可以把静态网站迁移到腾讯云 CloudBase 等国内平台，数据仍可继续使用 Supabase。
 
-## 十二、关于 IP
+## 十三、关于 IP
 
 `functions/api/submit.js` 会记录 Cloudflare 提供的访问 IP，但不要用 IP 防止重复报名。校园网、宿舍网和运营商网络都可能有很多学生共享同一个出口 IP，按 IP 拦截会误伤正常报名者。
 

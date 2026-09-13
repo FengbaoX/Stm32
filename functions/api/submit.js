@@ -35,6 +35,9 @@ export async function onRequestPost({ request, env }) {
   }
 
   if (cleanText(input.website, 200)) return json({ error: "spam_detected" }, 400);
+  if (input.privacyConsent !== true && input.privacyConsent !== "true") {
+    return json({ error: "privacy_consent_required" }, 400);
+  }
 
   const adjustmentRaw = input.accept_adjustment;
   if (![true, false, "true", "false"].includes(adjustmentRaw)) {
@@ -55,6 +58,8 @@ export async function onRequestPost({ request, env }) {
     source: cleanText(input.source, 500),
     ip: cleanText(request.headers.get("CF-Connecting-IP") || request.headers.get("X-Forwarded-For")?.split(",")[0], 64),
     user_agent: cleanText(request.headers.get("User-Agent"), 500),
+    privacy_consent_version: "2026-09-13",
+    privacy_consent_at: new Date().toISOString(),
   };
 
   if (application.name.length < 2) return json({ error: "invalid_name" }, 400);
@@ -138,6 +143,8 @@ export async function onRequestPost({ request, env }) {
       const updatePayload = { ...application };
       delete updatePayload.cycle;
       delete updatePayload.email;
+      delete updatePayload.privacy_consent_version;
+      delete updatePayload.privacy_consent_at;
 
       let updateResponse;
       try {

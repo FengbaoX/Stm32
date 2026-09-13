@@ -2221,6 +2221,125 @@ p {
   letter-spacing: 0.05em;
 }
 
+.privacy-notice {
+  padding: 13px 15px;
+  margin-top: 12px;
+  color: #9fb7ca;
+  background: rgba(77, 163, 255, 0.06);
+  border: 1px solid rgba(77, 163, 255, 0.2);
+  border-radius: 10px;
+}
+
+.privacy-notice strong {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--blue-bright);
+  font-size: 0.75rem;
+}
+
+.privacy-notice p {
+  margin: 0;
+  color: #8199ad;
+  font-size: 0.67rem;
+  line-height: 1.65;
+}
+
+.privacy-notice a,
+.consent a {
+  color: var(--cyan);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.legal-page {
+  min-height: 100vh;
+  padding: 70px 0 100px;
+}
+
+.legal-container {
+  max-width: 980px;
+}
+
+.legal-back {
+  display: inline-flex;
+  margin-bottom: 48px;
+  color: var(--cyan);
+  font-size: 0.82rem;
+}
+
+.legal-header {
+  max-width: 760px;
+  margin-bottom: 42px;
+}
+
+.legal-header h1 {
+  margin-bottom: 20px;
+  font-size: clamp(2.2rem, 5vw, 4rem);
+}
+
+.legal-header > p:last-child {
+  margin: 0;
+  color: var(--text-dim);
+  font-size: 0.78rem;
+}
+
+.legal-card {
+  padding: 42px;
+  background: linear-gradient(145deg, rgba(15, 34, 55, 0.9), rgba(9, 22, 38, 0.94));
+  border: 1px solid var(--line-strong);
+  border-radius: 20px;
+  box-shadow: var(--shadow);
+}
+
+.legal-card section + section {
+  padding-top: 30px;
+  margin-top: 30px;
+  border-top: 1px solid var(--line);
+}
+
+.legal-card h2 {
+  margin-bottom: 14px;
+  font-size: 1.18rem;
+  letter-spacing: -0.025em;
+}
+
+.legal-card p,
+.legal-card li {
+  color: #9db0c2;
+  font-size: 0.86rem;
+  line-height: 1.9;
+}
+
+.legal-card ul {
+  display: grid;
+  gap: 7px;
+  padding-left: 20px;
+  margin: 12px 0;
+}
+
+.legal-notice {
+  padding: 22px !important;
+  margin-top: 30px;
+  background: rgba(255, 159, 85, 0.06);
+  border: 1px solid rgba(255, 159, 85, 0.24) !important;
+  border-left: 3px solid var(--orange) !important;
+  border-radius: 3px 13px 13px 3px;
+}
+
+@media (max-width: 680px) {
+  .legal-page {
+    padding: 45px 0 70px;
+  }
+
+  .legal-card {
+    padding: 26px 20px;
+  }
+
+  .legal-back {
+    margin-bottom: 34px;
+  }
+}
+
 .toast {
   position: fixed;
   right: 24px;

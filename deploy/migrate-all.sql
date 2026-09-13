@@ -15,6 +15,8 @@ create table if not exists public.applications (
   source text,
   ip inet,
   user_agent text,
+  privacy_consent_version text,
+  privacy_consent_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   edit_count integer not null default 0,
@@ -29,7 +31,9 @@ alter table public.applications
   add column if not exists edit_count integer not null default 0,
   add column if not exists second_track text,
   add column if not exists accept_adjustment boolean not null default false,
-  add column if not exists status text not null default '已提交';
+  add column if not exists status text not null default '已提交',
+  add column if not exists privacy_consent_version text,
+  add column if not exists privacy_consent_at timestamptz;
 
 create index if not exists applications_cycle_created_at_idx
   on public.applications (cycle, created_at desc);
@@ -61,12 +65,13 @@ drop policy if exists "public_can_submit_applications" on public.applications;
 grant select (
   id, cycle, name, phone, email, grade, track, second_track,
   accept_adjustment, hours, message, status, source, ip, user_agent,
-  created_at, updated_at, edit_count
+  privacy_consent_version, privacy_consent_at, created_at, updated_at, edit_count
 ) on table public.applications to authenticated;
 
 grant insert (
   cycle, name, phone, email, grade, track, second_track,
-  accept_adjustment, hours, message, source, ip, user_agent
+  accept_adjustment, hours, message, source, ip, user_agent,
+  privacy_consent_version, privacy_consent_at
 ) on table public.applications to authenticated;
 
 grant update (
@@ -326,7 +331,9 @@ alter table public.applications
 
 -- 报名状态由管理员在 Supabase Table Editor 中更新。
 alter table public.applications
-  add column if not exists status text not null default '已提交';
+  add column if not exists status text not null default '已提交',
+  add column if not exists privacy_consent_version text,
+  add column if not exists privacy_consent_at timestamptz;
 
 -- 允许申请人在招新截止前使用已验证邮箱更新自己的报名信息。
 alter table public.applications
@@ -356,12 +363,13 @@ drop policy if exists "public_can_submit_applications" on public.applications;
 grant select (
   id, cycle, name, phone, email, grade, track, second_track,
   accept_adjustment, hours, message, status, source, ip, user_agent,
-  created_at, updated_at, edit_count
+  privacy_consent_version, privacy_consent_at, created_at, updated_at, edit_count
 ) on table public.applications to authenticated;
 
 grant insert (
   cycle, name, phone, email, grade, track, second_track,
-  accept_adjustment, hours, message, source, ip, user_agent
+  accept_adjustment, hours, message, source, ip, user_agent,
+  privacy_consent_version, privacy_consent_at
 ) on table public.applications to authenticated;
 
 grant update (
