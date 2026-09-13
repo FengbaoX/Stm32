@@ -527,6 +527,21 @@ code {
   color: var(--ink-soft);
 }
 
+.heading-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.selection-summary {
+  color: var(--brand-dark);
+  font-size: 12px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
 .stat-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -689,6 +704,25 @@ code {
 
 .data-table tbody tr:last-child td {
   border-bottom: 0;
+}
+
+.selection-cell {
+  width: 44px;
+  padding-right: 4px !important;
+  text-align: center !important;
+}
+
+.selection-checkbox {
+  width: 17px;
+  height: 17px;
+  min-height: 17px;
+  padding: 0;
+  accent-color: var(--brand);
+  cursor: pointer;
+}
+
+.selection-checkbox:disabled {
+  cursor: not-allowed;
 }
 
 .candidate-cell {
@@ -1342,6 +1376,10 @@ code {
     align-items: flex-start;
     flex-direction: column;
     gap: 14px;
+  }
+
+  .heading-actions {
+    justify-content: flex-start;
   }
 
   .stat-grid {

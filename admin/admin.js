@@ -46,6 +46,7 @@ const ERROR_MESSAGES = {
   database_unavailable: "数据库暂时不可用，请稍后重试。",
   network_error: "网络连接失败，请检查网络后重试。",
   invalid_application: "候选人参数无效。",
+  invalid_selection: "请选择至少一名候选人后再导出。",
   application_not_found: "没有找到该报名记录。",
   invalid_status: "报名状态无效。",
   invalid_interviewer: "选择的工作人员无效或已停用。",
@@ -71,6 +72,8 @@ const state = {
   staff: [],
   cycle: localStorage.getItem(CYCLE_KEY) || "",
   selectedId: "",
+  selectedCandidateIds: new Set(),
+  exporting: false,
   activeTab: "candidates",
 };
 
@@ -94,6 +97,10 @@ const elements = {
   candidateHeading: document.getElementById("candidate-heading"),
   candidateSubtitle: document.getElementById("candidate-subtitle"),
   exportButton: document.getElementById("export-button"),
+  selectionSummary: document.getElementById("selection-summary"),
+  clearSelectionButton: document.getElementById("clear-selection-button"),
+  selectionColumn: document.getElementById("selection-column"),
+  selectAllCandidates: document.getElementById("select-all-candidates"),
   statTotal: document.getElementById("stat-total"),
   statPending: document.getElementById("stat-pending"),
   statAssigned: document.getElementById("stat-assigned"),
@@ -262,6 +269,8 @@ function clearSession() {
   state.applications = [];
   state.staff = [];
   state.selectedId = "";
+  state.selectedCandidateIds.clear();
+  state.exporting = false;
   localStorage.removeItem(TOKEN_KEY);
   closeDrawer();
 }
@@ -279,6 +288,14 @@ async function loadData(options = {}) {
     state.staff = Array.isArray(data.staff) ? data.staff : [];
     state.cycle = data.cycle || state.cycle || "2026-autumn";
     localStorage.setItem(CYCLE_KEY, state.cycle);
+    if (state.profile.role !== "admin") {
+      state.selectedCandidateIds.clear();
+    } else {
+      const availableIds = new Set(state.applications.map((candidate) => candidate.id));
+      state.selectedCandidateIds.forEach((id) => {
+        if (!availableIds.has(id)) state.selectedCandidateIds.delete(id);
+      });
+    }
     renderShell();
     if (state.selectedId) {
       const selected = findCandidate(state.selectedId);
@@ -368,7 +385,9 @@ function filteredCandidates() {
 
 function renderCandidateTable() {
   const candidates = filteredCandidates();
+  const isAdmin = state.profile?.role === "admin";
   elements.candidateEmpty.hidden = candidates.length > 0;
+  elements.selectionColumn.hidden = !isAdmin;
 
   elements.tableBody.innerHTML = candidates.map((candidate) => {
     const secondTrack = candidate.second_track
@@ -390,8 +409,22 @@ function renderCandidateTable() {
         : `<span class="tag">待评价</span>`;
     }
 
+    const selectionCell = isAdmin
+      ? `<td class="selection-cell">
+          <input
+            class="selection-checkbox"
+            type="checkbox"
+            data-select-candidate="${escapeHtml(candidate.id)}"
+            aria-label="选择 ${escapeHtml(candidate.name)}"
+            ${state.selectedCandidateIds.has(candidate.id) ? "checked" : ""}
+            ${state.exporting ? "disabled" : ""}
+          />
+        </td>`
+      : "";
+
     return `
       <tr>
+        ${selectionCell}
         <td>
           <div class="candidate-cell">
             <span class="candidate-avatar">${escapeHtml(candidate.name.slice(0, 1))}</span>
@@ -426,6 +459,27 @@ function renderCandidateTable() {
       </tr>
     `;
   }).join("");
+
+  updateExportSelection(candidates);
+}
+
+function updateExportSelection(candidates = filteredCandidates()) {
+  const isAdmin = state.profile?.role === "admin";
+  const selectedCount = state.selectedCandidateIds.size;
+  const selectedVisibleCount = candidates.filter((candidate) => state.selectedCandidateIds.has(candidate.id)).length;
+
+  elements.selectionColumn.hidden = !isAdmin;
+  elements.selectAllCandidates.checked = candidates.length > 0 && selectedVisibleCount === candidates.length;
+  elements.selectAllCandidates.indeterminate = selectedVisibleCount > 0 && selectedVisibleCount < candidates.length;
+  elements.selectAllCandidates.disabled = !isAdmin || candidates.length === 0 || state.exporting;
+
+  elements.selectionSummary.hidden = !isAdmin || selectedCount === 0;
+  elements.selectionSummary.textContent = `已选 ${selectedCount} 人`;
+  elements.clearSelectionButton.hidden = !isAdmin || selectedCount === 0;
+  elements.clearSelectionButton.disabled = state.exporting;
+  elements.exportButton.hidden = !isAdmin;
+  elements.exportButton.disabled = !isAdmin || selectedCount === 0 || state.exporting;
+  elements.exportButton.textContent = state.exporting ? "导出中..." : selectedCount ? `导出所选 CSV (${selectedCount})` : "导出所选 CSV";
 }
 
 function findCandidate(id) {
@@ -753,24 +807,32 @@ function switchTab(tab) {
 }
 
 async function downloadCsv() {
-  setButtonLoading(elements.exportButton, true, "导出中...");
+  const applicationIds = Array.from(state.selectedCandidateIds);
+  if (!applicationIds.length) return;
+
+  state.exporting = true;
+  updateExportSelection();
   try {
-    const params = new URLSearchParams({ cycle: state.cycle });
-    const response = await adminApi(`/api/admin/export?${params}`, { responseType: "raw" });
+    const response = await adminApi("/api/admin/export", {
+      method: "POST",
+      responseType: "raw",
+      body: { cycle: state.cycle, applicationIds },
+    });
     const blob = await response.blob();
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `applications-${state.cycle.replace(/[^a-zA-Z0-9_-]/g, "_")}.csv`;
+    link.download = `applications-${state.cycle.replace(/[^a-zA-Z0-9_-]/g, "_")}-selected-${applicationIds.length}.csv`;
     document.body.appendChild(link);
     link.click();
     link.remove();
     URL.revokeObjectURL(url);
-    toast("CSV 已导出");
+    toast(`已导出 ${applicationIds.length} 名候选人的 CSV`);
   } catch (error) {
     toast(errorMessage(error), "error");
   } finally {
-    setButtonLoading(elements.exportButton, false);
+    state.exporting = false;
+    updateExportSelection();
   }
 }
 
@@ -845,6 +907,7 @@ elements.cycleApplyButton.addEventListener("click", async () => {
   const nextCycle = elements.cycleInput.value.trim();
   if (!nextCycle) return;
   state.cycle = nextCycle;
+  state.selectedCandidateIds.clear();
   try {
     await loadData({ showLoading: true });
     toast(`已切换到 ${state.cycle}`);
@@ -856,6 +919,28 @@ elements.cycleApplyButton.addEventListener("click", async () => {
 [elements.searchInput, elements.trackFilter, elements.statusFilter, elements.assignmentFilter].forEach((element) => {
   element.addEventListener("input", renderCandidateTable);
   element.addEventListener("change", renderCandidateTable);
+});
+
+elements.selectAllCandidates.addEventListener("change", () => {
+  const candidates = filteredCandidates();
+  candidates.forEach((candidate) => {
+    if (elements.selectAllCandidates.checked) state.selectedCandidateIds.add(candidate.id);
+    else state.selectedCandidateIds.delete(candidate.id);
+  });
+  renderCandidateTable();
+});
+
+elements.clearSelectionButton.addEventListener("click", () => {
+  state.selectedCandidateIds.clear();
+  renderCandidateTable();
+});
+
+elements.tableBody.addEventListener("change", (event) => {
+  const checkbox = event.target.closest("[data-select-candidate]");
+  if (!checkbox) return;
+  if (checkbox.checked) state.selectedCandidateIds.add(checkbox.dataset.selectCandidate);
+  else state.selectedCandidateIds.delete(checkbox.dataset.selectCandidate);
+  updateExportSelection();
 });
 
 elements.tableBody.addEventListener("click", (event) => {

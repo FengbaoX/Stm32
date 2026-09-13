@@ -754,11 +754,24 @@ async function handleExport({ request, env }) {
   if (context.error) return context.error;
 
   const url = new URL(request.url);
-  const cycle = cleanText(url.searchParams.get("cycle") || env.RECRUITMENT_CYCLE || "2026-autumn", 40);
+  const input = await readJson(request);
+  if (!input) return json({ error: "invalid_json" }, 400);
+
+  const requestedIds = Array.isArray(input.applicationIds) ? input.applicationIds : [];
+  const applicationIds = Array.from(new Set(requestedIds.map((id) => cleanText(id, 40))));
+  if (!applicationIds.length || applicationIds.length > 1000 || applicationIds.some((id) => !isValidUuid(id))) {
+    return json({ error: "invalid_selection" }, 400);
+  }
+
+  const cycle = cleanText(input.cycle || url.searchParams.get("cycle") || env.RECRUITMENT_CYCLE || "2026-autumn", 40);
   if (!cycle) return json({ error: "invalid_cycle" }, 400);
 
   try {
     const data = await loadAdminData(env, context.profile, cycle);
+    const selectedIds = new Set(applicationIds);
+    const applications = data.applications.filter((application) => selectedIds.has(application.id));
+    if (!applications.length) return json({ error: "application_not_found" }, 404);
+
     const headers = [
       "姓名",
       "手机号",
@@ -783,7 +796,7 @@ async function handleExport({ request, env }) {
       vision: "视觉组",
       promotion: "宣传组",
     };
-    const rows = data.applications.map((application) => {
+    const rows = applications.map((application) => {
       const submittedReviews = (application.reviews || []).filter((review) => review.submitted_at);
       const overallScores = submittedReviews
         .map((review) => review.score_overall)
@@ -816,7 +829,7 @@ async function handleExport({ request, env }) {
       status: 200,
       headers: {
         "Content-Type": "text/csv; charset=utf-8",
-        "Content-Disposition": `attachment; filename="applications-${safeCycle}.csv"`,
+        "Content-Disposition": `attachment; filename="applications-${safeCycle}-selected-${applications.length}.csv"`,
         "Cache-Control": "no-store",
       },
     });
@@ -860,7 +873,7 @@ export async function onAdminRequest({ request, env }) {
       return request.method === "POST" ? handleReview({ request, env }) : methodNotAllowed("POST");
     }
     if (route === "/export") {
-      return request.method === "GET" ? handleExport({ request, env }) : methodNotAllowed("GET");
+      return request.method === "POST" ? handleExport({ request, env }) : methodNotAllowed("POST");
     }
     return json({ error: "not_found" }, 404);
   } catch (error) {
