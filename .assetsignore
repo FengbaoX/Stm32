@@ -11,3 +11,5 @@ DEPLOYMENT.md
 粘贴的图像.png
 email-otp.js
 *.sql
+docs
+tests

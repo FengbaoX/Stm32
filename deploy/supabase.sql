@@ -17,6 +17,8 @@ create table if not exists public.applications (
   user_agent text,
   privacy_consent_version text,
   privacy_consent_at timestamptz,
+  cross_border_consent_version text,
+  cross_border_consent_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   edit_count integer not null default 0,
@@ -33,7 +35,9 @@ alter table public.applications
   add column if not exists accept_adjustment boolean not null default false,
   add column if not exists status text not null default '已提交',
   add column if not exists privacy_consent_version text,
-  add column if not exists privacy_consent_at timestamptz;
+  add column if not exists privacy_consent_at timestamptz,
+  add column if not exists cross_border_consent_version text,
+  add column if not exists cross_border_consent_at timestamptz;
 
 create index if not exists applications_cycle_created_at_idx
   on public.applications (cycle, created_at desc);
@@ -65,13 +69,16 @@ drop policy if exists "public_can_submit_applications" on public.applications;
 grant select (
   id, cycle, name, phone, email, grade, track, second_track,
   accept_adjustment, hours, message, status, source, ip, user_agent,
-  privacy_consent_version, privacy_consent_at, created_at, updated_at, edit_count
+  privacy_consent_version, privacy_consent_at,
+  cross_border_consent_version, cross_border_consent_at,
+  created_at, updated_at, edit_count
 ) on table public.applications to authenticated;
 
 grant insert (
   cycle, name, phone, email, grade, track, second_track,
   accept_adjustment, hours, message, source, ip, user_agent,
-  privacy_consent_version, privacy_consent_at
+  privacy_consent_version, privacy_consent_at,
+  cross_border_consent_version, cross_border_consent_at
 ) on table public.applications to authenticated;
 
 grant update (

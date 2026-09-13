@@ -43,6 +43,9 @@ export async function onRequestPost({ request, env }) {
   if (input.privacyConsent !== true && input.privacyConsent !== "true") {
     return json({ error: "privacy_consent_required" }, 400);
   }
+  if (input.crossBorderConsent !== true && input.crossBorderConsent !== "true") {
+    return json({ error: "cross_border_consent_required" }, 400);
+  }
 
   const adjustmentRaw = input.accept_adjustment;
   if (![true, false, "true", "false"].includes(adjustmentRaw)) {
@@ -61,8 +64,10 @@ export async function onRequestPost({ request, env }) {
     hours: cleanText(input.hours, 20),
     message: cleanText(input.message, 800),
     source: cleanText(input.source, 500),
-    privacy_consent_version: "2026-09-13",
+    privacy_consent_version: "2026-09-13-v2",
     privacy_consent_at: new Date().toISOString(),
+    cross_border_consent_version: "2026-09-13-v1",
+    cross_border_consent_at: new Date().toISOString(),
   };
 
   if (application.name.length < 2) return json({ error: "invalid_name" }, 400);
@@ -151,6 +156,8 @@ export async function onRequestPost({ request, env }) {
       delete updatePayload.email;
       delete updatePayload.privacy_consent_version;
       delete updatePayload.privacy_consent_at;
+      delete updatePayload.cross_border_consent_version;
+      delete updatePayload.cross_border_consent_at;
 
       let updateResponse;
       try {

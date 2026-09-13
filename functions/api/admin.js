@@ -29,6 +29,8 @@ const APPLICATION_SELECT = [
   "source",
   "privacy_consent_version",
   "privacy_consent_at",
+  "cross_border_consent_version",
+  "cross_border_consent_at",
   "created_at",
   "updated_at",
   "edit_count",
@@ -805,7 +807,9 @@ async function handleExport({ request, env }) {
       "面试结论",
       "报名陈述",
       "隐私声明版本",
-      "授权时间",
+      "隐私授权时间",
+      "跨境声明版本",
+      "跨境授权时间",
       "提交时间",
     ];
     const trackLabels = {
@@ -840,6 +844,8 @@ async function handleExport({ request, env }) {
         application.message,
         application.privacy_consent_version,
         application.privacy_consent_at,
+        application.cross_border_consent_version,
+        application.cross_border_consent_at,
         application.created_at,
       ];
     });

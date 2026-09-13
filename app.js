@@ -337,6 +337,7 @@ function validateForm(form) {
   form.querySelectorAll(".field").forEach((field) => field.classList.remove("is-invalid"));
   form.querySelector(".consent-error").style.display = "none";
   form.querySelector(".accuracy-error").style.display = "none";
+  form.querySelector(".cross-border-error").style.display = "none";
 
   const phone = form.elements.phone;
   const email = form.elements.email;
@@ -380,6 +381,12 @@ function validateForm(form) {
   if (!confirmAccuracy.checked) {
     form.querySelector(".accuracy-error").style.display = "block";
     if (!firstInvalid) firstInvalid = confirmAccuracy;
+  }
+
+  const crossBorderConsent = form.elements.crossBorderConsent;
+  if (!crossBorderConsent.checked) {
+    form.querySelector(".cross-border-error").style.display = "block";
+    if (!firstInvalid) firstInvalid = crossBorderConsent;
   }
 
   const consent = form.elements.consent;
@@ -667,6 +674,7 @@ function setupForm() {
     if (field) field.classList.remove("is-invalid");
     event.target.setCustomValidity?.("");
     if (event.target.name === "consent") form.querySelector(".consent-error").style.display = "none";
+    if (event.target.name === "crossBorderConsent") form.querySelector(".cross-border-error").style.display = "none";
     if (event.target.name === "confirmAccuracy") form.querySelector(".accuracy-error").style.display = "none";
   });
 
@@ -681,6 +689,7 @@ function setupForm() {
 
     const data = Object.fromEntries(new FormData(form).entries());
     data.privacyConsent = data.consent === "on";
+    data.crossBorderConsent = data.crossBorderConsent === "on";
     delete data.consent;
     delete data.confirmAccuracy;
     data.name = data.name.trim();
@@ -724,6 +733,10 @@ function setupForm() {
             showToast("请选择服从调剂", "请选择服从调剂或不服从调剂。", "error");
           } else if (errorPayload.error === "sensitive_information_detected") {
             showToast("请勿填写敏感信息", "请删除身份证号、银行卡号、医疗健康等敏感信息后重新提交。", "error");
+          } else if (errorPayload.error === "privacy_consent_required") {
+            showToast("请同意隐私政策", "请阅读并同意隐私政策后重新提交。", "error");
+          } else if (errorPayload.error === "cross_border_consent_required") {
+            showToast("请单独同意跨境传输", "请勾选跨境数据传输同意项后重新提交。", "error");
           } else {
             showToast("信息未通过校验", "请检查手机号、邮箱和报名方向后重新提交。", "error");
           }

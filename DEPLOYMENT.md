@@ -531,16 +531,25 @@ application_events
 privacy.html
 ```
 
-系统会记录：
+系统将隐私处理同意和跨境数据传输同意拆为两个独立选项，并分别记录：
 
 ```text
 privacy_consent_version
 privacy_consent_at
+cross_border_consent_version
+cross_border_consent_at
 ```
 
 管理员可以在候选人详情中看到用户同意声明的版本和授权时间。未同意声明的请求会被 Worker 拒绝。
 
-本网站涉及境外云服务、邮件服务和跨境数据传输。正式的隐私声明已经放在 `privacy.html`，上线前应由中心负责人根据学校政策和实际服务商再次审核，但不要删除必要的跨境处理提示和用户同意步骤。
+本网站涉及境外云服务、邮件服务和跨境数据传输。正式的隐私声明已经放在 `privacy.html`，上线前应由中心负责人根据学校政策和实际服务商再次审核，但不要删除必要的跨境处理提示和两次独立同意步骤。
+
+配套文档：
+
+```text
+docs/PIA.md
+docs/SECURITY-RUNBOOK.md
+```
 
 ### 安全审计与权限测试
 
@@ -565,7 +574,17 @@ deploy/security-audit.sql
 security audit passed
 ```
 
-Cloudflare 后台接口另有模拟三身份权限测试，已验证管理员、普通面试官和全职面试官的数据边界。
+Cloudflare 后台接口另有模拟多身份权限测试，已验证匿名用户、管理员、普通面试官和全职面试官的数据边界。运行：
+
+```bash
+node tests/worker-security.test.mjs
+```
+
+成功输出：
+
+```text
+worker security regression tests passed
+```
 
 ### 邮件验证码限流
 

@@ -70,7 +70,9 @@ alter table public.applications
 alter table public.applications
   add column if not exists status text not null default '已提交',
   add column if not exists privacy_consent_version text,
-  add column if not exists privacy_consent_at timestamptz;
+  add column if not exists privacy_consent_at timestamptz,
+  add column if not exists cross_border_consent_version text,
+  add column if not exists cross_border_consent_at timestamptz;
 
 -- 数据最小化：清除历史报名记录中的原始 IP 和浏览器标识。
 -- 云服务商仍可能在短期安全日志中保留访问信息，但报名表不再保存这些字段。
@@ -107,13 +109,16 @@ drop policy if exists "public_can_submit_applications" on public.applications;
 grant select (
   id, cycle, name, phone, email, grade, track, second_track,
   accept_adjustment, hours, message, status, source, ip, user_agent,
-  privacy_consent_version, privacy_consent_at, created_at, updated_at, edit_count
+  privacy_consent_version, privacy_consent_at,
+  cross_border_consent_version, cross_border_consent_at,
+  created_at, updated_at, edit_count
 ) on table public.applications to authenticated;
 
 grant insert (
   cycle, name, phone, email, grade, track, second_track,
   accept_adjustment, hours, message, source, ip, user_agent,
-  privacy_consent_version, privacy_consent_at
+  privacy_consent_version, privacy_consent_at,
+  cross_border_consent_version, cross_border_consent_at
 ) on table public.applications to authenticated;
 
 grant update (

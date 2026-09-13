@@ -541,9 +541,15 @@
 
             <label class="consent">
               <input type="checkbox" name="consent" required />
-              <span>我已阅读并同意 <a href="privacy.html" target="_blank" rel="noreferrer">《隐私政策与跨境数据传输声明》</a>，同意中心为本次招新、面试与培训联络处理上述信息。</span>
+              <span>我已阅读并同意 <a href="privacy.html" target="_blank" rel="noreferrer">《隐私政策》</a>，同意中心为本次招新、面试与培训联络处理我的报名信息。</span>
             </label>
-            <small class="field-error consent-error">请阅读并同意隐私政策与跨境数据传输声明</small>
+            <small class="field-error consent-error">请阅读并同意隐私政策</small>
+
+            <label class="consent">
+              <input type="checkbox" name="crossBorderConsent" required />
+              <span>我已知悉信息将由境外云服务及邮件服务商处理，并单独同意将上述信息传输至中国境外。</span>
+            </label>
+            <small class="field-error cross-border-error">请单独确认并同意跨境数据传输</small>
 
             <button class="button button--primary button--full" type="submit">
               <span class="submit-label">提交报名申请</span><span aria-hidden="true">→</span>

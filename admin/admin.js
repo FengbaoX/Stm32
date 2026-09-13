@@ -649,7 +649,9 @@ function renderDrawer(candidate) {
         <div class="detail-item"><span>报名更新时间</span><strong>${escapeHtml(formatDateTime(candidate.updated_at))}</strong></div>
         <div class="detail-item"><span>信息修改次数</span><strong>${escapeHtml(candidate.edit_count)}</strong></div>
         <div class="detail-item"><span>隐私声明版本</span><strong>${escapeHtml(candidate.privacy_consent_version || "历史数据未记录")}</strong></div>
-        <div class="detail-item"><span>授权时间</span><strong>${escapeHtml(formatDateTime(candidate.privacy_consent_at))}</strong></div>
+        <div class="detail-item"><span>隐私授权时间</span><strong>${escapeHtml(formatDateTime(candidate.privacy_consent_at))}</strong></div>
+        <div class="detail-item"><span>跨境声明版本</span><strong>${escapeHtml(candidate.cross_border_consent_version || "历史数据未记录")}</strong></div>
+        <div class="detail-item"><span>跨境授权时间</span><strong>${escapeHtml(formatDateTime(candidate.cross_border_consent_at))}</strong></div>
       </div>
     </section>
     <section class="detail-block detail-block--soft">

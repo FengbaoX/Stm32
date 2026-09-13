@@ -75,6 +75,20 @@ SUPABASE_SERVICE_ROLE_KEY=你的 Supabase service_role / Secret key
 
 该密钥只能在 Cloudflare Worker 服务端使用，绝不能写入前端代码或提交到仓库。首次使用、添加管理员和部署步骤见 `DEPLOYMENT.md`。
 
+## 安全回归测试
+
+运行：
+
+```bash
+node tests/worker-security.test.mjs
+```
+
+成功输出：
+
+```text
+worker security regression tests passed
+```
+
 ## 文件说明
 
 - `index.html`：页面结构和中文内容
@@ -88,3 +102,6 @@ SUPABASE_SERVICE_ROLE_KEY=你的 Supabase service_role / Secret key
 - `deploy/supabase.sql`：Supabase 数据库结构和权限
 - `deploy/admin.sql`：后台角色、面试分配、评价与审计表
 - `deploy/security-audit.sql`：RLS 和越权风险审计脚本
+- `tests/worker-security.test.mjs`：Worker 身份越权和导出审计回归测试
+- `docs/PIA.md`：个人信息保护影响评估草案
+- `docs/SECURITY-RUNBOOK.md`：验证码、MFA、删除、CSV 和审计日志运维清单
