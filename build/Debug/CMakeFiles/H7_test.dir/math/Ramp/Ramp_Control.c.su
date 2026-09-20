@@ -1,0 +1,14 @@
+/home/xch/桌面/linux/Engneer_lower8.6/math/Ramp/Ramp_Control.c:18:7:RAMP_Accel_Decel_float	32	static
+/home/xch/桌面/linux/Engneer_lower8.6/math/Ramp/Ramp_Control.c:47:10:RAMP_uint16	24	static
+/home/xch/桌面/linux/Engneer_lower8.6/math/Ramp/Ramp_Control.c:80:7:RAMP_float	32	static
+/home/xch/桌面/linux/Engneer_lower8.6/math/Ramp/Ramp_Control.c:117:7:RampInc_float	24	static
+/home/xch/桌面/linux/Engneer_lower8.6/math/Ramp/Ramp_Control.c:158:7:RampCalc	16	static
+/home/xch/桌面/linux/Engneer_lower8.6/math/Ramp/Ramp_Control.c:173:6:RampSetScale	16	static
+/home/xch/桌面/linux/Engneer_lower8.6/math/Ramp/Ramp_Control.c:177:6:RampResetCounter	16	static
+/home/xch/桌面/linux/Engneer_lower8.6/math/Ramp/Ramp_Control.c:182:6:RampInit	16	static
+/home/xch/桌面/linux/Engneer_lower8.6/math/Ramp/Ramp_Control.c:188:6:RampSetCounter	16	static
+/home/xch/桌面/linux/Engneer_lower8.6/math/Ramp/Ramp_Control.c:193:9:RampIsOverflow	16	static
+/home/xch/桌面/linux/Engneer_lower8.6/math/Ramp/Ramp_Control.c:202:7:RampCalcLoop	16	static
+/home/xch/桌面/linux/Engneer_lower8.6/math/Ramp/Ramp_Control.c:227:6:RampSetScaleLoop	16	static
+/home/xch/桌面/linux/Engneer_lower8.6/math/Ramp/Ramp_Control.c:231:6:RampResetCounterLoop	16	static
+/home/xch/桌面/linux/Engneer_lower8.6/math/Ramp/Ramp_Control.c:237:6:RampInitLoop	16	static

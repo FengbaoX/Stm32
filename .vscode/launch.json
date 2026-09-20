@@ -1,0 +1,28 @@
+// Manual debug overrides:
+//   probe: cmsis-dap      // change DEFAULT_DEBUG_PROBE in clangd_config.py
+//   target: stm32h7x.cfg  // change DEFAULT_OPENOCD_TARGET in clangd_config.py
+//   interface: interface/cmsis-dap.cfg  // change DEFAULT_OPENOCD_INTERFACE in clangd_config.py
+//   openocd path: /usr/bin/openocd  // change DEFAULT_OPENOCD_PATH in clangd_config.py
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Debug with OpenOCD (cmsis-dap)",
+            "type": "cortex-debug",
+            "request": "launch",
+            "cwd": "${workspaceFolder}",
+            "executable": "build/Debug/H7_test.elf",
+            "servertype": "openocd",
+            "serverpath": "/usr/bin/openocd",
+            "searchDir": [
+                "/usr/share/openocd/scripts"
+            ],
+            "configFiles": [
+                "interface/cmsis-dap.cfg",
+                "target/stm32h7x.cfg"
+            ],
+            "runToEntryPoint": "main",
+            "showDevDebugOutput": "none"
+        }
+    ]
+}

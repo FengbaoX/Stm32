@@ -1,0 +1,9 @@
+/home/xch/桌面/linux/Engneer_lower8.6/math/SMC/SMC.c:13:7:SMC_Signal	16	static
+/home/xch/桌面/linux/Engneer_lower8.6/math/SMC/SMC.c:29:7:SMC_Sat	24	static
+/home/xch/桌面/linux/Engneer_lower8.6/math/SMC/SMC.c:56:13:SMC_param_init	72	static
+/home/xch/桌面/linux/Engneer_lower8.6/math/SMC/SMC.c:123:6:SMC_Init	64	static
+/home/xch/桌面/linux/Engneer_lower8.6/math/SMC/SMC.c:150:6:SMC_ErrorUpdate_Pos	24	static
+/home/xch/桌面/linux/Engneer_lower8.6/math/SMC/SMC.c:170:6:SMC_ErrorUpdate_Vel	24	static
+/home/xch/桌面/linux/Engneer_lower8.6/math/SMC/SMC.c:188:6:SMC_Clear	16	static
+/home/xch/桌面/linux/Engneer_lower8.6/math/SMC/SMC.c:208:6:SMC_Integval_Clear	16	static
+/home/xch/桌面/linux/Engneer_lower8.6/math/SMC/SMC.c:219:7:SMC_SmcCalculate	40	static

@@ -1,0 +1,11 @@
+h7_test\mpc.o: ..\math\MPC\MPC.c
+h7_test\mpc.o: ..\math\MPC\MPC.h
+h7_test\mpc.o: D:\Stm32Ide\Keil5\core\ARM\ARMCC\Bin\..\include\stdint.h
+h7_test\mpc.o: ../Middlewares/Third_Party/ARM/DSP/Inc/arm_math.h
+h7_test\mpc.o: ../Drivers/CMSIS/Include/cmsis_compiler.h
+h7_test\mpc.o: ../Drivers/CMSIS/Include/cmsis_armcc.h
+h7_test\mpc.o: D:\Stm32Ide\Keil5\core\ARM\ARMCC\Bin\..\include\string.h
+h7_test\mpc.o: D:\Stm32Ide\Keil5\core\ARM\ARMCC\Bin\..\include\math.h
+h7_test\mpc.o: D:\Stm32Ide\Keil5\core\ARM\ARMCC\Bin\..\include\float.h
+h7_test\mpc.o: D:\Stm32Ide\Keil5\core\ARM\ARMCC\Bin\..\include\limits.h
+h7_test\mpc.o: D:\Stm32Ide\Keil5\core\ARM\ARMCC\Bin\..\include\stdlib.h

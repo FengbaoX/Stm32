@@ -1,0 +1,10 @@
+{
+  "variables": [
+    "hfdcan1",
+    "Error",
+    "Judge_Buffer",
+    "rc_ctrl",
+    "ui_g_now_figures",
+    "GameRobotStat"
+  ]
+}

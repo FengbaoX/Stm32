@@ -1,0 +1,16 @@
+/home/xch/桌面/linux/Engneer_lower8.6/Task/chassis.c:25:6:Chassis_Init	40	static
+/home/xch/桌面/linux/Engneer_lower8.6/Task/chassis.c:81:6:Chassis_task	48	static
+/home/xch/桌面/linux/Engneer_lower8.6/Task/chassis.c:149:6:Chassis_Execution	16	static
+/home/xch/桌面/linux/Engneer_lower8.6/Task/chassis.c:169:6:Chassis_kinematic	32	static
+/home/xch/桌面/linux/Engneer_lower8.6/Task/chassis.c:192:13:motor_set_state	32	static
+/home/xch/桌面/linux/Engneer_lower8.6/Task/chassis.c:205:6:Damiao_Tx	16	static
+/home/xch/桌面/linux/Engneer_lower8.6/Task/chassis.c:253:20:set_angle_offset	24	static
+/home/xch/桌面/linux/Engneer_lower8.6/Task/chassis.c:261:13:RC_Chassis	16	static
+/home/xch/桌面/linux/Engneer_lower8.6/Task/chassis.c:345:6:Chassis_ModeCtrl	8	static
+/home/xch/桌面/linux/Engneer_lower8.6/Task/chassis.c:437:6:ca	32	static
+/home/xch/桌面/linux/Engneer_lower8.6/Task/chassis.c:465:9:Timer_Set_Angle	48	static
+/home/xch/桌面/linux/Engneer_lower8.6/Task/chassis.c:484:9:Timer_Wait_sport	32	static
+/home/xch/桌面/linux/Engneer_lower8.6/Task/chassis.c:503:6:Chassis_Power_Limit	48	static
+/home/xch/桌面/linux/Engneer_lower8.6/Task/chassis.c:572:7:get_relative_pos	32	static
+/home/xch/桌面/linux/Engneer_lower8.6/Task/chassis.c:595:7:wrap_to_range	32	static
+/home/xch/桌面/linux/Engneer_lower8.6/Task/chassis.c:604:7:get_yaw_error_dualzero	32	static

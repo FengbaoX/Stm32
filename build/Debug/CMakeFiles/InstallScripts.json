@@ -1,0 +1,8 @@
+{
+	"InstallScripts" : 
+	[
+		"/home/xch/\u684c\u9762/linux/Engneer_lower8.6/build/Debug/cmake_install.cmake",
+		"/home/xch/\u684c\u9762/linux/Engneer_lower8.6/build/Debug/cmake/stm32cubemx/cmake_install.cmake"
+	],
+	"Parallel" : false
+}

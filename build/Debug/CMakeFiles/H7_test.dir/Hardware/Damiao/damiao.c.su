@@ -1,0 +1,9 @@
+/home/xch/桌面/linux/Engneer_lower8.6/Hardware/Damiao/damiao.c:39:7:Motor_enable	24	static
+/home/xch/桌面/linux/Engneer_lower8.6/Hardware/Damiao/damiao.c:46:7:Motor_disable	24	static
+/home/xch/桌面/linux/Engneer_lower8.6/Hardware/Damiao/damiao.c:53:7:Motor_Save_zero	24	static
+/home/xch/桌面/linux/Engneer_lower8.6/Hardware/Damiao/damiao.c:61:8:Motor_clear	24	static
+/home/xch/桌面/linux/Engneer_lower8.6/Hardware/Damiao/damiao.c:74:8:uint_to_float	32	static
+/home/xch/桌面/linux/Engneer_lower8.6/Hardware/Damiao/damiao.c:90:6:float_to_uint	32	static
+/home/xch/桌面/linux/Engneer_lower8.6/Hardware/Damiao/damiao.c:108:7:MIT_CtrlMotor	96	static
+/home/xch/桌面/linux/Engneer_lower8.6/Hardware/Damiao/damiao.c:157:7:PosSpeed_CtrlMotor	80	static
+/home/xch/桌面/linux/Engneer_lower8.6/Hardware/Damiao/damiao.c:200:7:Speed_CtrlMotor	72	static
