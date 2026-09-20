@@ -72,7 +72,7 @@ rule C_COMPILER__FreeRTOS_unscanned_Debug
 # Rule for re-running cmake.
 
 rule RERUN_CMAKE
-  command = /usr/bin/cmake --regenerate-during-build -S/home/xch/桌面/linux/Engneer_lower8.6 -B/home/xch/桌面/linux/Engneer_lower8.6/build/Debug
+  command = /usr/bin/cmake --regenerate-during-build -S/home/xch/桌面/Engneer_lower8.6 -B/home/xch/桌面/Engneer_lower8.6/build/Debug
   description = Re-running CMake...
   generator = 1
 

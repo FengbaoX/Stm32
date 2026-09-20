@@ -23,7 +23,6 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "Bsp_DBUS/uart_bsp.h"
-#include "RS485/RS485.h"
 #include "Judge_task/Judge_task.h"
 /* USER CODE END Includes */
 
@@ -321,7 +320,7 @@ void USART1_IRQHandler(void)
 		// { volatile uint32_t _rd = huart1.Instance->RDR; (void)_rd; }
     
 //		__HAL_UART_CLEAR_FLAG(&huart1, UART_CLEAR_OREF | UART_CLEAR_NEF | UART_CLEAR_PEF | UART_CLEAR_FEF);
-		RS485_1_CallBack();
+		// RS485_1_CallBack();
 		
 	}
   /* USER CODE END USART1_IRQn 1 */
@@ -408,10 +407,9 @@ void USART6_IRQHandler(void)
   /* USER CODE BEGIN USART6_IRQn 1 */
 	if (__HAL_UART_GET_FLAG(&huart6, UART_FLAG_IDLE)) {
         __HAL_UART_CLEAR_IDLEFLAG(&huart6);
-//		HAL_UART_DMAStop(&huart6);  //   
-    //
+    // HAL_UART_DMAStop(&huart6); 
     __HAL_UART_CLEAR_FLAG(&huart6, UART_CLEAR_OREF | UART_CLEAR_NEF | UART_CLEAR_PEF | UART_CLEAR_FEF);
-        RS485_2_CallBack();
+    RC_IdleCallback();
 	}
   /* USER CODE END USART6_IRQn 1 */
 }

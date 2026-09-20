@@ -1,6 +1,6 @@
-/home/xch/桌面/linux/Engneer_lower8.6/Core/Src/freertos.c:106:6:MX_FREERTOS_Init	8	static
-/home/xch/桌面/linux/Engneer_lower8.6/Core/Src/freertos.c:160:6:StartDefaultTask	16	static
-/home/xch/桌面/linux/Engneer_lower8.6/Core/Src/freertos.c:179:13:Chassis_task	16	static
-/home/xch/桌面/linux/Engneer_lower8.6/Core/Src/freertos.c:198:13:Damiao_Tx	16	static
-/home/xch/桌面/linux/Engneer_lower8.6/Core/Src/freertos.c:216:13:ui_send_task	16	static
-/home/xch/桌面/linux/Engneer_lower8.6/Core/Src/freertos.c:234:13:Wave_Task	16	static
+/home/xch/桌面/Engneer_lower8.6/Core/Src/freertos.c:106:6:MX_FREERTOS_Init	8	static
+/home/xch/桌面/Engneer_lower8.6/Core/Src/freertos.c:160:6:StartDefaultTask	16	static
+/home/xch/桌面/Engneer_lower8.6/Core/Src/freertos.c:179:13:Chassis_task	16	static
+/home/xch/桌面/Engneer_lower8.6/Core/Src/freertos.c:198:13:Damiao_Tx	16	static
+/home/xch/桌面/Engneer_lower8.6/Core/Src/freertos.c:216:13:ui_send_task	16	static
+/home/xch/桌面/Engneer_lower8.6/Core/Src/freertos.c:234:13:Wave_Task	16	static

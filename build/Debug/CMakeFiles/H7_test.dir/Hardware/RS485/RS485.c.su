@@ -1,9 +1,0 @@
-/home/xch/桌面/linux/Engneer_lower8.6/Hardware/RS485/RS485.c:16:6:RS485_1_Init	8	static
-/home/xch/桌面/linux/Engneer_lower8.6/Hardware/RS485/RS485.c:23:6:RS485_2_Init	8	static
-/home/xch/桌面/linux/Engneer_lower8.6/Hardware/RS485/RS485.c:31:6:RS485_1_TX	32	static
-/home/xch/桌面/linux/Engneer_lower8.6/Hardware/RS485/RS485.c:37:6:RS485_2_TX	16	static
-/home/xch/桌面/linux/Engneer_lower8.6/Hardware/RS485/RS485.c:43:13:RS485_1TXData_slove	8	static
-/home/xch/桌面/linux/Engneer_lower8.6/Hardware/RS485/RS485.c:50:6:RS485_1_CallBack	24	static
-/home/xch/桌面/linux/Engneer_lower8.6/Hardware/RS485/RS485.c:58:6:RS485_Data_slove	24	static
-/home/xch/桌面/linux/Engneer_lower8.6/Hardware/RS485/RS485.c:84:6:RS485_2_CallBack	8	static
-/home/xch/桌面/linux/Engneer_lower8.6/Hardware/RS485/RS485.c:90:6:HAL_UART_TxCpltCallback	16	static

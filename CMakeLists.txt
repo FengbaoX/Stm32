@@ -52,7 +52,6 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/Hardware/Damiao/damiao.c
     ${CMAKE_CURRENT_SOURCE_DIR}/Hardware/Judge_task/Judge_task.c
     ${CMAKE_CURRENT_SOURCE_DIR}/Hardware/judgement_info/judgement_info.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/Hardware/RS485/RS485.c
     ${CMAKE_CURRENT_SOURCE_DIR}/Hardware/UI/ui_g.c
     ${CMAKE_CURRENT_SOURCE_DIR}/Hardware/UI/ui_interface.c
 

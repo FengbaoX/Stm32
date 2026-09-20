@@ -80,21 +80,21 @@
 				{
 					"directoryIndex" : 1,
 					"id" : "FreeRTOS::@768a070a0fe75716b479",
-					"jsonFile" : "target-FreeRTOS-Debug-69270d0ca777c0c46d4b.json",
+					"jsonFile" : "target-FreeRTOS-Debug-6c0d38e4c34edd99da89.json",
 					"name" : "FreeRTOS",
 					"projectIndex" : 0
 				},
 				{
 					"directoryIndex" : 0,
 					"id" : "H7_test::@6890427a1f51a3e7e1df",
-					"jsonFile" : "target-H7_test-Debug-74f213bc38e5eed8fc2e.json",
+					"jsonFile" : "target-H7_test-Debug-0923fe26ccaf7546997d.json",
 					"name" : "H7_test",
 					"projectIndex" : 0
 				},
 				{
 					"directoryIndex" : 1,
 					"id" : "STM32_Drivers::@768a070a0fe75716b479",
-					"jsonFile" : "target-STM32_Drivers-Debug-42ec755e15a2d501c493.json",
+					"jsonFile" : "target-STM32_Drivers-Debug-b6e24974044b2d6337b3.json",
 					"name" : "STM32_Drivers",
 					"projectIndex" : 0
 				}
@@ -104,8 +104,8 @@
 	"kind" : "codemodel",
 	"paths" : 
 	{
-		"build" : "/home/xch/\u684c\u9762/linux/Engneer_lower8.6/build/Debug",
-		"source" : "/home/xch/\u684c\u9762/linux/Engneer_lower8.6"
+		"build" : "/home/xch/\u684c\u9762/Engneer_lower8.6/build/Debug",
+		"source" : "/home/xch/\u684c\u9762/Engneer_lower8.6"
 	},
 	"version" : 
 	{

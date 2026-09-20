@@ -179,7 +179,7 @@
 				}
 			],
 			"type" : "INTERNAL",
-			"value" : "/home/xch/\u684c\u9762/linux/Engneer_lower8.6/build/Debug"
+			"value" : "/home/xch/\u684c\u9762/Engneer_lower8.6/build/Debug"
 		},
 		{
 			"name" : "CMAKE_CACHE_MAJOR_VERSION",
@@ -635,7 +635,7 @@
 				}
 			],
 			"type" : "STATIC",
-			"value" : "/home/xch/\u684c\u9762/linux/Engneer_lower8.6/build/Debug/CMakeFiles/pkgRedirects"
+			"value" : "/home/xch/\u684c\u9762/Engneer_lower8.6/build/Debug/CMakeFiles/pkgRedirects"
 		},
 		{
 			"name" : "CMAKE_GENERATOR",
@@ -695,7 +695,7 @@
 				}
 			],
 			"type" : "INTERNAL",
-			"value" : "/home/xch/\u684c\u9762/linux/Engneer_lower8.6"
+			"value" : "/home/xch/\u684c\u9762/Engneer_lower8.6"
 		},
 		{
 			"name" : "CMAKE_INSTALL_PREFIX",
@@ -1211,7 +1211,7 @@
 				}
 			],
 			"type" : "UNINITIALIZED",
-			"value" : "/home/xch/\u684c\u9762/linux/Engneer_lower8.6/cmake/gcc-arm-none-eabi.cmake"
+			"value" : "/home/xch/\u684c\u9762/Engneer_lower8.6/cmake/gcc-arm-none-eabi.cmake"
 		},
 		{
 			"name" : "CMAKE_UNAME",
@@ -1251,7 +1251,7 @@
 				}
 			],
 			"type" : "STATIC",
-			"value" : "/home/xch/\u684c\u9762/linux/Engneer_lower8.6/build/Debug"
+			"value" : "/home/xch/\u684c\u9762/Engneer_lower8.6/build/Debug"
 		},
 		{
 			"name" : "H7_test_IS_TOP_LEVEL",
@@ -1275,7 +1275,7 @@
 				}
 			],
 			"type" : "STATIC",
-			"value" : "/home/xch/\u684c\u9762/linux/Engneer_lower8.6"
+			"value" : "/home/xch/\u684c\u9762/Engneer_lower8.6"
 		}
 	],
 	"kind" : "cache",

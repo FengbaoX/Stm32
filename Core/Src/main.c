@@ -30,7 +30,6 @@
 /* USER CODE BEGIN Includes */
 #include "Bsp_DBUS/uart_bsp.h" 
 #include "Mycan/Mycan.h"
-#include "RS485/RS485.h"
 #include "UI/ui.h"
 #include "Judge_task/Judge_task.h"
 /* USER CODE END Includes */
@@ -117,12 +116,10 @@ int main(void)
   MX_USART10_UART_Init();
   /* USER CODE BEGIN 2 */
   
-//  D_BUS_Init();
-  
-  RS485_1_Init();
+  D_BUS_Init();
 //  RS485_2_Init();
   Judge_Init();
-bsp_can_init();
+  bsp_can_init();
   /* USER CODE END 2 */
 
   /* Init scheduler */

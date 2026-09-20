@@ -14,14 +14,14 @@ static int16_t RC_abs(int16_t value);
 
 static void RC_restart(uint16_t dma_buf_num)
 {
-//    HAL_UART_DMAStop(&huart2);
-//    HAL_UART_Receive_DMA(&huart2, SBUS_rx_buf[0], dma_buf_num);
+   HAL_UART_DMAStop(&huart6);
+   HAL_UART_Receive_DMA(&huart6, SBUS_rx_buf[0], dma_buf_num);
 }
 void D_BUS_Init()
 {
-//	HAL_UART_Receive_DMA(&huart2, SBUS_rx_buf[current_rx_buf_index], SBUS_RX_BUF_NUM); // 接收完毕后重启
-//	__HAL_LINKDMA(&huart2, hdmarx, hdma_usart2_rx);
-//	__HAL_UART_ENABLE_IT(&huart2, UART_IT_IDLE);
+	HAL_UART_Receive_DMA(&huart6, SBUS_rx_buf[current_rx_buf_index], SBUS_RX_BUF_NUM); // 接收完毕后重启
+	__HAL_LINKDMA(&huart6, hdmarx, hdma_usart2_rx);
+	__HAL_UART_ENABLE_IT(&huart6, UART_IT_IDLE);
 }
 // 判断遥控器数据是否出错。
 uint8_t RC_data_is_error(void)
@@ -140,13 +140,13 @@ void SBUS_TO_RC(volatile const uint8_t *sbus_buf, RC_ctrl_t *rc_ctrl)
 }
 
 // 空闲中断回调：切换缓冲区并解析数据
-//void RC_IdleCallback(void) {
+void RC_IdleCallback(void) {
 
-//	SBUS_TO_RC(SBUS_rx_buf[current_rx_buf_index], &rc_ctrl);
-//  current_rx_buf_index = !current_rx_buf_index; // 切换缓冲区
-//	HAL_UART_Receive_DMA(&huart2, SBUS_rx_buf[current_rx_buf_index], RC_FRAME_LENGTH);
-//	RC_MODE_CONTROL();
-//}
+	SBUS_TO_RC(SBUS_rx_buf[current_rx_buf_index], &rc_ctrl);
+    current_rx_buf_index = !current_rx_buf_index; // 切换缓冲区
+	HAL_UART_Receive_DMA(&huart6, SBUS_rx_buf[current_rx_buf_index], RC_FRAME_LENGTH);
+	RC_MODE_CONTROL();
+}
 
 void RC_MODE_CONTROL()
 {

@@ -1,6 +1,5 @@
 #include "chassis.h"
 #include "Bsp_DBUS/uart_bsp.h"
-#include "RS485/RS485.h"
 #include "cmsis_os2.h"
 #include "SMC/SMC.h"
 #include "MPC/MPC.h"
@@ -46,7 +45,6 @@ void Chassis_Init()
 	Chassis_Structure.PID_Structure_Camp = Chassis_M3508_PID+4;
 	Chassis_Structure.PID_Chassis_Fellow = &Chassis_Fellow_PID;
 	Chassis_Structure.PID_joints_SMC = Chassis_Supper;
-	Chassis_Structure.SMC_YAW = SMC_YAW_Arm;
 
 //	//PID关节PID位置环初始化
 	SMC_Init(Chassis_Structure.PID_joints_SMC,15.5f,18.5f,0,10.0f, 0.04, 0.6, EXPONENT, 0, 0, 0, 0, 0);
@@ -69,13 +67,6 @@ void Chassis_Init()
 	0, 0, 0.0f,0.0f,0.0f,0);
 	PID_Init(Chassis_Auto_Aim+1, 5, 0, 0, 5, 0, 0,
 	0, 0, 0.0f,0.0f,0.0f,0);
-
-	LESO_Init(&YAW_LESO, 0.55f, 0, 0.02f, 0.2, 1, 0.1f, 0.001);
-
-	MPC_Init(&MPC_Yaw, 15, 3, 1.751700f, 0.101729f, 0.01f, 15.0f, -15.0f, 5.0f,
-	             5000.0f, 15.0f, 5000.0f, 1.0f);
-	//滤波器初始化
-	KalmanCreate(&Chassis_Fellow_Filter, 1.5, 999);
 }
 uint8_t count;
 void Chassis_task()
@@ -87,21 +78,9 @@ void Chassis_task()
 		if(Infantry_Mode != No_Force_mode)
 		{
 			//fellow the loop
-			static float Fellow_Zero;
-			if(Chassis_Structure.DeferredFollowUp)
-			{
-				Fellow_Zero = get_relative_pos(DM_ARM_Yawjoint.position, 0, PI, -PI);
-				KalmanFilter(&Chassis_Fellow_Filter, Fellow_Zero);
-				PID_Calculate(Chassis_Structure.PID_Chassis_Fellow, 0, Fellow_Zero);
-				Chassis_Structure.Vz = Chassis_Structure.PID_Chassis_Fellow->Output;
-			}
-			//底盘速度分解
-			{
-			    float set_speed_aligned[4];
-			    Chassis_kinematic(Chassis_Structure.Vx, Chassis_Structure.Vy, Chassis_Structure.Vz, set_speed_aligned);
-			    memcpy(Chassis_Structure.Set_Speed, set_speed_aligned, sizeof(set_speed_aligned));
-			}
-			//关节角度计算
+			float set_speed_aligned[4];
+			Chassis_kinematic(Chassis_Structure.Vx, Chassis_Structure.Vy, Chassis_Structure.Vz, set_speed_aligned);
+			memcpy(Chassis_Structure.Set_Speed, set_speed_aligned, sizeof(set_speed_aligned));
 			for(int i = 0; i < 4; i++) {
 				SMC_ErrorUpdate_Pos(Chassis_Structure.PID_joints_SMC + i,
 					Chassis_Structure.Set_Angle[i],
@@ -109,25 +88,9 @@ void Chassis_task()
 					DM_Supporting_Wheel[i].velocity);
 				SMC_SmcCalculate(Chassis_Structure.PID_joints_SMC + i);
 			}
-
-			//机械臂YAW环
-			static float YawOverZero;
-			if(Chassis_Structure.Is_Fellow&&!Chassis_Structure.DeferredFollowUp){
-				YawOverZero = get_relative_pos(DM_ARM_Yawjoint.position, RX_Data_Ctrl.YAW_Target.float_num, PI, -PI);
-				SMC_ErrorUpdate_Pos(Chassis_Structure.SMC_YAW, YawOverZero, 0, RX_Data_Ctrl.Yaw_Speed.float_num);
-				SMC_SmcCalculate(Chassis_Structure.SMC_YAW);
-
-			}else{
-				if(fabsf(DM_ARM_Yawjoint.position)<0.1f)
-					Chassis_Structure.DeferredFollowUp = 0;
-				YawOverZero = get_relative_pos(RX_Data_Ctrl.Yaw.float_num, RX_Data_Ctrl.Yaw_Yaw_offest.float_num, PI, -PI);
-				SMC_ErrorUpdate_Pos(Chassis_Structure.SMC_YAW, YawOverZero, 0, RX_Data_Ctrl.Yaw_Speed.float_num);
-				SMC_SmcCalculate(Chassis_Structure.SMC_YAW);
-			}
 			//底盘轮子计算
 			for(int i = 0; i < 4; i++)
 				PID_Calculate(Chassis_Structure.PID_Structure_Wheel + i, Chassis_M3508[i].speed_rpm, Chassis_Structure.Set_Speed[i]);
-
 			//底盘输出
 			PID_Calculate(Chassis_Structure.PID_Structure_Camp, Chassis_M3508[4].speed_rpm, -Chassis_Structure.Vc[0]);
 			PID_Calculate(Chassis_Structure.PID_Structure_Camp+1, Chassis_M3508[5].speed_rpm, Chassis_Structure.Vc[1]);
@@ -169,8 +132,8 @@ void Chassis_Execution()
 void Chassis_kinematic(float Vx, float Vy, float Vz, float Vchass[4])
 {
 	static float Vx_t, Vy_t;
-	Vx_t = Vx*arm_cos_f32(DM_ARM_Yawjoint.position) - Vy*arm_sin_f32(DM_ARM_Yawjoint.position);
-	Vy_t = Vx*arm_sin_f32(DM_ARM_Yawjoint.position) + Vy*arm_cos_f32(DM_ARM_Yawjoint.position);
+	Vx_t = Vx*arm_cos_f32(0) - Vy*arm_sin_f32(0);
+	Vy_t = Vx*arm_sin_f32(0) + Vy*arm_cos_f32(0);
 	Vchass[0]= -(arm_cos_f32(_1_4_PI)*Vx_t + arm_cos_f32(_3_4_PI)*Vy_t + Vz*WHEEL_DISTANCE)/WHEEL_RADIUS/RPM_TO_RAD*19;
 	Vchass[1]= (arm_cos_f32(_3_4_PI)*Vx_t + arm_cos_f32(_5_4_PI)*Vy_t + Vz*WHEEL_DISTANCE)/WHEEL_RADIUS/RPM_TO_RAD*19;
 	Vchass[2]= (arm_cos_f32(_5_4_PI)*Vx_t + arm_cos_f32(_7_4_PI)*Vy_t + Vz*WHEEL_DISTANCE)/WHEEL_RADIUS/RPM_TO_RAD*19;
@@ -280,43 +243,6 @@ static void RC_Chassis(void)
 			Chassis_Structure.Vx = rc_ctrl.rc.ch[0]/220.0f;//底盘速度x轴，限制3m/s
 			Chassis_Structure.Vy = rc_ctrl.rc.ch[1]/220.0f;//底盘速度y轴，限制3m/s
 			Chassis_Structure.Vz = rc_ctrl.rc.ch[2]/220.0f;
-		}
-		else if(Infantry_Mode == PC_Control)
-		{
-			//键盘控制底盘(方向由 Other_Flag 控制)
-			float dir = ((RX_Data_Ctrl.Other_Flag & 0x01) == 0) ? 1.0f : -1.0f;
-			if(IF_KEY_PRESSED_W)
-				Chassis_Structure.Vy = 1.5f * dir;
-			else if(IF_KEY_PRESSED_S)
-				Chassis_Structure.Vy = -1.5f * dir;
-			else
-				Chassis_Structure.Vy = 0;
-			if(IF_KEY_PRESSED_A)
-				Chassis_Structure.Vx = -1.2f * dir;
-			else if(IF_KEY_PRESSED_D)
-				Chassis_Structure.Vx = 1.2f * dir;
-			else
-				Chassis_Structure.Vx = 0;
-			if(Chassis_Structure.Is_Fellow){
-				Chassis_Structure.Vz = rc_ctrl.mouse.x/30.0;
-			}else if(IF_KEY_PRESSED_SHIFT){
-				Chassis_Structure.Vz = 6.0f;
-			}else{
-				Chassis_Structure.Vz = 0.0f;
-			}
-
-			if(IF_KEY_PRESSED_SHIFT)
-			{	//shift加速倍率
-				Chassis_Structure.Vx *= Chassis_Structure.Fast_Factor;
-				Chassis_Structure.Vy *= Chassis_Structure.Fast_Factor;
-			}
-			if(IF_KEY_PRESSED_CTRL)
-			{	//ctrl减速倍率
-				Chassis_Structure.Vx *= Chassis_Structure.Slow_Factor;
-				Chassis_Structure.Vy *= Chassis_Structure.Slow_Factor;
-			}
-			zero_angle[1] = 0.20f;
-			zero_angle[2] = -0.20f;
 		}
 		else if(Infantry_Mode == Cheak_mode)
 		{

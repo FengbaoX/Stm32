@@ -3,7 +3,6 @@
 #include "Mycan/Mycan.h"
 #include "Damiao/damiao.h"
 #include "CRC/protocol.h"
-#include "RS485/RS485.h"
 #include "Mycan/Mycan.h"
 #include "cmsis_os2.h" 
 #include <stdio.h>

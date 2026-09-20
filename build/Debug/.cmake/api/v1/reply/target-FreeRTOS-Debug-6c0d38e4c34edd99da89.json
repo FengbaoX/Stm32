@@ -117,43 +117,43 @@
 			[
 				{
 					"backtrace" : 2,
-					"path" : "/home/xch/\u684c\u9762/linux/Engneer_lower8.6/cmake/stm32cubemx/../../Core/Inc"
+					"path" : "/home/xch/\u684c\u9762/Engneer_lower8.6/cmake/stm32cubemx/../../Core/Inc"
 				},
 				{
 					"backtrace" : 2,
-					"path" : "/home/xch/\u684c\u9762/linux/Engneer_lower8.6/cmake/stm32cubemx/../../Drivers/STM32H7xx_HAL_Driver/Inc"
+					"path" : "/home/xch/\u684c\u9762/Engneer_lower8.6/cmake/stm32cubemx/../../Drivers/STM32H7xx_HAL_Driver/Inc"
 				},
 				{
 					"backtrace" : 2,
-					"path" : "/home/xch/\u684c\u9762/linux/Engneer_lower8.6/cmake/stm32cubemx/../../Drivers/STM32H7xx_HAL_Driver/Inc/Legacy"
+					"path" : "/home/xch/\u684c\u9762/Engneer_lower8.6/cmake/stm32cubemx/../../Drivers/STM32H7xx_HAL_Driver/Inc/Legacy"
 				},
 				{
 					"backtrace" : 2,
-					"path" : "/home/xch/\u684c\u9762/linux/Engneer_lower8.6/cmake/stm32cubemx/../../Middlewares/Third_Party/FreeRTOS/Source/include"
+					"path" : "/home/xch/\u684c\u9762/Engneer_lower8.6/cmake/stm32cubemx/../../Middlewares/Third_Party/FreeRTOS/Source/include"
 				},
 				{
 					"backtrace" : 2,
-					"path" : "/home/xch/\u684c\u9762/linux/Engneer_lower8.6/cmake/stm32cubemx/../../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2"
+					"path" : "/home/xch/\u684c\u9762/Engneer_lower8.6/cmake/stm32cubemx/../../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2"
 				},
 				{
 					"backtrace" : 2,
-					"path" : "/home/xch/\u684c\u9762/linux/Engneer_lower8.6/cmake/stm32cubemx/../../Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F"
+					"path" : "/home/xch/\u684c\u9762/Engneer_lower8.6/cmake/stm32cubemx/../../Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F"
 				},
 				{
 					"backtrace" : 2,
-					"path" : "/home/xch/\u684c\u9762/linux/Engneer_lower8.6/cmake/stm32cubemx/../../Drivers/CMSIS/RTOS2/Include"
+					"path" : "/home/xch/\u684c\u9762/Engneer_lower8.6/cmake/stm32cubemx/../../Drivers/CMSIS/RTOS2/Include"
 				},
 				{
 					"backtrace" : 2,
-					"path" : "/home/xch/\u684c\u9762/linux/Engneer_lower8.6/cmake/stm32cubemx/../../Drivers/CMSIS/Device/ST/STM32H7xx/Include"
+					"path" : "/home/xch/\u684c\u9762/Engneer_lower8.6/cmake/stm32cubemx/../../Drivers/CMSIS/Device/ST/STM32H7xx/Include"
 				},
 				{
 					"backtrace" : 2,
-					"path" : "/home/xch/\u684c\u9762/linux/Engneer_lower8.6/cmake/stm32cubemx/../../Drivers/CMSIS/Include"
+					"path" : "/home/xch/\u684c\u9762/Engneer_lower8.6/cmake/stm32cubemx/../../Drivers/CMSIS/Include"
 				},
 				{
 					"backtrace" : 2,
-					"path" : "/home/xch/\u684c\u9762/linux/Engneer_lower8.6/cmake/stm32cubemx/../../Middlewares/ST/ARM/DSP/Inc"
+					"path" : "/home/xch/\u684c\u9762/Engneer_lower8.6/cmake/stm32cubemx/../../Middlewares/ST/ARM/DSP/Inc"
 				}
 			],
 			"language" : "C",
