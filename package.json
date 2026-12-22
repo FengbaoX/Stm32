@@ -1,8 +1,8 @@
 {
   "name": "openocd-live-watch",
-  "displayName": "openocd-live-watch",
+  "displayName": "openocd-live-watch Performance",
   "description": "Keil5 style live watch for OpenOCD",
-  "version": "0.0.1",
+  "version": "0.1.14",
   "engines": {
     "vscode": "^1.125.0"
   },
@@ -10,7 +10,9 @@
     "Other"
   ],
   "activationEvents": [
-    "onDebug"
+    "onDebug",
+    "onView:openocdLiveWatchView",
+    "onStartupFinished"
   ],
   "repository": {
     "type": "git",
@@ -60,6 +62,45 @@
         "command": "openocd-live-watch.startRTT",
         "title": "Start RTT Channel",
         "icon": "$(debug-start)"
+      },
+      {
+        "command": "openocd-live-watch.startOpenOcd",
+        "title": "OpenOCD: Start Managed OpenOCD"
+      },
+      {
+        "command": "openocd-live-watch.flashFirmware",
+        "title": "OpenOCD: 烧录固件",
+        "icon": "$(desktop-download)",
+        "enablement": "!openocdLiveWatch.flashing"
+      },
+      {
+        "command": "openocd-live-watch.flashAndReset",
+        "title": "OpenOCD: 烧录并复位",
+        "icon": "$(debug-restart)",
+        "enablement": "!openocdLiveWatch.flashing"
+      },
+      {
+        "command": "openocd-live-watch.readMcuInfo",
+        "title": "OpenOCD: Read MCU Information",
+        "icon": "$(info)"
+      },
+      {
+        "command": "openocd-live-watch.showMemoryUsage",
+        "title": "OpenOCD: Show Memory Usage",
+        "icon": "$(graph)"
+      },
+      {
+        "command": "openocd-live-watch.generateConfig",
+        "title": "OpenOCD: Generate Project Debug Config",
+        "icon": "$(gear)"
+      },
+      {
+        "command": "openocd-live-watch.installRuntime",
+        "title": "OpenOCD: 检查/修复内置 STM32C5 运行时"
+      },
+      {
+        "command": "openocd-live-watch.stopOpenOcd",
+        "title": "OpenOCD: Stop Managed OpenOCD"
       }
     ],
     "menus": {
@@ -78,6 +119,31 @@
         },
         {
           "command": "openocd-live-watch.startRTT",
+          "when": "view == openocdLiveWatchView",
+          "group": "navigation"
+        },
+        {
+          "command": "openocd-live-watch.flashFirmware",
+          "when": "view == openocdLiveWatchView && !openocdLiveWatch.flashing",
+          "group": "navigation"
+        },
+        {
+          "command": "openocd-live-watch.flashAndReset",
+          "when": "view == openocdLiveWatchView && !openocdLiveWatch.flashing",
+          "group": "navigation"
+        },
+        {
+          "command": "openocd-live-watch.generateConfig",
+          "when": "view == openocdLiveWatchView",
+          "group": "navigation"
+        },
+        {
+          "command": "openocd-live-watch.readMcuInfo",
+          "when": "view == openocdLiveWatchView",
+          "group": "navigation"
+        },
+        {
+          "command": "openocd-live-watch.showMemoryUsage",
           "when": "view == openocdLiveWatchView",
           "group": "navigation"
         }
@@ -132,6 +198,11 @@
           "default": "${workspaceFolder}/build/EngneerH7_Cmake.elf",
           "description": "Path to the .elf file"
         },
+        "openocdLiveWatch.gdbPath": {
+          "type": "string",
+          "default": "arm-none-eabi-gdb",
+          "description": "GDB 可执行文件（用于解析 ELF 符号与类型）。默认为 arm-none-eabi-gdb；如需 gdb-multiarch 可设为 gdb-multiarch，也可填完整路径"
+        },
         "openocdLiveWatch.pollInterval": {
           "type": "number",
           "default": 200,
@@ -148,6 +219,93 @@
           "default": 0,
           "minimum": 0,
           "description": "SWD/JTAG 时钟 (kHz)，0=不改动。例如 10000=10MHz"
+        },
+        "openocdLiveWatch.managedOpenOcd.autoStart": {
+          "type": "boolean",
+          "default": false,
+          "description": "Start Live Watch 时，若 Telnet 端口没有 OpenOCD，则自动启动插件托管的 OpenOCD；已有服务始终直接复用"
+        },
+        "openocdLiveWatch.managedOpenOcd.executable": {
+          "type": "string",
+          "default": "",
+          "description": "可选 OpenOCD 可执行文件。留空使用插件内置 STM32C5 OpenOCD；指定后覆盖内置版本，用于切换到其他 OpenOCD 版本"
+        },
+        "openocdLiveWatch.managedOpenOcd.scriptsRoot": {
+          "type": "string",
+          "default": "",
+          "description": "可选 OpenOCD scripts 目录。使用自定义 executable 且无法自动推断时填写；留空时自动推断或使用内置运行时"
+        },
+        "openocdLiveWatch.managedOpenOcd.configFile": {
+          "type": "string",
+          "default": "",
+          "description": "托管 OpenOCD 配置文件。留空使用内置 STM32C542 + CMSIS-DAP 配置"
+        },
+        "openocdLiveWatch.managedOpenOcd.gdbPort": {
+          "type": "number",
+          "default": 3333,
+          "description": "托管 OpenOCD 的 GDB 端口"
+        },
+        "openocdLiveWatch.managedOpenOcd.adapterSerial": {
+          "type": "string",
+          "default": "",
+          "description": "可选 CMSIS-DAP 探针序列号；多探针环境用于指定目标"
+        },
+        "openocdLiveWatch.managedOpenOcd.extraArgs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "追加到 OpenOCD 命令行的参数，例如 [\"-c\", \"adapter speed 4000\"]"
+        },
+        "openocdLiveWatch.generator.probe": {
+          "type": "string",
+          "default": "cmsis-dap",
+          "description": "生成 Cortex-Debug 配置时使用的探针名称"
+        },
+        "openocdLiveWatch.generator.interfaceConfig": {
+          "type": "string",
+          "default": "interface/cmsis-dap.cfg",
+          "description": "生成 Cortex-Debug 配置时使用的 OpenOCD interface 文件"
+        },
+        "openocdLiveWatch.generator.targetConfig": {
+          "type": "string",
+          "default": "auto",
+          "description": "OpenOCD target 文件；auto 从 .ioc、CMake、compile_commands、现有 launch 和 ELF 路径自动识别"
+        },
+        "openocdLiveWatch.generator.device": {
+          "type": "string",
+          "default": "auto",
+          "description": "Cortex-Debug device；auto 从工程芯片字符串自动识别"
+        },
+        "openocdLiveWatch.generator.request": {
+          "type": "string",
+          "enum": [
+            "launch",
+            "attach"
+          ],
+          "default": "launch",
+          "description": "生成的 Cortex-Debug request 类型"
+        },
+        "openocdLiveWatch.generator.armToolchainPath": {
+          "type": "string",
+          "default": "",
+          "description": "生成配置时使用的 ARM toolchain bin 目录；留空自动查找"
+        },
+        "openocdLiveWatch.memoryUsage.linkerScript": {
+          "type": "string",
+          "default": "",
+          "description": "内存占用分析使用的 GNU 链接脚本；留空自动搜索工作区 .ld/.lds"
+        },
+        "openocdLiveWatch.memoryUsage.objdumpPath": {
+          "type": "string",
+          "default": "",
+          "description": "内存占用分析使用的 objdump；留空自动查找 arm-none-eabi-objdump"
+        },
+        "openocdLiveWatch.generator.profileName": {
+          "type": "string",
+          "default": "",
+          "description": "可选 clangd_profiles.json 配置名；留空使用 default"
         },
         "openocdLiveWatch.rtt.pollInterval": {
           "type": "number",
@@ -170,7 +328,7 @@
         },
         "openocdLiveWatch.rtt.waveformRefreshMs": {
           "type": "number",
-          "default": 100,
+          "default": 33,
           "minimum": 16,
           "maximum": 1000,
           "description": "波形 WebView 刷新推送间隔 (ms)，越小越流畅（受数据到达率限制），也可在波形窗口工具栏实时切换"
@@ -185,6 +343,7 @@
     "watch:esbuild": "node esbuild.js --watch",
     "watch:tsc": "tsc --noEmit --watch --project tsconfig.json",
     "package": "npm run check-types && npm run lint && node esbuild.js --production",
+    "vsix": "vsce package --no-dependencies",
     "compile-tests": "tsc -p . --outDir out",
     "watch-tests": "tsc -p . -w --outDir out",
     "pretest": "npm run compile-tests && npm run compile && npm run lint",

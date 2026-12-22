@@ -2,6 +2,8 @@
 .vscode-test/**
 out/**
 node_modules/**
+package-stage/**
+*.vsix
 src/**
 .gitignore
 .yarnrc

@@ -28,5 +28,8 @@ Purpose : User configuration file for RTT.
 **********************************************************************
 */
 
+#define BUFFER_SIZE_UP    4096
+#define BUFFER_SIZE_DOWN  16
+
 #endif
 /*************************** End of file ****************************/
