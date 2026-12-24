@@ -342,11 +342,14 @@ const STM32_TARGETS: Record<string, string> = {
     G4: 'target/stm32g4x.cfg',
     H5: 'target/stm32h5x.cfg',
     H7: 'target/stm32h7x.cfg',
-    L0: 'target/stm32l0x.cfg',
-    L1: 'target/stm32l1x.cfg',
+    L0: 'target/stm32l0.cfg',
+    L1: 'target/stm32l1.cfg',
     L4: 'target/stm32l4x.cfg',
     L5: 'target/stm32l5x.cfg',
+    U0: 'target/stm32u0x.cfg',
+    U3: 'target/stm32u3x.cfg',
     U5: 'target/stm32u5x.cfg',
+    WBA: 'target/stm32wbax.cfg',
     WB: 'target/stm32wbx.cfg',
     WL: 'target/stm32wlx.cfg'
 };
@@ -366,11 +369,17 @@ function launchConfigEvidence(root: string): string {
 function familyFromDevice(device: string): string | undefined {
     const normalized = device.toUpperCase();
     if (!normalized.startsWith('STM32') || normalized.length < 7) { return undefined; }
+    const three = normalized.substring(5, 8);
+    if (STM32_TARGETS[three]) { return three; }
     return normalized.substring(5, 7);
 }
 
 function familyFromTarget(targetConfig: string): string | undefined {
-    const match = targetConfig.toLowerCase().match(/stm32([a-z]\d)[a-z0-9]*\.cfg/);
+    const normalized = targetConfig.toLowerCase();
+    for (const [family, target] of Object.entries(STM32_TARGETS)) {
+        if (target.toLowerCase() === normalized) { return family; }
+    }
+    const match = normalized.match(/stm32([a-z]{1,2}\d)[a-z0-9_-]*\.cfg/);
     return match ? match[1].toUpperCase() : undefined;
 }
 
@@ -602,7 +611,7 @@ function resolveRuntime(root: string, options: ConfigGeneratorOptions, targetCon
     if (options.bundledRuntime) {
         return {
             ...options.bundledRuntime,
-            source: '插件内置 STM32C5 运行时'
+            source: '插件内置 OpenOCD 运行时'
         };
     }
     const cachedRuntime = discoverCachedOpenOcdRuntime();
@@ -615,7 +624,7 @@ function resolveRuntime(root: string, options: ConfigGeneratorOptions, targetCon
         return { executable: systemOpenOcd, scriptsRoot, source: 'PATH 中的系统 OpenOCD' };
     }
     throw new Error(
-        '未找到可用的 STM32C5 OpenOCD。当前平台没有内置运行时，' +
+        '未找到可用的 OpenOCD。当前平台没有内置运行时，' +
         '请设置 managedOpenOcd.executable 与 scriptsRoot 使用外部 OpenOCD 版本。'
     );
 }
@@ -773,6 +782,64 @@ export function mergeSettings(existing: unknown, generated: JsonObject): JsonObj
     return {
         ...(isJsonObject(existing) ? existing : {}),
         ...generated
+    };
+}
+
+/**
+ * Cortex-Debug 会自行启动 OpenOCD，因此插件的 adapterSpeed 不能只下发给
+ * 托管 OpenOCD，还需要传递给 Cortex-Debug 会话。
+ *
+ * 注意不能放进 openOCDLaunchCommands：该命令在 OpenOCD init 之前执行，
+ * 部分芯片（例如 STM32C5）复位后只能以 500 kHz 完成首次 DPIDR 读取。
+ * 这里改为 GDB 连接成功后的 preLaunch/preAttachCommands，在目标识别完成后升速。
+ * 若用户已经显式配置 adapter speed，则保持原样。
+ */
+export function isStm32C5DebugConfiguration(configuration: Record<string, unknown>): boolean {
+    const device = typeof configuration.device === 'string' ? configuration.device : '';
+    if (/stm32c5/i.test(device)) {
+        return true;
+    }
+    const configFiles = Array.isArray(configuration.configFiles)
+        ? configuration.configFiles.filter((file): file is string => typeof file === 'string').join(' ')
+        : '';
+    return /stm32c5/i.test(configFiles);
+}
+
+export function applyOpenOcdAdapterSpeed(
+    configuration: Record<string, unknown>,
+    adapterSpeed: number
+): Record<string, unknown> {
+    const speed = Math.round(adapterSpeed);
+    if (!Number.isFinite(speed) || speed <= 0) {
+        return configuration;
+    }
+    if (configuration.type !== 'cortex-debug') {
+        return configuration;
+    }
+    if (configuration.servertype && configuration.servertype !== 'openocd') {
+        return configuration;
+    }
+
+    const openOcdLaunchCommands = Array.isArray(configuration.openOCDLaunchCommands)
+        ? configuration.openOCDLaunchCommands.filter((command): command is string => typeof command === 'string')
+        : [];
+    if (openOcdLaunchCommands.some(command => /\badapter\s+speed(?:\s|$)/i.test(command))) {
+        return configuration;
+    }
+
+    const commandProperty = configuration.request === 'attach'
+        ? 'preAttachCommands'
+        : 'preLaunchCommands';
+    const existingCommands = Array.isArray(configuration[commandProperty])
+        ? (configuration[commandProperty] as unknown[]).filter((command): command is string => typeof command === 'string')
+        : [];
+    if (existingCommands.some(command => /\badapter\s+speed(?:\s|$)/i.test(command))) {
+        return configuration;
+    }
+
+    return {
+        ...configuration,
+        [commandProperty]: [...existingCommands, `monitor adapter speed ${speed}`]
     };
 }
 

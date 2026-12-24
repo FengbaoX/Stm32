@@ -8,7 +8,12 @@ import * as util from 'util';
 import { ManagedOpenOcd } from './openocdManager';
 import { generateProjectConfiguration } from './configGenerator';
 import { ensureBundledOpenOcdRuntime } from './runtimeInstaller';
-import { detectProjectMcu, formatGdbFallbackWarning } from './configGeneratorCore';
+import {
+    applyOpenOcdAdapterSpeed,
+    detectProjectMcu,
+    formatGdbFallbackWarning,
+    isStm32C5DebugConfiguration
+} from './configGeneratorCore';
 import { findOnPath } from './openocdRuntime';
 import { readOpenOcdInfo } from './mcuInfoCore';
 import { showMcuInfo } from './mcuInfo';
@@ -32,6 +37,13 @@ interface VariableInfo {
     isExpandable: boolean;
     children?: VariableInfo[];
     enumMap?: Record<number, string>;
+}
+
+interface VariableResolutionCache {
+    elfPath: string;
+    stamp: string;
+    values: Map<string, VariableInfo | null>;
+    pending: Map<string, Promise<VariableInfo | null>>;
 }
 
 class LiveWatchProvider implements vscode.TreeDataProvider<WatchItem> {
@@ -108,6 +120,7 @@ let managedOpenOcd: ManagedOpenOcd | undefined;
 let watchList: VariableInfo[] = [];
 let liveWatchProvider: LiveWatchProvider;
 let currentElfPath = "";
+let variableResolutionCache: VariableResolutionCache | undefined;
 const expandedNodes = new Set<string>();
 let refreshTimer: NodeJS.Timeout | undefined;
 // 常驻变量编辑器（createInputBox）：回车写入后保持打开，可连续修改，Esc 关闭
@@ -157,6 +170,34 @@ export function activate(context: vscode.ExtensionContext) {
     context.subscriptions.push(outputChannel);
     const managedOpenOcdForSession = new ManagedOpenOcd(context, outputChannel);
     managedOpenOcd = managedOpenOcdForSession;
+    let debugLaunchStartedAt: number | undefined;
+    context.subscriptions.push(vscode.debug.registerDebugConfigurationProvider('cortex-debug', {
+        resolveDebugConfiguration: async (_folder, debugConfiguration) => {
+            if (debugConfiguration.type === 'cortex-debug') {
+                debugLaunchStartedAt = Date.now();
+                const stopped = await managedOpenOcdForSession.stop();
+                if (stopped) {
+                    outputChannel.appendLine(
+                        '[OPENOCD] Cortex-Debug 启动前已停止插件托管 OpenOCD，释放探针'
+                    );
+                }
+
+                const adapterSpeed = vscode.workspace
+                    .getConfiguration('openocdLiveWatch')
+                    .get<number>('adapterSpeed', 0);
+                const source = debugConfiguration as unknown as Record<string, unknown>;
+                const updated = applyOpenOcdAdapterSpeed(source, adapterSpeed);
+                if (updated !== source) {
+                    const targetName = isStm32C5DebugConfiguration(source) ? ' STM32C5 ' : 'Cortex-Debug ';
+                    outputChannel.appendLine(
+                        `[CONFIG]${targetName}连接目标后使用 adapter speed ${Math.round(adapterSpeed)} kHz`
+                    );
+                    return updated as unknown as vscode.DebugConfiguration;
+                }
+            }
+            return debugConfiguration;
+        }
+    }));
     context.subscriptions.push(vscode.workspace.onDidChangeConfiguration(event => {
         if (event.affectsConfiguration('openocdLiveWatch.gdbPath')) {
             lastGdbFallbackWarning = '';
@@ -198,6 +239,8 @@ export function activate(context: vscode.ExtensionContext) {
         const rttServerPort = configuration.get<number>('rtt.serverPort', 50003);
         const rttWasActive = rttEnabled;
         const resumeMonitoring = Boolean(client || watchInterval || rttEnabled);
+        let managedOpenOcdOwned = false;
+        let keepManagedOpenOcdForMonitoring = false;
 
         flashing = true;
         await vscode.commands.executeCommand('setContext', 'openocdLiveWatch.flashing', true);
@@ -216,6 +259,8 @@ export function activate(context: vscode.ExtensionContext) {
                 async progress => {
                     progress.report({ message: '连接 OpenOCD...' });
                     await managedOpenOcdForSession.ensureRunning();
+                    // 即便这次是复用已运行端口，只要底层进程由插件创建，烧录后仍可选择释放。
+                    managedOpenOcdOwned = managedOpenOcdForSession.hasManagedProcess;
                     if (rttWasActive) {
                         progress.report({ message: '停止 RTT 轮询...' });
                         const cleanupCommands: Array<[string, string]> = [
@@ -258,7 +303,11 @@ export function activate(context: vscode.ExtensionContext) {
                     };
 
                     const output = await runOpenOcdFlash(port, elfPath, resetAfter, {
-                        onOutput: handleOutput
+                        onOutput: handleOutput,
+                        workspaceFolder: vscode.workspace.workspaceFolders?.[0]?.uri.fsPath,
+                        onPathPrepared: (_originalPath, openOcdPath) => {
+                            outputChannel.appendLine(`[FLASH] OpenOCD ASCII 路径: ${openOcdPath}`);
+                        }
                     });
                     handleOutput(output);
                     const trailing = pending.replace(/^>\s*/, '').trim();
@@ -275,6 +324,7 @@ export function activate(context: vscode.ExtensionContext) {
                     : `烧录成功: ${path.basename(elfPath)}（目标保持暂停）`
             );
             if (resetAfter && resumeMonitoring) {
+                keepManagedOpenOcdForMonitoring = true;
                 setTimeout(() => {
                     void vscode.commands.executeCommand('openocd-live-watch.startWatch');
                 }, 300);
@@ -285,6 +335,12 @@ export function activate(context: vscode.ExtensionContext) {
             outputChannel.show(true);
             vscode.window.showErrorMessage(`${label}失败: ${message}`);
         } finally {
+            if (managedOpenOcdOwned && !keepManagedOpenOcdForMonitoring) {
+                const stopped = await managedOpenOcdForSession.stop();
+                if (stopped) {
+                    outputChannel.appendLine('[OPENOCD] 烧录结束，已停止插件托管 OpenOCD 并释放探针');
+                }
+            }
             flashing = false;
             void vscode.commands.executeCommand('setContext', 'openocdLiveWatch.flashing', false);
         }
@@ -322,21 +378,93 @@ export function activate(context: vscode.ExtensionContext) {
     context.subscriptions.push(treeView.onDidExpandElement(e => expandedNodes.add(e.element.info.expr)));
     context.subscriptions.push(treeView.onDidCollapseElement(e => expandedNodes.delete(e.element.info.expr)));
 
-    // 后台加载变量，不阻塞插件激活
-    loadAndResolveVariables();
     loadWaveformVars();
-    exportRTTConfig();
+
+    // 侧边栏可见时再解析变量；避免 VS Code 启动后立刻拉起一批 GDB，
+    // 与首次调试启动争抢 CPU/磁盘。调试启动时也会在目标停住后统一解析一次。
+    let initialMetadataLoading = false;
+    let initialMetadataLoaded = false;
+    const loadInitialMetadataIfNeeded = () => {
+        if (initialMetadataLoaded || initialMetadataLoading || !currentElfPath) {
+            return;
+        }
+        initialMetadataLoading = true;
+        void (async () => {
+            await loadAndResolveVariables([...waveformVars]);
+            await exportRTTConfig();
+            initialMetadataLoaded = true;
+        })().catch(error => {
+            const message = error instanceof Error ? error.message : String(error);
+            outputChannel.appendLine(`[LOAD WARN] 变量元数据加载失败: ${message}`);
+        }).finally(() => {
+            initialMetadataLoading = false;
+        });
+    };
+    context.subscriptions.push(treeView.onDidChangeVisibility(event => {
+        if (event.visible) {
+            loadInitialMetadataIfNeeded();
+        }
+    }));
+    if (treeView.visible) {
+        loadInitialMetadataIfNeeded();
+    }
+
+    let pendingDebugWatchSession: vscode.DebugSession | undefined;
+    let pendingDebugWatchTimer: NodeJS.Timeout | undefined;
+    const clearPendingDebugWatch = () => {
+        if (pendingDebugWatchTimer) {
+            clearTimeout(pendingDebugWatchTimer);
+            pendingDebugWatchTimer = undefined;
+        }
+        pendingDebugWatchSession = undefined;
+    };
+    const startWatchForDebugSession = (session: vscode.DebugSession) => {
+        if (pendingDebugWatchSession !== session) {
+            return;
+        }
+        pendingDebugWatchTimer = undefined;
+        pendingDebugWatchSession = undefined;
+        const startupMs = debugLaunchStartedAt === undefined ? undefined : Date.now() - debugLaunchStartedAt;
+        debugLaunchStartedAt = undefined;
+        outputChannel.appendLine(
+            `[DEBUG] 调试目标已就绪，启动 Live Watch` +
+            (startupMs === undefined ? '' : `（启动耗时 ${startupMs} ms）`)
+        );
+        void vscode.commands.executeCommand('openocd-live-watch.startWatch');
+    };
 
     context.subscriptions.push(vscode.debug.onDidStartDebugSession((session) => {
         if (session.type === 'cortex-debug') {
-            setTimeout(() => {
-                vscode.commands.executeCommand('openocd-live-watch.startWatch');
-            }, 1500);
+            // 兜底：即使调试配置提供器的执行顺序发生变化，也释放插件托管探针。
+            void managedOpenOcdForSession.stop();
+            clearPendingDebugWatch();
+            pendingDebugWatchSession = session;
+            // 正常会在第一个栈帧出现（runToEntryPoint/main）时立即启动；
+            // 8 秒兜底用于 attach 到运行中目标、尚未主动暂停的场景。
+            pendingDebugWatchTimer = setTimeout(() => startWatchForDebugSession(session), 8000);
         }
+    }));
+
+    context.subscriptions.push(vscode.debug.onDidChangeActiveStackItem(stackItem => {
+        if (!stackItem || !pendingDebugWatchSession) {
+            return;
+        }
+        const session = vscode.debug.activeDebugSession;
+        if (!session || session !== pendingDebugWatchSession) {
+            return;
+        }
+        if (pendingDebugWatchTimer) {
+            clearTimeout(pendingDebugWatchTimer);
+        }
+        // 等 Cortex-Debug 初始化栈视图完成后再启动，避免与首个 stop 事件争抢。
+        pendingDebugWatchTimer = setTimeout(() => startWatchForDebugSession(session), 100);
     }));
 
     context.subscriptions.push(vscode.debug.onDidTerminateDebugSession((session) => {
         if (session.type === 'cortex-debug') {
+            if (session === pendingDebugWatchSession) {
+                clearPendingDebugWatch();
+            }
             stopMonitoring();
             void managedOpenOcdForSession.stop();
         }
@@ -412,7 +540,7 @@ export function activate(context: vscode.ExtensionContext) {
         const generated = await generateProjectConfiguration(context, outputChannel);
         if (generated) {
             updateElfPath();
-            await loadAndResolveVariables();
+            await loadAndResolveVariables([...waveformVars]);
             await exportRTTConfig();
         }
     }));
@@ -422,14 +550,14 @@ export function activate(context: vscode.ExtensionContext) {
             const installed = await vscode.window.withProgress(
                 {
                     location: vscode.ProgressLocation.Notification,
-                    title: '准备内置 STM32C5 OpenOCD 运行时',
+                    title: '准备内置 OpenOCD 运行时',
                     cancellable: false
                 },
                 progress => ensureBundledOpenOcdRuntime(context, outputChannel, progress)
             );
             if (!installed) {
                 throw new Error(
-                    '当前平台没有内置 STM32C5 OpenOCD。请通过 managedOpenOcd.executable ' +
+                    '当前平台没有内置 OpenOCD 运行时。请通过 managedOpenOcd.executable ' +
                     '和 managedOpenOcd.scriptsRoot 指定外部 OpenOCD 版本。'
                 );
             }
@@ -444,7 +572,7 @@ export function activate(context: vscode.ExtensionContext) {
                 const generated = await generateProjectConfiguration(context, outputChannel);
                 if (generated) {
                     updateElfPath();
-                    await loadAndResolveVariables();
+                    await loadAndResolveVariables([...waveformVars]);
                     await exportRTTConfig();
                 }
             }
@@ -452,7 +580,7 @@ export function activate(context: vscode.ExtensionContext) {
             const message = error instanceof Error ? error.message : String(error);
             outputChannel.appendLine(`[RUNTIME ERROR] ${message}`);
             outputChannel.show(true);
-            vscode.window.showErrorMessage(`准备 STM32C5 内置运行时失败: ${message}`);
+            vscode.window.showErrorMessage(`准备内置 OpenOCD 运行时失败: ${message}`);
         }
     }));
 
@@ -471,12 +599,13 @@ export function activate(context: vscode.ExtensionContext) {
             vscode.window.showErrorMessage('未找到 ELF 文件，请检查配置路径。');
             return;
         }
-        await loadAndResolveVariables();
+        await loadAndResolveVariables([...waveformVars]);
         // 固件重编译后变量地址会变，启动时刷新 RTT 变量表
         await exportRTTConfig();
         const configuration = vscode.workspace.getConfiguration('openocdLiveWatch');
         const port = configuration.get<number>('port', 50002);
-        if (configuration.get<boolean>('managedOpenOcd.autoStart', false)) {
+        const insideCortexDebug = vscode.debug.activeDebugSession?.type === 'cortex-debug';
+        if (configuration.get<boolean>('managedOpenOcd.autoStart', false) && !insideCortexDebug) {
             try {
                 await managedOpenOcdForSession.ensureRunning();
             } catch (error) {
@@ -486,6 +615,8 @@ export function activate(context: vscode.ExtensionContext) {
                 vscode.window.showErrorMessage(`OpenOCD 启动失败: ${message}`);
                 return;
             }
+        } else if (insideCortexDebug) {
+            outputChannel.appendLine('[OPENOCD] Cortex-Debug 会话运行中，不启动第二套插件托管 OpenOCD');
         }
         startMonitoring(port, 3);
         // rtt.enabled=true 且已配置波形变量时自动拉起 RTT 通道
@@ -746,7 +877,7 @@ async function exportRTTConfig() {
         // 【性能优化】一次批量 GDB 调用解析全部波形变量，
         // 取代原先每个变量各起 2~3 个 GDB 进程（变量多时导出/启动明显变慢）
         const exprs = [...waveformVars];
-        const infos = await getMultipleVariableInfoFromGDB(
+        const infos = await getVariableInfosFromGDB(
             currentElfPath,
             exprs.map(e => ({ expr: e, name: e }))
         );
@@ -963,20 +1094,30 @@ function loadWatchData(): string[] {
     return [];
 }
 
-async function loadAndResolveVariables() {
+async function loadAndResolveVariables(extraExpressions: string[] = []) {
     const savedVars = loadWatchData();
     watchList.length = 0;
-    
-    // 并行异步解析所有保存的变量，大幅提高启动和刷新速度
-    const results = await Promise.all(
-        savedVars.map(varName => getVariableInfoFromGDB(currentElfPath, varName, varName))
-    );
 
-    for (let i = 0; i < savedVars.length; i++) {
-        if (results[i]) {
-            watchList.push(results[i]!);
+    // 监视变量和波形变量共用一次 GDB 批量解析；结果按 ELF 时间戳缓存，
+    // 避免激活、Start Live Watch 和波形导出重复创建大量 GDB 进程。
+    const expressions = [...new Set([...savedVars, ...extraExpressions])];
+    const infos = await getVariableInfosFromGDB(
+        currentElfPath,
+        expressions.map(expr => ({ expr, name: expr }))
+    );
+    const resolved = new Map<string, VariableInfo>();
+    for (const info of infos) {
+        if (info) {
+            resolved.set(info.expr, info);
+        }
+    }
+
+    for (const varName of savedVars) {
+        const info = resolved.get(varName);
+        if (info) {
+            watchList.push(info);
         } else {
-            watchList.push({ id: savedVars[i], expr: savedVars[i], name: savedVars[i], address: "", type: "unknown", rawPtype: "", value: "Not Found", size: 4, isExpandable: false });
+            watchList.push({ id: varName, expr: varName, name: varName, address: "", type: "unknown", rawPtype: "", value: "Not Found", size: 4, isExpandable: false });
         }
     }
 
@@ -1039,93 +1180,123 @@ function getGdbCommand(): string {
     return resolution.command;
 }
 
-async function getVariableInfoFromGDB(elfPath: string, expr: string, displayName: string): Promise<VariableInfo | null> {
+function getElfResolutionStamp(elfPath: string): string | undefined {
+    if (!elfPath) {
+        return undefined;
+    }
+    try {
+        const stat = fs.statSync(elfPath);
+        if (!stat.isFile()) {
+            return undefined;
+        }
+        return `${stat.size}:${stat.mtimeMs}:${stat.ctimeMs}`;
+    } catch {
+        return undefined;
+    }
+}
+
+function cloneResolvedVariableInfo(info: VariableInfo, name = info.name): VariableInfo {
+    return {
+        ...info,
+        name,
+        enumMap: info.enumMap ? { ...info.enumMap } : undefined,
+        children: info.children?.map(child => cloneResolvedVariableInfo(child))
+    };
+}
+
+/**
+ * 统一走批量 GDB 查询，并按 ELF 文件指纹缓存结果。
+ * 返回数组与 queries 一一对应；无法解析的项返回 null。
+ */
+async function getVariableInfosFromGDB(
+    elfPath: string,
+    queries: { expr: string; name: string }[]
+): Promise<Array<VariableInfo | null>> {
+    if (queries.length === 0) {
+        return [];
+    }
+
+    const stamp = getElfResolutionStamp(elfPath);
+    if (!stamp) {
+        outputChannel.appendLine(`[GDB BATCH] ELF 不存在或不可读，跳过 ${queries.length} 个变量`);
+        return queries.map(() => null);
+    }
+
+    let cache = variableResolutionCache;
+    if (!cache || cache.elfPath !== elfPath || cache.stamp !== stamp) {
+        cache = {
+            elfPath,
+            stamp,
+            values: new Map(),
+            pending: new Map()
+        };
+        variableResolutionCache = cache;
+    }
+
+    const missing = new Map<string, string>();
+    for (const query of queries) {
+        if (!cache.values.has(query.expr) &&
+            !cache.pending.has(query.expr) &&
+            !missing.has(query.expr)) {
+            missing.set(query.expr, query.name);
+        }
+    }
+
+    if (missing.size > 0) {
+        const batchQueries = [...missing].map(([expr, name]) => ({ expr, name }));
+        outputChannel.appendLine(`[GDB BATCH] 批量解析 ${batchQueries.length} 个变量...`);
+        const batchPromise = (async () => {
+            let infos: VariableInfo[] = [];
+            try {
+                infos = await getMultipleVariableInfoFromGDB(elfPath, batchQueries);
+            } catch (error) {
+                const message = error instanceof Error ? error.message : String(error);
+                outputChannel.appendLine(`[GDB BATCH ERROR] ${message}`);
+            }
+            if (variableResolutionCache !== cache) {
+                return;
+            }
+            const byExpression = new Map(infos.map(info => [info.expr, info]));
+            for (const query of batchQueries) {
+                cache.values.set(query.expr, byExpression.get(query.expr) ?? null);
+                cache.pending.delete(query.expr);
+            }
+        })();
+
+        for (const query of batchQueries) {
+            cache.pending.set(query.expr, batchPromise.then(() => {
+                if (variableResolutionCache !== cache) {
+                    return null;
+                }
+                return cache.values.get(query.expr) ?? null;
+            }));
+        }
+    }
+
+    const resolved = await Promise.all(queries.map(query => {
+        const cached = cache.values.get(query.expr);
+        if (cached !== undefined) {
+            return Promise.resolve(cached);
+        }
+        return cache.pending.get(query.expr) ?? Promise.resolve(null);
+    }));
+
+    return resolved.map((info, index) => info
+        ? cloneResolvedVariableInfo(info, queries[index].name)
+        : null);
+}
+
+async function getVariableInfoFromGDB(
+    elfPath: string,
+    expr: string,
+    displayName: string
+): Promise<VariableInfo | null> {
     if (expr.includes('[') || expr.includes(']')) {
         outputChannel.appendLine(`[REJECT] 非法表达式: ${expr}`);
         return null;
     }
-
-    outputChannel.appendLine(`[GDB 单次查询] 查询: ${expr}`);
-    try {
-        const ptypeCmd = `${getGdbCommand()} -batch -ex "ptype ${expr}" "${elfPath}"`;
-        const { stdout: ptypeOutput } = await execAsync(ptypeCmd, { encoding: 'utf-8', timeout: 10000 });
-        let type = "unknown", rawPtype = "";
-        let enumMap: Record<number, string> | undefined = undefined;
-
-        const typeMatch = ptypeOutput.match(/type\s*=\s*([\s\S]+)/);
-        if (typeMatch) {
-            rawPtype = typeMatch[1].trim();
-            type = rawPtype.replace(/\n/g, ' ').replace(/\s+/g, ' ');
-        }
-
-        if (type.includes('enum ')) {
-            enumMap = parseEnumFields(rawPtype);
-        }
-
-        let addrCmd = `print/x (void*)&(${expr})`;
-        let sizeCmd = `print sizeof(${expr})`;
-        let isExpandable = false;
-
-        let typeSignature = type;
-        const bStart = type.indexOf('{'), bEnd = type.lastIndexOf('}');
-        if (bStart !== -1 && bEnd !== -1) {
-            typeSignature = type.substring(0, bStart) + type.substring(bEnd + 1);
-        }
-
-        if (typeSignature.includes('struct ') || typeSignature.includes('union ') ||
-            (type.includes('{') && !type.includes('enum ')) || type.match(/\[\d+\]/)) {
-            isExpandable = true;
-        }
-
-        if (!isExpandable && !typeSignature.includes('*') && !typeSignature.includes('char')) {
-            const primitiveTypePattern = /^(int|char|float|double|short|long|void|signed|unsigned|bool|_Bool|size_t|uint\d+_t|int\d+_t|enum\b)/;
-            if (!primitiveTypePattern.test(stripTypeQualifiers(type.trim()))) {
-                isExpandable = true;
-            }
-        }
-
-        if (typeSignature.includes('*') && !type.match(/\[\d+\]/) && !typeSignature.includes('char')) {
-            addrCmd = `print/x (void*)(${expr})`;   
-            sizeCmd = `print sizeof(*(${expr}))`;
-            let derefType = '';
-            try {
-                const derefCmd = `${getGdbCommand()} -batch -ex "ptype *(${expr})" "${elfPath}"`;
-                const { stdout: derefOutput } = await execAsync(derefCmd, { encoding: 'utf-8', timeout: 10000 });
-                const derefMatch = derefOutput.match(/type\s*=\s*([\s\S]+)/);
-                if (derefMatch) {
-                    derefType = derefMatch[1].trim();
-                }
-            } catch (e) {}
-
-            if (derefType.includes('struct ') || derefType.includes('union ') || derefType.includes('{') || derefType.includes('[')) {
-                isExpandable = true;
-                rawPtype = derefType;
-            } else {
-                isExpandable = false;
-            }
-        }
-
-        const infoCmd = `${getGdbCommand()} -batch -ex "${addrCmd}" -ex "${sizeCmd}" "${elfPath}"`;
-        const { stdout: infoOutput } = await execAsync(infoCmd, { encoding: 'utf-8', timeout: 10000 });
-
-        let address = "", size = 4;
-        const addrMatch = infoOutput.match(/\$[0-9]+\s*=\s*(?:[a-zA-Z0-9_* ()\s]+)?(0x[0-9a-fA-F]+)/);
-        if (addrMatch) {
-            address = addrMatch[1].toLowerCase();
-        }
-
-        const sizeMatches = [...infoOutput.matchAll(/\$[0-9]+\s*=\s*([0-9]+)/g)];
-        if (sizeMatches.length > 0) {
-            size = parseInt(sizeMatches[sizeMatches.length - 1][1], 10);
-        }
-
-        if (address) {
-            return { id: expr, expr, name: displayName, address, type, rawPtype, value: "Waiting...", size, isExpandable, enumMap };
-        }
-    } catch (e) {
-        outputChannel.appendLine(`[ERROR] ${expr}: ${e}`);
-    }
-    return null;
+    const [info] = await getVariableInfosFromGDB(elfPath, [{ expr, name: displayName }]);
+    return info;
 }
 
 async function getMultipleVariableInfoFromGDB(elfPath: string, queries: {expr: string, name: string}[]): Promise<VariableInfo[]> {
@@ -1389,7 +1560,7 @@ async function resolveChildren(parent: VariableInfo, elfPath: string): Promise<V
     }
 
     outputChannel.appendLine(`[BATCH RESOLVE] 正在批量获取 ${queries.length} 个子成员信息...`);
-    const batchedInfos = await getMultipleVariableInfoFromGDB(elfPath, queries);
+    const batchedInfos = await getVariableInfosFromGDB(elfPath, queries);
 
     for (const childInfo of batchedInfos) {
         if (childInfo) {
@@ -1485,6 +1656,7 @@ function stopTextPolling(reason: string) {
 
 function startTelnetMode(port: number, retryCount = 0, pollMs?: number) {
     client = new net.Socket();
+    client.setNoDelay(true);
     let telnetBuffer = "";
 
     client.connect(port, '127.0.0.1', () => {
@@ -1591,9 +1763,12 @@ async function startRTTMode(silent = false) {
     }
 
     rttSetupSocket = new net.Socket();
+    rttSetupSocket.setNoDelay(true);
     const setupPort = rttCfg.get<number>('port', 50002);
     rttSetupSocket.connect(setupPort, '127.0.0.1', () => {
         if (!rttSetupSocket || rttSetupSocket.destroyed) { return; }
+        const rttSpeed = rttCfg.get<number>('adapterSpeed', 0);
+        if (rttSpeed > 0) { rttSetupSocket.write(`adapter speed ${rttSpeed}\n`); }
         rttSetupSocket.write(`rtt setup 0x${rttAddr.toString(16)} 0x1000 "SEGGER RTT"\n`);
         rttSetupSocket.write(`rtt start\n`);
         const rttPollMs = rttCfg.get<number>('rtt.pollInterval', 1);
@@ -1603,7 +1778,10 @@ async function startRTTMode(silent = false) {
         rttSetupSocket.write(`rtt server stop ${rttServerPort}\n`);
         rttSetupSocket.write(`rtt server start ${rttServerPort} 0\n`);
         rttSetupAddr = rttAddr;
-    outputChannel.appendLine(`[RTT] 初始化: setup @0x${rttAddr.toString(16)}, poll=${rttPollMs}ms, server=:${rttServerPort}`);
+        outputChannel.appendLine(
+            `[RTT] 初始化: setup @0x${rttAddr.toString(16)}, poll=${rttPollMs}ms, ` +
+            `server=:${rttServerPort}${rttSpeed > 0 ? `, SWD=${rttSpeed}kHz` : ''}`
+        );
         setTimeout(() => {
             if (rttSetupSocket) {
                 rttSetupSocket.removeAllListeners();
@@ -1762,6 +1940,7 @@ async function reinitRTTServer(port: number): Promise<void> {
     if (!addr) { return; }
     return new Promise<void>((resolve) => {
         const s = new net.Socket();
+        s.setNoDelay(true);
         let done = false;
         const finish = () => {
             if (!done) { done = true; s.removeAllListeners(); s.destroy(); resolve(); }
@@ -1771,6 +1950,8 @@ async function reinitRTTServer(port: number): Promise<void> {
         s.on('error', () => finish());
         s.on('close', finish);
         s.connect(setupPort, '127.0.0.1', () => {
+            const rttSpeed = rttCfg.get<number>('adapterSpeed', 0);
+            if (rttSpeed > 0) { s.write(`adapter speed ${rttSpeed}\n`); }
             s.write(`rtt server stop ${port}\n`);
             s.write(`rtt setup 0x${addr.toString(16)} 0x1000 "SEGGER RTT"\n`);
             s.write(`rtt start\n`);
@@ -1790,6 +1971,7 @@ function tryConnectRTTServer(port: number, attempt = 0): void {
         rttSocket = undefined;
     }
     const sock = new net.Socket();
+    sock.setNoDelay(true);
     rttSocket = sock;
     let rttBuf = '';
     let lastTs: number | undefined = undefined;
@@ -2128,7 +2310,9 @@ function tryConnectRTTServer(port: number, attempt = 0): void {
                 outputChannel.appendLine('[RTT]   1. 固件是否已重新编译并烧录（RTT_WATCH_COUNT 是否已更新）');
                 outputChannel.appendLine('[RTT]   2. RTT_Watch_Update() 是否在周期性调用');
                 outputChannel.appendLine('[RTT]   3. SEGGER_RTT_Conf.h 中 BUFFER_SIZE_UP 是否足够大（默认 512，高频可调到 1024～4096）');
-                outputChannel.appendLine('[RTT]   4. SWD 频率是否过低（可设置 openocdLiveWatch.adapterSpeed，如 4000）');
+                outputChannel.appendLine(
+                    '[RTT]   4. SWD 频率是否过低（0 会沿用当前 target 默认速度，建议设置 4000~20000）'
+                );
             }
         }, 3000);
     });

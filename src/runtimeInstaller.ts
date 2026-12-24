@@ -60,7 +60,7 @@ export function ensureBundledOpenOcdRuntime(
     ).then(runtime => {
         if (!runtime) {
             output.appendLine(
-                `[RUNTIME] 当前平台 ${runtimePlatformKey()} 没有内置 STM32C5 OpenOCD，` +
+                `[RUNTIME] 当前平台 ${runtimePlatformKey()} 没有内置 OpenOCD 运行时，` +
                 '可使用 managedOpenOcd.executable/scriptsRoot 指定外部版本。'
             );
         }

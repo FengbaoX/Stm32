@@ -1,13 +1,22 @@
 import * as assert from 'assert';
+import * as fs from 'fs';
+import * as os from 'os';
+import * as path from 'path';
 
 // You can import and use all API from the 'vscode' module
 // as well as import your extension to test it
 import * as vscode from 'vscode';
-import { formatGdbFallbackWarning, mergeLaunchConfiguration, parseJsonc } from '../configGeneratorCore';
+import {
+	applyOpenOcdAdapterSpeed,
+	formatGdbFallbackWarning,
+	mergeLaunchConfiguration,
+	parseJsonc
+} from '../configGeneratorCore';
 import {
 	buildFlashProgramCommand,
 	extractOpenOcdError,
 	flashProgressMessage,
+	prepareOpenOcdFlashPath,
 	quoteOpenOcdArgument,
 	stripOpenOcdTelnetControls
 } from '../flashCore';
@@ -25,7 +34,7 @@ suite('Extension Test Suite', () => {
 
 	test('registers managed OpenOCD commands and defaults', async () => {
 		const extension = vscode.extensions.all.find(
-			item => item.packageJSON.name === 'openocd-live-watch'
+			item => item.packageJSON.name === 'openocd-live-debug'
 		);
 		assert.ok(extension, 'extension should be available in the development host');
 		await extension.activate();
@@ -100,6 +109,57 @@ suite('Extension Test Suite', () => {
 		assert.match(warning, /本次可以继续使用/);
 	});
 
+	test('applies adapter speed to Cortex-Debug OpenOCD launches once', () => {
+		const base = {
+			type: 'cortex-debug',
+			servertype: 'openocd',
+			request: 'launch',
+			openOCDLaunchCommands: ['cmsis-dap quirk enable'],
+			preLaunchCommands: ['monitor reset halt']
+		};
+		const updated = applyOpenOcdAdapterSpeed(base, 10000);
+		assert.deepStrictEqual(updated.openOCDLaunchCommands, ['cmsis-dap quirk enable']);
+		assert.deepStrictEqual(updated.preLaunchCommands, [
+			'monitor reset halt',
+			'monitor adapter speed 10000'
+		]);
+		assert.strictEqual(applyOpenOcdAdapterSpeed(updated, 4000), updated);
+		assert.strictEqual(applyOpenOcdAdapterSpeed(base, 0), base);
+
+		const explicit = {
+			type: 'cortex-debug',
+			servertype: 'openocd',
+			request: 'launch',
+			openOCDLaunchCommands: ['adapter speed 4000']
+		};
+		assert.strictEqual(applyOpenOcdAdapterSpeed(explicit, 10000), explicit);
+
+		const attach = {
+			type: 'cortex-debug',
+			servertype: 'openocd',
+			request: 'attach'
+		};
+		assert.deepStrictEqual(
+			applyOpenOcdAdapterSpeed(attach, 4000).preAttachCommands,
+			['monitor adapter speed 4000']
+		);
+
+		const stm32c5 = {
+			type: 'cortex-debug',
+			servertype: 'openocd',
+			request: 'launch',
+			device: 'STM32C542KCU6',
+			configFiles: ['interface/cmsis-dap.cfg', 'target/stm32c5x.cfg'],
+			openOCDLaunchCommands: ['cmsis-dap quirk enable']
+		};
+		const c5Updated = applyOpenOcdAdapterSpeed(stm32c5, 10000);
+		assert.deepStrictEqual(c5Updated.openOCDLaunchCommands, ['cmsis-dap quirk enable']);
+		assert.deepStrictEqual(c5Updated.preLaunchCommands, ['monitor adapter speed 10000']);
+
+		const jlink = { type: 'cortex-debug', servertype: 'jlink' };
+		assert.strictEqual(applyOpenOcdAdapterSpeed(jlink, 10000), jlink);
+	});
+
 	test('builds flash commands with and without reset', () => {
 		assert.strictEqual(
 			buildFlashProgramCommand('/work/build/firmware.elf', false),
@@ -143,5 +203,21 @@ suite('Extension Test Suite', () => {
 			stripOpenOcdTelnetControls('\xff\xfb\x01\x1b[1m> \xff\xff\r\nOK\r\n'),
 			'> \nOK\n'
 		);
+	});
+
+	test('creates an ASCII alias for non-ASCII ELF paths', () => {
+		const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'olw-中文路径-'));
+		const elfPath = path.join(directory, '固件.elf');
+		fs.writeFileSync(elfPath, Buffer.from([0x7f, 0x45, 0x4c, 0x46]));
+		try {
+			const prepared = prepareOpenOcdFlashPath(elfPath);
+			assert.notStrictEqual(prepared.path, elfPath);
+			assert.match(prepared.path, /^[\x20-\x7e]+$/);
+			assert.ok(fs.existsSync(prepared.path));
+			prepared.cleanup?.();
+			assert.strictEqual(fs.existsSync(prepared.path), false);
+		} finally {
+			fs.rmSync(directory, { recursive: true, force: true });
+		}
 	});
 });

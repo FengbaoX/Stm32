@@ -69,7 +69,7 @@ export async function generateProjectConfiguration(
             bundledRuntime: installedRuntime ? {
                 executable: installedRuntime.executable,
                 scriptsRoot: installedRuntime.scriptsRoot,
-                source: '插件内置 STM32C5 运行时'
+                source: '插件内置 OpenOCD 运行时'
             } : undefined
         });
 

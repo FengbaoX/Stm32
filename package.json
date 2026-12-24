@@ -1,8 +1,11 @@
 {
-  "name": "openocd-live-watch",
-  "displayName": "openocd-live-watch Performance",
-  "description": "Keil5 style live watch for OpenOCD",
-  "version": "0.1.14",
+  "name": "openocd-live-debug",
+  "publisher": "xchX",
+  "displayName": "STM32 OpenOCD Live Debug",
+  "description": "OpenOCD live debug, variable watch, RTT waveform, firmware flashing and built-in multi-target runtime for VS Code",
+  "version": "0.1.24",
+  "license": "MIT",
+  "icon": "resources/extension-icon.png",
   "engines": {
     "vscode": "^1.125.0"
   },
@@ -16,7 +19,11 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/user/openocd-live-watch"
+    "url": "https://github.com/FengbaoX/Stm32.git"
+  },
+  "homepage": "https://github.com/FengbaoX/Stm32/tree/openOCD_LiveWatch_linux",
+  "bugs": {
+    "url": "https://github.com/FengbaoX/Stm32/issues"
   },
   "main": "./dist/extension.js",
   "contributes": {
@@ -96,7 +103,7 @@
       },
       {
         "command": "openocd-live-watch.installRuntime",
-        "title": "OpenOCD: 检查/修复内置 STM32C5 运行时"
+        "title": "OpenOCD: 检查/修复内置 OpenOCD 运行时"
       },
       {
         "command": "openocd-live-watch.stopOpenOcd",
@@ -218,7 +225,7 @@
           "type": "number",
           "default": 0,
           "minimum": 0,
-          "description": "SWD/JTAG 时钟 (kHz)，0=不改动。例如 10000=10MHz"
+          "description": "SWD/JTAG 时钟 (kHz)。同时用于插件托管 OpenOCD 和 Cortex-Debug 启动的 OpenOCD；0=沿用 target 默认速度，高频调试/RTT 建议 4000~20000"
         },
         "openocdLiveWatch.managedOpenOcd.autoStart": {
           "type": "boolean",
@@ -228,7 +235,7 @@
         "openocdLiveWatch.managedOpenOcd.executable": {
           "type": "string",
           "default": "",
-          "description": "可选 OpenOCD 可执行文件。留空使用插件内置 STM32C5 OpenOCD；指定后覆盖内置版本，用于切换到其他 OpenOCD 版本"
+          "description": "可选 OpenOCD 可执行文件。留空使用插件内置 OpenOCD 运行时；指定后覆盖内置版本"
         },
         "openocdLiveWatch.managedOpenOcd.scriptsRoot": {
           "type": "string",
@@ -238,7 +245,17 @@
         "openocdLiveWatch.managedOpenOcd.configFile": {
           "type": "string",
           "default": "",
-          "description": "托管 OpenOCD 配置文件。留空使用内置 STM32C542 + CMSIS-DAP 配置"
+          "description": "可选自定义托管 OpenOCD 配置文件；留空时按 targetConfig 自动识别芯片并生成"
+        },
+        "openocdLiveWatch.managedOpenOcd.targetConfig": {
+          "type": "string",
+          "default": "auto",
+          "description": "托管 OpenOCD 的 target 脚本；auto 从 .ioc、CMake、compile_commands、launch.json 和 ELF 自动识别，也可手动填写例如 target/stm32h7x.cfg"
+        },
+        "openocdLiveWatch.managedOpenOcd.transport": {
+          "type": "string",
+          "default": "swd",
+          "description": "自动生成托管 OpenOCD 配置时使用的 transport；SWD 用 swd，JTAG 可填 jtag"
         },
         "openocdLiveWatch.managedOpenOcd.gdbPort": {
           "type": "number",
@@ -266,7 +283,7 @@
         "openocdLiveWatch.generator.interfaceConfig": {
           "type": "string",
           "default": "interface/cmsis-dap.cfg",
-          "description": "生成 Cortex-Debug 配置时使用的 OpenOCD interface 文件"
+          "description": "生成 Cortex-Debug 配置和自动生成托管 OpenOCD 配置时使用的 interface 文件"
         },
         "openocdLiveWatch.generator.targetConfig": {
           "type": "string",

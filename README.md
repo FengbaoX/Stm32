@@ -1,4 +1,4 @@
-# OpenOCD Live Watch
+# STM32 OpenOCD Live Debug
 
 <div align="center">
 
@@ -8,6 +8,269 @@
 **Keil5 风格 Live Watch + RTT 实时波形 —— 嵌入式调试双通道方案**
 
 </div>
+
+---
+
+## 急速入门（Linux / Windows）
+
+> 固件编译实际使用 ARM 交叉工具链 `arm-none-eabi-gcc/g++`。Linux 的 `build-essential` 提供主机 gcc/g++；Windows 的 ARM GNU Toolchain 已自带 `arm-none-eabi-gcc/g++/gdb/objdump/nm`。
+>
+> 插件已内置 Linux/Windows x64 OpenOCD 运行时，并会根据工程芯片自动选择 target（如 C5 → `stm32c5x.cfg`、H7 → `stm32h7x.cfg`、F4 → `stm32f4x.cfg`）。下面仍列出系统 OpenOCD 安装方式，供特殊板卡或外部 OpenOCD 覆盖使用。
+
+### 1. 安装 VS Code 扩展
+
+在扩展市场搜索安装：
+
+| 扩展 | 扩展 ID | 用途 |
+|------|----------|------|
+| Cortex-Debug | `marus25.cortex-debug` | OpenOCD/GDB 调试 |
+| CMake Tools | `ms-vscode.cmake-tools` | CMake 配置、构建和环境变量 |
+| clangd | `llvm-vs-code-extensions.vscode-clangd` | C/C++ 补全与跳转 |
+| C/C++（可选） | `ms-vscode.cpptools` | 基础 C/C++ 支持 |
+| CMake（可选） | `twxs.cmake` | CMake 语法高亮 |
+| 本插件 | `xchX.openocd-live-debug` | Live Watch、RTT 波形、烧录和托管 OpenOCD |
+
+也可以在终端一次安装：
+
+```bash
+code --install-extension marus25.cortex-debug
+code --install-extension xchX.openocd-live-debug
+code --install-extension ms-vscode.cmake-tools
+code --install-extension llvm-vs-code-extensions.vscode-clangd
+code --install-extension ms-vscode.cpptools
+code --install-extension twxs.cmake
+```
+
+如果 `code` 命令不存在，就在 VS Code 的扩展面板里搜索安装。使用 clangd 时建议关闭 C/C++ 自带 IntelliSense，避免两套补全同时运行：
+
+```json
+{
+  "C_Cpp.intelliSenseEngine": "disabled"
+}
+```
+
+### 2. Linux（Ubuntu / Debian）
+
+安装主机 GCC/G++、CMake、Ninja、ARM 交叉工具链、GDB、clangd 和系统 OpenOCD：
+
+```bash
+sudo apt update
+sudo apt install -y \
+  build-essential cmake ninja-build \
+  gcc-arm-none-eabi binutils-arm-none-eabi \
+  gdb-multiarch binutils-multiarch \
+  clangd openocd
+```
+
+说明：
+
+- `build-essential`：主机 `gcc/g++`
+- `gcc-arm-none-eabi`：ARM 交叉编译器，通常同时提供 `arm-none-eabi-gcc` 和 `arm-none-eabi-g++`
+- `gdb-multiarch` + `binutils-multiarch`：分别提供 `gdb-multiarch`、`objdump-multiarch`、`nm-multiarch`
+- `openocd`：系统通用版本；STM32C5 请继续使用插件内置运行时，系统 OpenOCD 0.12 不一定包含 `stm32c5x.cfg`
+
+验证命令：
+
+```bash
+cmake --version
+ninja --version
+arm-none-eabi-gcc --version
+arm-none-eabi-g++ --version
+gdb-multiarch --version
+clangd --version
+openocd --version
+```
+
+Linux 项目 `.vscode/settings.json` 推荐配置：
+
+```json
+{
+  "cortex-debug.gdbPath": "gdb-multiarch",
+  "cortex-debug.objdumpPath.linux": "objdump-multiarch",
+  "openocdLiveWatch.gdbPath": "gdb-multiarch",
+  "openocdLiveWatch.elfPath": "${workspaceFolder}/build/Debug/xxx.elf",
+  "openocdLiveWatch.adapterSpeed": 10000
+}
+```
+
+如果使用 Arm 官方工具链，PATH 中有 `arm-none-eabi-gdb` 时，把两处 `gdbPath` 改成 `arm-none-eabi-gdb` 即可。`adapterSpeed` 建议设置为 4000～20000；填 0 会沿用 C5 target 默认的 500 kHz，高频 RTT 容易掉帧。
+
+### 3. Windows（x64）
+
+#### 3.1 安装 CMake、Ninja、LLVM/clangd
+
+```powershell
+winget install --id Kitware.CMake -e
+winget install --id Ninja-build.Ninja -e
+winget install --id LLVM.LLVM -e
+```
+
+LLVM 安装目录通常包含 `clangd.exe`，默认路径类似：
+
+`C:\Program Files\LLVM\bin`
+
+#### 3.2 安装 Arm GNU Toolchain（GCC/G++/GDB/objdump/nm）
+
+从 Arm 官网下载 **AArch32 bare-metal target (arm-none-eabi)** 的 Windows x86_64 安装包：
+
+https://developer.arm.com/downloads/-/arm-gnu-toolchain-downloads
+
+安装时勾选把工具链加入 PATH。安装后的 `bin` 目录应包含：
+
+```text
+arm-none-eabi-gcc.exe
+arm-none-eabi-g++.exe
+arm-none-eabi-gdb.exe
+arm-none-eabi-objdump.exe
+arm-none-eabi-nm.exe
+```
+
+也可以先执行下面的命令查看 winget 提供的 Arm 工具链包：
+
+```powershell
+winget search arm-none-eabi
+```
+
+Windows 上编译 STM32 固件使用的是 `arm-none-eabi-gcc/g++`，不是 MinGW 的主机 `gcc/g++`。只有主机构建脚本确实需要 MinGW GCC/G++ 时，才额外安装 MSYS2：
+
+```powershell
+winget install --id MSYS2.MSYS2 -e
+```
+
+然后在 **MSYS2 UCRT64** 终端执行：
+
+```bash
+pacman -Syu
+pacman -S --needed mingw-w64-ucrt-x86_64-gcc
+```
+
+#### 3.3 验证 Windows 工具链
+
+重新打开 PowerShell 后执行：
+
+```powershell
+cmake --version
+ninja --version
+clangd --version
+arm-none-eabi-gcc --version
+arm-none-eabi-g++.exe --version
+arm-none-eabi-gdb.exe --version
+where.exe cmake
+where.exe ninja
+where.exe clangd
+where.exe arm-none-eabi-gcc
+where.exe arm-none-eabi-gdb
+```
+
+如果某个命令找不到，把它对应的 `bin` 目录加入 Windows 用户环境变量 PATH，然后重启 VS Code。
+
+#### 3.4 配置 CMake Tools 环境变量
+
+打开工作区 `.vscode/settings.json`。把下面的 `C:\arm-gnu-toolchain\bin` 替换成你的 Arm GNU Toolchain 实际 `bin` 目录。
+
+```json
+{
+  "cmake.generator": "Ninja",
+  "cmake.environment": {
+    "PATH": "C:\\arm-gnu-toolchain\\bin;C:\\Program Files\\CMake\\bin;C:\\Program Files\\LLVM\\bin;${env:PATH}",
+    "CC": "arm-none-eabi-gcc",
+    "CXX": "arm-none-eabi-g++"
+  },
+  "cortex-debug.armToolchainPath.windows": "C:\\arm-gnu-toolchain\\bin",
+  "cortex-debug.gdbPath": "arm-none-eabi-gdb",
+  "cortex-debug.objdumpPath.windows": "arm-none-eabi-objdump",
+  "openocdLiveWatch.gdbPath": "C:\\arm-gnu-toolchain\\bin\\arm-none-eabi-gdb.exe",
+  "openocdLiveWatch.elfPath": "${workspaceFolder}/build/Debug/xxx.elf",
+  "openocdLiveWatch.adapterSpeed": 10000
+}
+```
+
+注意事项：
+
+- `cmake.environment` 是 CMake Tools 的环境变量配置，会作用于 CMake 配置和构建；`${env:PATH}` 会保留系统原有 PATH。
+- 如果 `where.exe ninja` 找到了 Ninja，但它不在 PATH 中，把它的目录也加到 `cmake.environment.PATH` 里。
+- CMake Tools 修改环境变量后，执行命令面板中的 `CMake: Delete Cache and Reconfigure`，再重新配置项目。
+- CMake Tools 的环境变量不会改变 VS Code 扩展自身的 PATH，因此 `openocdLiveWatch.gdbPath` 建议直接填写 `arm-none-eabi-gdb.exe` 的完整路径，或者把工具链加入系统 PATH。
+- 如果 CMake Tools 仍找不到 CMake，可额外设置 `"cmake.cmakePath": "C:\\Program Files\\CMake\\bin\\cmake.exe"`。
+- STM32C5 的 OpenOCD 使用插件内置版本，不需要填充 `managedOpenOcd.executable`。其他芯片使用外部 OpenOCD 时，再填写 `openocdLiveWatch.managedOpenOcd.executable` 和 `openocdLiveWatch.managedOpenOcd.scriptsRoot`。
+
+### 4. 生成配置并开始调试
+
+1. 用 VS Code 打开工程。
+2. 打开命令面板（`Ctrl+Shift+P`），执行：
+   ```text
+   OpenOCD: Generate Project Debug Config
+   ```
+   生成器会自动写入 Cortex-Debug 的 GDB、objdump、OpenOCD 路径和 clangd 配置。
+3. 按 `F5` 启动 Cortex-Debug，或执行 `OpenOCD: Start Live Watch` 连接托管 OpenOCD。
+4. 右键变量添加到 Live Watch；右键变量选择 `Add to Waveform`，再点击 `Start RTT` 打开波形。
+5. 如果波形掉帧，确认 `openocdLiveWatch.adapterSpeed` 不是 0，建议先设为 `10000`；确认探针支持后可用 `20000`。
+
+## 界面预览
+
+![RTT 实时波形](resources/waveform-preview.png)
+
+实际 RTT 波形窗口（截图为 1008 pps，多通道实时曲线）。
+
+## 常见问题与解决方案
+
+### 1. 波形卡顿、严重掉帧，增加通道后掉帧加剧
+
+这是 SWD 链路带宽不足的典型现象。请提高 **OpenOCD Live Watch: Adapter Speed**，对应设置项为：
+
+```json
+"openocdLiveWatch.adapterSpeed": 10000
+```
+
+- 可以从 `4000` 开始，逐步测试 `10000`、`20000`，单位是 kHz。
+- `0` 表示不改动，会沿用 STM32C5 target 默认的 `500 kHz`，高频 RTT 很容易掉帧。
+- 修改后重新启动 Live Watch，并观察输出面板中的 `lost` 是否停止增长。
+- 如果增加通道后掉帧更严重，优先提高 Adapter Speed，而不是只调整界面刷新时间。
+
+### 2. 调试工具需要预留多少 RAM
+
+本调试工具整体大约需要占用 **4～5 KB RAM**，请确保链接脚本、堆栈配置或内存规划中预留足够空间，不要把剩余 RAM 压到极限。变量、RTT 上行缓冲或推送频率增加时，还应额外留出余量。
+
+### 3. 界面卡顿但不掉帧
+
+如果输出面板显示帧率正常、`lost` 没有增加，只是界面刷新不顺畅，请增大 OpenOCD RTT 轮询时间：
+
+```json
+"openocdLiveWatch.rtt.pollInterval": 2
+```
+
+可以从 `1 ms` 调到 `2～5 ms`。该设置控制 OpenOCD 多久读取一次 RTT 缓冲，适当增大能降低 OpenOCD 主循环和 SWD 轮询压力；单次读取仍可取出已经积压的多帧数据。
+
+### 4. 界面严重卡顿，或鼠标、游标移动严重滞后
+
+请增大界面刷新间隔：
+
+```json
+"openocdLiveWatch.rtt.waveformRefreshMs": 50
+```
+
+可以从 `33 ms` 调到 `50 ms` 或 `100 ms`，也可以在波形窗口工具栏的「刷新」下拉框中实时切换。该设置只降低 WebView 重绘频率，不改变实际采样和接收帧率；增大后鼠标和游标响应会明显流畅。
+
+### 5. 烧录时出现 couldn't open .../elf
+
+如果工程路径包含中文或其他非 ASCII 字符，旧版 OpenOCD 在 Telnet 命令解析时可能丢掉这些字符，导致打开 ELF 失败。
+0.1.19 起插件会自动创建纯 ASCII 的临时 ELF 别名并在烧录后清理，无需手动移动工程；如果仍使用旧版，请升级或把工程放到纯英文路径。
+
+### 6. Cortex-Debug 启动时报 CMSIS-DAP transfer count mismatch / CMD_CONNECT failed
+
+通常是一个 CMSIS-DAP 探针被两个 OpenOCD 进程同时占用。常见场景是插件托管的 OpenOCD 仍在运行，而 F5 又重新启动了一个 OpenOCD。
+0.1.20 起会在 Cortex-Debug 启动前自动停止插件托管的 OpenOCD；如果使用手动启动的外部 OpenOCD，请先自行停止，确保同一时间只有一个 OpenOCD 访问探针。
+
+### 7. F5 启动调试比 EmberProbe 慢
+
+0.1.24 起已处理几个主要耗时点：
+
+- 所有 OpenOCD target 都先用芯片脚本的安全速度完成 DPIDR/target 初始化，再由 Cortex-Debug 的 `preLaunchCommands` 执行 `monitor adapter speed`；C5 不再以 500 kHz 慢速重新下载整个固件。
+- 烧录结束且无需恢复监控时自动释放插件托管的 OpenOCD，避免下次调试先关闭旧服务再启动新服务。
+- 变量解析改为单次批量 GDB 并缓存到当前 ELF 版本，调试目标停住后才启动 Live Watch，避免与下载固件争抢时间。
+- 输出面板会打印 `调试目标已就绪（启动耗时 N ms）`，用于确认剩余耗时。
+
+如果仍然偏慢，可把 `openocdLiveWatch.adapterSpeed` 从 `4000` 提高到探针稳定支持的 `10000` 或 `20000`，并确认 `launch.json` 中没有手动固定更低速度；如果高速下载失败，则降为 `4000` 或 `0`。
 
 ---
 
@@ -74,18 +337,19 @@
 
 | 组件 | 说明 |
 |------|------|
-| OpenOCD | 插件已内置 STM32C5 版本；也可通过设置覆盖为外部 OpenOCD |
+| OpenOCD | 插件已内置多 target OpenOCD 运行时（含 STM32C5 补丁）；也可通过设置覆盖为外部 OpenOCD |
 | arm-none-eabi-gdb 或 gdb-multiarch | 系统 PATH 中可用（默认 arm-none-eabi-gdb，可通过设置 `openocdLiveWatch.gdbPath` 切换） |
 | cortex-debug | 推荐配合使用（自动启动） |
 | ELF 文件 | 编译时带 `-g` 调试信息 |
 | SEGGER_RTT | RTT 波形功能需要（固件侧链接 `SEGGER_RTT.c`） |
 
-### STM32C542 + CMSIS-DAP
+### 多芯片与 STM32C542 + CMSIS-DAP
 
 OpenOCD 最新正式发布版仍是 0.12.0，系统包中没有 `stm32c5x.cfg`。官方 Gerrit 已有
 STM32C5 的 target 与 STLDR flash 驱动补丁，但截至 2026-12 尚未进入正式发行版。
-本插件已内置包含这些补丁的 xPack OpenOCD（Linux x64 / Windows x64），可直接调试和
-烧录 STM32C542，不再依赖 EmberProbe 等外部插件下载运行时。
+本插件的 STM32C5 运行时集成与打包方案借鉴自 BakeSheep EmberProbe 0.9.5 的公开实现，
+并在插件内提供 Linux x64 / Windows x64 的 xPack OpenOCD 副本。该副本除了 STM32C5 补丁外，
+也包含 OpenOCD 的标准 target 脚本，可用于 H7、F4、G0、U5 等常见芯片。
 
 #### 插件托管启动
 
@@ -99,8 +363,10 @@ STM32C5 的 target 与 STLDR flash 驱动补丁，但截至 2026-12 尚未进入
 ```
 
 之后执行 `OpenOCD: Start Live Watch`：如果 50002 已有 OpenOCD，插件直接复用；如果没有，
-插件会按需解压并使用内置 STM32C5 运行时，启用 CMSIS-DAP 兼容模式并加载
-`target/stm32c5x.cfg`。调试结束时，仅停止由插件启动的进程，不会关闭外部 OpenOCD。
+插件会按需解压并使用内置 OpenOCD 运行时，从 `.ioc`、CMake/compile_commands、`launch.json`
+和 ELF 自动识别芯片 target，启用对应接口后加载 `target/*.cfg`。调试结束时，仅停止由插件启动的进程，
+不会关闭外部 OpenOCD。无法自动识别或使用特殊板卡配置时，可通过 `managedOpenOcd.targetConfig`
+或 `managedOpenOcd.configFile` 手动指定。
 
 也可以从命令面板手动执行：
 
@@ -112,9 +378,11 @@ STM32C5 的 target 与 STLDR flash 驱动补丁，但截至 2026-12 尚未进入
 | 设置 | 默认 | 说明 |
 |------|------|------|
 | `openocdLiveWatch.managedOpenOcd.autoStart` | `false` | Start Live Watch 时自动启动缺失的 OpenOCD |
-| `openocdLiveWatch.managedOpenOcd.executable` | 空 | 留空使用内置 STM32C5 OpenOCD；指定后覆盖内置版本 |
+| `openocdLiveWatch.managedOpenOcd.executable` | 空 | 留空使用内置 OpenOCD 运行时；指定后覆盖内置版本 |
 | `openocdLiveWatch.managedOpenOcd.scriptsRoot` | 空 | 使用外部 executable 且无法自动推断时填写 |
-| `openocdLiveWatch.managedOpenOcd.configFile` | 空 | 留空使用内置 `resources/stm32c5-managed.cfg` |
+| `openocdLiveWatch.managedOpenOcd.configFile` | 空 | 可选完整自定义 OpenOCD 配置；用于特殊板卡或非 STM32 |
+| `openocdLiveWatch.managedOpenOcd.targetConfig` | `auto` | 自动识别 target；也可填 `target/stm32h7x.cfg` 等 |
+| `openocdLiveWatch.managedOpenOcd.transport` | `swd` | 自动生成托管配置时的 transport，JTAG 可填 `jtag` |
 | `openocdLiveWatch.managedOpenOcd.gdbPort` | `3333` | 托管服务的 GDB 端口 |
 | `openocdLiveWatch.managedOpenOcd.adapterSerial` | 空 | 多探针时指定 CMSIS-DAP 序列号 |
 | `openocdLiveWatch.managedOpenOcd.extraArgs` | `[]` | 额外 OpenOCD 参数 |
@@ -130,7 +398,7 @@ OpenOCD: Generate Project Debug Config
 
 插件会自动完成：
 
-- 使用插件内置的 STM32C5 OpenOCD 和 scripts（或用户指定的外部版本）；
+- 使用插件内置 OpenOCD 和 scripts（或用户指定的外部版本）；
 - 自动查找 ELF、ARM GDB/objdump/nm；
 - 读取 `compile_commands.json` 生成 `clangd.fallbackFlags` 和 `clangd.arguments`；
 - 写入 Cortex-Debug 的 `launch.json`，保留工程里其他 launch 配置；
@@ -169,7 +437,8 @@ Live Watch 侧边栏标题栏提供两个按钮：
 
 烧录复用当前 OpenOCD 的 Telnet 端口（默认 `50002`），不会重复启动第二个 OpenOCD 进程。
 如果 Live Watch 或 RTT 正在运行，烧录前会暂停轮询避免命令互相干扰；如果使用“烧录并复位”且
-之前正在监控，复位后会自动重新启动 Live Watch。烧录过程、校验和各阶段结果会显示在输出面板。
+之前正在监控，复位后会自动重新启动 Live Watch。若烧录后不需要继续监控，插件会停止由自己启动的
+OpenOCD 并释放探针，方便立即按 F5 调试；外部 OpenOCD 不会被关闭。烧录过程、校验和各阶段结果会显示在输出面板。
 当前按钮面向 ELF、OUT、HEX 等带地址镜像，`.bin` 需要额外提供烧录地址，暂不支持。
 
 #### 查看 MCU 内存占用
@@ -187,20 +456,31 @@ section 的地址和大小。链接脚本或 objdump 无法自动识别时，可
 `openocdLiveWatch.memoryUsage.linkerScript` 和
 `openocdLiveWatch.memoryUsage.objdumpPath`。
 
-#### 内置 C5 OpenOCD 与版本替换
+#### 内置 OpenOCD 运行时、多芯片支持与版本替换
 
-插件自带 Linux x64 和 Windows x64 的 STM32C5 OpenOCD 压缩包，位于
+插件自带 Linux x64 和 Windows x64 的 OpenOCD 压缩包（基于带 STM32C5 补丁的 xPack OpenOCD），位于
 `resources/openocd/<platform>/openocd-runtime.tar.gz`。首次启动托管 OpenOCD、生成调试配置
 或烧录时，插件会自动解压到 VS Code 插件 globalStorage 的
-`runtimes/openocd-<platform>-<hash>` 目录，不依赖 EmberProbe。
+`runtimes/openocd-<platform>-<hash>` 目录。该运行时集成方案借鉴自 BakeSheep EmberProbe
+的公开实现与打包方式。
 
 如果解压缓存损坏，可执行命令面板中的：
 
 ```text
-OpenOCD: 检查/修复内置 STM32C5 运行时
+OpenOCD: 检查/修复内置 OpenOCD 运行时
 ```
 
-插件会校验可执行文件、`target/stm32c5x.cfg` 和 OpenOCD 版本，必要时重新解压。
+插件会校验可执行文件、`target/stm32c5x.cfg`、OpenOCD 版本，并检查当前芯片自动识别出的 target 文件，必要时重新解压。
+
+托管 OpenOCD 默认会自动选择 target，例如：
+
+- C5：`target/stm32c5x.cfg`
+- H7：`target/stm32h7x.cfg`
+- F4：`target/stm32f4x.cfg`
+- G0 / G4 / U5 / L4 / WB / WL 等：对应 `target/stm32*.cfg`
+
+非 STM32 芯片或其他 OpenOCD 支持的 target，可以设置 `managedOpenOcd.targetConfig`（如 `target/nrf52.cfg`），
+或直接用 `managedOpenOcd.configFile` 指定完整配置文件。
 
 后续替换 OpenOCD 版本有两种方式：
 
@@ -296,7 +576,7 @@ CFLAGS += -I.openocd-live-watch
 
 #### 性能调优
 
-默认配置采用低 RAM 模式，RTT 静态占用约 0.9 KB：
+默认配置采用低 RAM 模式，RTT 服务本身静态占用约 0.9 KB；整个调试链路建议预留 4～5 KB RAM 余量：
 
 ```c
 // SEGGER_RTT_Conf.h
@@ -348,7 +628,8 @@ void TIM2_IRQHandler(void) {
 2. 点击 Live Watch 面板标题栏 `▶ Start RTT`
 3. 波形窗口自动弹出，实时绘图
 4. 鼠标滚轮缩放、拖拽平移，`⏸/▶` 暂停，`⬇CSV` 导出（完整操作见上方「波形窗口操作速查」）
-5. 波形卡顿/不流畅时，用工具栏「刷新」下拉框调小间隔（如 33ms/50ms），或在设置里改 `openocdLiveWatch.rtt.waveformRefreshMs`
+5. 波形卡顿/掉帧时先确认 `openocdLiveWatch.adapterSpeed`：填 `0` 会沿用 STM32C5 target 的 500kHz，高频 RTT 建议设为 `4000~20000`；
+   再通过工具栏「刷新」下拉框调整画面刷新间隔（如 33ms/50ms），或设置 `openocdLiveWatch.rtt.waveformRefreshMs`
 
 ## 配置项
 
@@ -357,7 +638,7 @@ void TIM2_IRQHandler(void) {
 | `openocdLiveWatch.port` | number | 50002 | OpenOCD Telnet 端口 |
 | `openocdLiveWatch.elfPath` | string | — | ELF 路径，支持目录自动检测 |
 | `openocdLiveWatch.pollInterval` | number | 200 | Telnet 轮询间隔 (ms) |
-| `openocdLiveWatch.adapterSpeed` | number | 0 | SWD 时钟 (kHz)，0=不改动 |
+| `openocdLiveWatch.adapterSpeed` | number | 0 | SWD 时钟 (kHz)。同时用于托管 OpenOCD 和 Cortex-Debug 启动的 OpenOCD；0=沿用 target 默认值 |
 | `openocdLiveWatch.rtt.enabled` | boolean | true | `Start Live Watch` 时若为 true 且已配置波形变量，自动检测并启动 RTT 通道 |
 | `openocdLiveWatch.rtt.pollInterval` | number | 1 | OpenOCD RTT 轮询间隔 (ms) |
 | `openocdLiveWatch.rtt.serverPort` | number | 50003 | RTT TCP 服务器端口 |
@@ -372,7 +653,7 @@ void TIM2_IRQHandler(void) {
 | `OpenOCD: Start RTT Channel` | 手动启动 RTT 通道 |
 | `OpenOCD: 烧录固件` | 烧录当前 ELF 并校验，不复位 |
 | `OpenOCD: 烧录并复位` | 烧录并校验后执行 `reset run` |
-| `OpenOCD: 检查/修复内置 STM32C5 运行时` | 解压、校验或修复插件内置 OpenOCD |
+| `OpenOCD: 检查/修复内置 OpenOCD 运行时` | 解压、校验或修复插件内置 OpenOCD |
 | `OpenOCD: RTT Waveform` | 打开/切换波形窗口 |
 | `OpenOCD: Load Variables Offline` | 离线加载变量列表（无需调试会话） |
 | `Add to Waveform` | 右键叶子变量加入波形 |
@@ -494,7 +775,7 @@ code --install-extension openocd-live-watch-0.0.1.vsix
 - `vsce package` 会自动执行 `npm run vscode:prepublish`（即 `npm run package`），所以第 1 步可以省略；
   但单独先跑一次能提前看到编译/lint 错误。
 - 打包内容由 `.vscodeignore` 控制，当前包含：`package.json`、`README.md`、`LICENSE`、`CHANGELOG.md`、
-  `dist/extension.js`、`resources/stm32c5-managed.cfg`、`resources/openocd/**`（Linux/Windows C5 运行时）、
+  `dist/extension.js`、`resources/stm32c5-managed.cfg`、`resources/openocd/**`（Linux/Windows OpenOCD 运行时）、
   `tools/start-stm32c5-openocd.sh`、`RTT/**`（固件侧参考源码）；
   `src/`、`node_modules/`、`**/*.map`、`.vscode/` 等均被排除。
 - 入口文件由 esbuild 产出，`package.json` 的 `main` 指向 `./dist/extension.js`；**不要**把 `dist/` 加进
@@ -502,8 +783,8 @@ code --install-extension openocd-live-watch-0.0.1.vsix
 - 版本号：`package.json` 里的 `version` 决定 vsix 文件名。升级版本号用
   `npm version patch --no-git-tag-version`（只改 `package.json`，不建 tag、不校验 git 工作区），
   然后再 `vsce package --no-dependencies`。
-- 当前 `package.json` 未设置 `publisher`，因此本地安装的扩展 ID 是
-  `undefined.openocd-live-watch`（本地使用无影响）；若要发布到 Marketplace 需补上 `publisher` 字段。
+- Marketplace Publisher 已设置为 `xchX`，发布后的扩展 ID 为 `xchX.openocd-live-debug`；
+  发布前先执行 `vsce login xchX`，再执行 `vsce publish --no-dependencies`。
 - 安装/升级后建议 `Developer: Reload Window`，确保新前端（WebView）生效。
 
 ## License

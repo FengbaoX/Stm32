@@ -11,6 +11,8 @@ import {
     type OpenOcdRuntime
 } from './openocdRuntime';
 import { ensureBundledOpenOcdRuntime, isLegacyPluginRuntimePath } from './runtimeInstaller';
+import { runOpenOcdCommand } from './flashCore';
+import { detectProjectMcu } from './configGeneratorCore';
 
 const START_TIMEOUT_MS = 15_000;
 const STOP_TIMEOUT_MS = 2_000;
@@ -22,9 +24,10 @@ interface LaunchConfiguration {
     telnetPort: number;
     gdbPort: number;
     adapterSerial: string;
+    adapterSpeed: number;
     extraArgs: string[];
     workspaceFolder?: string;
-    usesBundledC5Config: boolean;
+    requiredTargetConfig?: string;
 }
 
 export interface ManagedOpenOcdResult {
@@ -61,6 +64,18 @@ function describeCommand(executable: string, args: string[]): string {
     }).join(' ');
 }
 
+function normalizeOpenOcdScriptPath(value: string, defaultDirectory: 'interface' | 'target'): string {
+    const normalized = value.trim().replace(/\\/g, '/');
+    if (!normalized) { return ''; }
+    if (normalized.startsWith(`${defaultDirectory}/`) ||
+        normalized.startsWith('interface/') ||
+        normalized.startsWith('target/') ||
+        normalized.startsWith('board/')) {
+        return normalized;
+    }
+    return `${defaultDirectory}/${normalized}`;
+}
+
 export class ManagedOpenOcd {
     private child?: cp.ChildProcessWithoutNullStreams;
     private spawnError?: Error;
@@ -70,6 +85,11 @@ export class ManagedOpenOcd {
         private readonly context: vscode.ExtensionContext,
         private readonly output: vscode.OutputChannel
     ) { }
+
+    /** 当前运行中的 OpenOCD 是否由本插件启动（而不是复用外部实例）。 */
+    get hasManagedProcess(): boolean {
+        return Boolean(this.child && this.child.exitCode === null);
+    }
 
     ensureRunning(): Promise<ManagedOpenOcdResult> {
         if (!this.starting) {
@@ -108,6 +128,7 @@ export class ManagedOpenOcd {
     private async ensureRunningInternal(): Promise<ManagedOpenOcdResult> {
         const launch = this.readLaunchConfiguration();
         if (await canConnect(launch.telnetPort)) {
+            await this.applyAdapterSpeed(launch);
             const message = `127.0.0.1:${launch.telnetPort} 已有 OpenOCD，直接复用`;
             this.output.appendLine(`[OPENOCD] ${message}`);
             return { started: false, message };
@@ -115,17 +136,19 @@ export class ManagedOpenOcd {
 
         if (this.child && this.child.exitCode === null) {
             if (await this.waitForReady(this.child, launch.telnetPort)) {
+                await this.applyAdapterSpeed(launch);
                 return { started: false, message: '插件托管的 OpenOCD 已在启动中，端口现已就绪' };
             }
             throw new Error('插件托管的 OpenOCD 进程存在，但 Telnet 端口没有就绪');
         }
 
         const runtime = await this.resolveRuntime(launch);
-        if (launch.usesBundledC5Config &&
-            !fs.existsSync(path.join(runtime.scriptsRoot, 'target', 'stm32c5x.cfg'))) {
+        if (launch.requiredTargetConfig &&
+            !fs.existsSync(path.join(runtime.scriptsRoot, launch.requiredTargetConfig))) {
             throw new Error(
-                `OpenOCD 脚本目录不含 STM32C5 支持: ${runtime.scriptsRoot}。` +
-                '请检查内置 STM32C5 运行时，或设置 managedOpenOcd.executable 与 scriptsRoot 使用其他版本。'
+                `OpenOCD 脚本目录不含目标配置 ${launch.requiredTargetConfig}: ${runtime.scriptsRoot}。` +
+                '请设置 managedOpenOcd.targetConfig、managedOpenOcd.configFile，' +
+                '或使用包含该芯片支持的外部 OpenOCD。'
             );
         }
 
@@ -175,6 +198,8 @@ export class ManagedOpenOcd {
             );
         }
 
+        await this.applyAdapterSpeed(launch);
+
         const message = `插件已启动 OpenOCD，Telnet 127.0.0.1:${launch.telnetPort}`;
         this.output.appendLine(`[OPENOCD] ${message}`);
         return { started: true, message };
@@ -197,10 +222,44 @@ export class ManagedOpenOcd {
             configuredScriptsRoot = '';
         }
         const configuredConfig = configuration.get<string>('managedOpenOcd.configFile', '').trim();
-        const bundledConfig = this.context.asAbsolutePath(path.join('resources', 'stm32c5-managed.cfg'));
-        const configFile = configuredConfig
-            ? expandPath(configuredConfig, workspaceFolder)
-            : bundledConfig;
+        let configFile = '';
+        let requiredTargetConfig: string | undefined;
+        if (configuredConfig) {
+            configFile = expandPath(configuredConfig, workspaceFolder);
+        } else {
+            const requestedTarget = configuration.get<string>('managedOpenOcd.targetConfig', 'auto').trim();
+            let targetConfig = '';
+            if (requestedTarget && requestedTarget.toLowerCase() !== 'auto') {
+                targetConfig = normalizeOpenOcdScriptPath(requestedTarget, 'target');
+            } else {
+                const configuredElfPath = configuration.get<string>('elfPath', '');
+                const detected = workspaceFolder
+                    ? detectProjectMcu(workspaceFolder, configuredElfPath)
+                    : {};
+                targetConfig = detected.targetConfig || '';
+            }
+            if (!targetConfig || /[\r\n]/.test(targetConfig)) {
+                throw new Error(
+                    '无法自动识别芯片的 OpenOCD target 配置。请先执行 OpenOCD: Generate Project Debug Config，' +
+                    '或设置 openocdLiveWatch.managedOpenOcd.targetConfig（例如 target/stm32h7x.cfg）' +
+                    '或 managedOpenOcd.configFile。'
+                );
+            }
+            const interfaceConfig = normalizeOpenOcdScriptPath(
+                configuration.get<string>('generator.interfaceConfig', 'interface/cmsis-dap.cfg'),
+                'interface'
+            ) || 'interface/cmsis-dap.cfg';
+            const transport = configuration.get<string>('managedOpenOcd.transport', 'swd').trim() || 'swd';
+            if (!/^[A-Za-z0-9_-]+$/.test(transport)) {
+                throw new Error(`无效的 managedOpenOcd.transport: ${transport}`);
+            }
+            configFile = this.writeManagedConfig(interfaceConfig, targetConfig, transport);
+            requiredTargetConfig = targetConfig;
+            this.output.appendLine(
+                `[OPENOCD] 自动托管配置: interface=${interfaceConfig}, ` +
+                `target=${targetConfig}, transport=${transport}`
+            );
+        }
         if (!fs.existsSync(configFile)) {
             throw new Error(`OpenOCD 配置文件不存在: ${configFile}`);
         }
@@ -215,10 +274,35 @@ export class ManagedOpenOcd {
             telnetPort: configuration.get<number>('port', 50002),
             gdbPort: configuration.get<number>('managedOpenOcd.gdbPort', 3333),
             adapterSerial: configuration.get<string>('managedOpenOcd.adapterSerial', '').trim(),
+            adapterSpeed: configuration.get<number>('adapterSpeed', 0),
             extraArgs: Array.isArray(extraArgs) ? extraArgs : [],
             workspaceFolder,
-            usesBundledC5Config: !configuredConfig
+            requiredTargetConfig
         };
+    }
+
+    private writeManagedConfig(interfaceConfig: string, targetConfig: string, transport: string): string {
+        const configRoot = path.join(this.context.globalStorageUri.fsPath, 'managed-configs');
+        fs.mkdirSync(configRoot, { recursive: true });
+        const safeName = (value: string) => value.replace(/[^A-Za-z0-9._-]+/g, '_');
+        const configFile = path.join(
+            configRoot,
+            `${safeName(interfaceConfig)}__${safeName(targetConfig)}__${safeName(transport)}.cfg`
+        );
+        const lines = [
+            '# Auto-generated by OpenOCD Live Debug',
+            `source [find ${interfaceConfig}]`
+        ];
+        if (interfaceConfig.toLowerCase().includes('cmsis-dap')) {
+            lines.push('cmsis-dap quirk enable');
+        }
+        lines.push(`transport select ${transport}`);
+        lines.push(`source [find ${targetConfig}]`);
+        const content = `${lines.join('\n')}\n`;
+        if (!fs.existsSync(configFile) || fs.readFileSync(configFile, 'utf-8') !== content) {
+            fs.writeFileSync(configFile, content, 'utf-8');
+        }
+        return configFile;
     }
 
     private async resolveRuntime(launch: LaunchConfiguration): Promise<OpenOcdRuntime> {
@@ -242,7 +326,7 @@ export class ManagedOpenOcd {
             return {
                 executable: bundled.executable,
                 scriptsRoot: bundled.scriptsRoot,
-                source: `插件内置 STM32C5 运行时 (${bundled.version})`
+                source: `插件内置 OpenOCD 运行时 (${bundled.version})`
             };
         }
 
@@ -259,9 +343,24 @@ export class ManagedOpenOcd {
             }
         }
         throw new Error(
-            '当前平台没有内置 STM32C5 OpenOCD，且系统 PATH 中也没有可用的 OpenOCD。' +
+            '当前平台没有内置 OpenOCD 运行时，且系统 PATH 中也没有可用的 OpenOCD。' +
             '请设置 openocdLiveWatch.managedOpenOcd.executable 与 scriptsRoot 使用外部版本。'
         );
+    }
+
+    private async applyAdapterSpeed(launch: LaunchConfiguration): Promise<void> {
+        if (!(launch.adapterSpeed > 0)) { return; }
+        try {
+            await runOpenOcdCommand(
+                launch.telnetPort,
+                `adapter speed ${launch.adapterSpeed}`,
+                { timeoutMs: 3000, operation: '设置 SWD 时钟' }
+            );
+            this.output.appendLine(`[OPENOCD] adapter speed ${launch.adapterSpeed} kHz`);
+        } catch (error) {
+            const message = error instanceof Error ? error.message : String(error);
+            this.output.appendLine(`[OPENOCD WARN] 设置 adapter speed 失败，继续使用当前速度: ${message}`);
+        }
     }
 
     private async waitForReady(child: cp.ChildProcessWithoutNullStreams, port: number): Promise<boolean> {

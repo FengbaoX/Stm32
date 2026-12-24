@@ -154,7 +154,7 @@ export async function ensureExtractedBundledRuntime(
         };
     }
 
-    options.progress?.(`解压内置 STM32C5 OpenOCD (${platformKey})...`);
+    options.progress?.(`解压内置 OpenOCD 运行时 (${platformKey})...`);
     fs.mkdirSync(runtimeRoot, { recursive: true });
     const temporary = path.join(
         runtimeRoot,

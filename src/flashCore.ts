@@ -1,4 +1,6 @@
+import * as fs from 'fs';
 import * as net from 'net';
+import * as os from 'os';
 import * as path from 'path';
 
 const DEFAULT_FLASH_TIMEOUT_MS = 120_000;
@@ -6,7 +8,14 @@ const DEFAULT_FLASH_TIMEOUT_MS = 120_000;
 export interface FlashCommandOptions {
     timeoutMs?: number;
     onOutput?: (output: string) => void;
+    onPathPrepared?: (originalPath: string, openOcdPath: string) => void;
     operation?: string;
+    workspaceFolder?: string;
+}
+
+export interface PreparedFlashPath {
+    path: string;
+    cleanup?: () => void;
 }
 
 export function stripOpenOcdTelnetControls(value: string): string {
@@ -37,6 +46,62 @@ export function quoteOpenOcdArgument(value: string): string {
 
 export function buildFlashProgramCommand(elfPath: string, resetAfter: boolean): string {
     return `program ${quoteOpenOcdArgument(elfPath)} verify${resetAfter ? ' reset' : ''}`;
+}
+
+function isAsciiPath(value: string): boolean {
+    return /^[\x20-\x7E]+$/.test(value);
+}
+
+export function prepareOpenOcdFlashPath(
+    elfPath: string,
+    workspaceFolder?: string
+): PreparedFlashPath {
+    const absoluteElfPath = path.resolve(elfPath);
+    if (isAsciiPath(absoluteElfPath)) {
+        return { path: absoluteElfPath };
+    }
+
+    const baseName = path.basename(absoluteElfPath).replace(/[^\x20-\x7E]/g, '_');
+    const aliasName = `flash-${process.pid}-${Date.now()}-${Math.floor(Math.random() * 1_000_000)}-${baseName}`;
+    const candidates: Array<{ directory: string; displayPath: (alias: string) => string }> = [
+        {
+            directory: path.join(os.tmpdir(), 'openocd-live-watch-flash'),
+            displayPath: alias => alias
+        }
+    ];
+    if (workspaceFolder) {
+        candidates.push({
+            directory: path.join(workspaceFolder, '.openocd-live-watch'),
+            displayPath: alias => `.openocd-live-watch/${path.basename(alias)}`
+        });
+    }
+
+    for (const candidate of candidates) {
+        try {
+            fs.mkdirSync(candidate.directory, { recursive: true });
+            const aliasAbsolutePath = path.join(candidate.directory, aliasName);
+            const openOcdPath = candidate.displayPath(aliasAbsolutePath);
+            if (!isAsciiPath(openOcdPath)) { continue; }
+            try {
+                fs.symlinkSync(absoluteElfPath, aliasAbsolutePath, 'file');
+            } catch {
+                fs.copyFileSync(absoluteElfPath, aliasAbsolutePath);
+            }
+            return {
+                path: openOcdPath,
+                cleanup: () => {
+                    try { fs.unlinkSync(aliasAbsolutePath); } catch { }
+                }
+            };
+        } catch {
+            // Try the workspace-relative alias next.
+        }
+    }
+
+    throw new Error(
+        `ELF 路径包含非 ASCII 字符，且无法创建 ASCII 临时别名: ${elfPath}。` +
+        '请将工程移动到纯英文路径，或确认系统临时目录可写。'
+    );
 }
 
 export function extractOpenOcdError(output: string): string | undefined {
@@ -151,8 +216,12 @@ export function runOpenOcdFlash(
     resetAfter: boolean,
     options: FlashCommandOptions = {}
 ): Promise<string> {
-    return runOpenOcdCommand(port, buildFlashProgramCommand(elfPath, resetAfter), {
+    const prepared = prepareOpenOcdFlashPath(elfPath, options.workspaceFolder);
+    if (prepared.path !== path.resolve(elfPath)) {
+        options.onPathPrepared?.(elfPath, prepared.path);
+    }
+    return runOpenOcdCommand(port, buildFlashProgramCommand(prepared.path, resetAfter), {
         ...options,
         operation: options.operation || (resetAfter ? '烧录并复位' : '烧录')
-    });
+    }).finally(() => prepared.cleanup?.());
 }

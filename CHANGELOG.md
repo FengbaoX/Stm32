@@ -1,15 +1,87 @@
 # Change Log
 
-All notable changes to the "openocd-live-watch" extension will be documented in this file.
+All notable changes to the "OpenOCD Live Debug" extension will be documented in this file.
 
 Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how to structure this file.
 
 ## [Unreleased]
 
+## [0.1.24] - 2026-12-24
+
+### 提速 STM32C5 调试下载
+- STM32C5 仍使用 `stm32c5x.cfg` 的 500 kHz 完成 OpenOCD、DPIDR 和 target 初始化，避免在 `init` 前升速导致连接失败。
+- GDB 成功连接后、执行 reset/download 前，通过 `preLaunchCommands` 执行 `monitor adapter speed`，让 C5 固件下载和后续调试使用 `openocdLiveWatch.adapterSpeed`（默认配置示例为 10000 kHz）。
+- 输出面板新增从 Cortex-Debug 开始解析到第一个栈帧就绪的耗时日志，便于区分下载耗时和 UI/插件开销。
+- 如果特殊硬件在更高速度下无法 reset/download，将 `openocdLiveWatch.adapterSpeed` 降为 `4000` 或 `0` 即可恢复安全速度。
+
+## [0.1.23] - 2026-12-24
+
+### STM32C5 调试启动保持安全时钟
+- STM32C5 的调试启动不再注入高速 `adapter speed`；OpenOCD 始终先按 `stm32c5x.cfg` 的 500 kHz 完成目标识别、复位和固件下载，避免复位后内部时钟较低时通信失败。
+- STM32C5 进入 `main` 后，Live Watch 的 Telnet 连接会再切换到 `openocdLiveWatch.adapterSpeed`（例如 10000 kHz）用于变量读取和 RTT。
+- 其他 STM32 target 仍在 GDB 连接目标后通过 `preLaunchCommands`/`preAttachCommands` 应用配置的调试时钟。
+
+## [0.1.22] - 2026-12-24
+
+### 修复 C5 高速时钟导致的启动失败
+- 0.1.21 在 OpenOCD `init` 之前注入 `adapter speed`，会覆盖 `stm32c5x.cfg` 的 500 kHz 初始连接速度，可能导致 C5 首次读取 DPIDR 失败。
+- 改为在 GDB 成功连接后通过 `preLaunchCommands`/`preAttachCommands` 执行 `monitor adapter speed`：OpenOCD 先按芯片脚本的安全速度完成目标识别，再切换到用户配置的 4000~20000 kHz，用于下载和 RTT。
+- 若 `launch.json` 已显式配置 `adapter speed`，插件不会重复追加，也不会覆盖手动配置。
+
+## [0.1.21] - 2026-12-24
+
+### 降低 Cortex-Debug 启动耗时
+- 将 `openocdLiveWatch.adapterSpeed` 注入 Cortex-Debug 自己的 OpenOCD 启动命令，修复此前只有插件托管 OpenOCD 使用高速时钟、F5 调试仍按 target 默认速度下载的问题。
+- 烧录结束后，若不需要恢复 Live Watch/RTT，自动停止本插件启动的 OpenOCD，避免下次调试再经历“关闭旧实例、等待探针释放、启动新实例”的额外等待；外部 OpenOCD 不会被关闭。
+- 监视变量和波形变量改为一次 GDB 批量解析，并按 ELF 大小、mtime、ctime 缓存；ELF 未变化时，激活、Start Live Watch、波形导出不再重复创建 GDB 进程。
+- 延后侧边栏变量元数据加载，避免 VS Code 启动时立即并行拉起多个 GDB；调试自动 Live Watch 改为等待第一个栈帧出现后启动，避免与 Cortex-Debug 下载/初始化重叠。
+- Cortex-Debug 会话运行期间不再自动启动第二套插件托管 OpenOCD，防止再次抢占 CMSIS-DAP。
+
+## [0.1.20] - 2026-12-23
+
+### 修复调试时探针被双 OpenOCD 抢占
+- Cortex-Debug 启动前自动停止插件托管的 OpenOCD，释放 CMSIS-DAP 探针，避免两个 OpenOCD 同时访问导致 `CMSIS-DAP transfer count mismatch`、`CMD_CONNECT failed` 和 `monitor reset halt` 失败。
+- 仍会复用外部已有 OpenOCD，不会强制关闭非插件托管进程。
+
+## [0.1.19] - 2026-12-23
+
+### 中文路径烧录修复
+- OpenOCD 的 Tcl 命令解析会丢弃路径中的非 ASCII 字符，导致中文目录下烧录时报 `couldn't open /home/...//...elf`。
+- 烧录前自动为含非 ASCII 字符的 ELF 创建纯 ASCII 临时别名，交给 OpenOCD 使用；烧录结束后自动清理。
+- 保留 H7、F4、C5 等芯片的自动 target 识别与 `adapterSpeed` 设置。
+
+## [0.1.18] - 2026-12-23
+
+### 多芯片自动适配
+- 托管 OpenOCD 不再固定使用 STM32C5 配置，而是从 `.ioc`、CMake、`compile_commands.json`、`launch.json` 和 ELF 自动识别 STM32 target（H7、F4、G0、U5、C5 等）。
+- 自动生成对应的 interface/target/transport 托管配置，并校验内置运行时是否包含该 target 脚本。
+- 新增 `managedOpenOcd.targetConfig` 和 `managedOpenOcd.transport`；非 STM32 芯片或特殊板卡可使用 `managedOpenOcd.configFile` 完整覆盖。
+- 修正 L0/L1 target 文件名，补充 U0、U3、WBA 自动识别。
+
+## [0.1.17] - 2026-12-23
+
+### 文档与常见问题
+- README 最前面新增 Linux/Windows 急速入门、VS Code 扩展安装清单、CMake Tools 环境变量示例。
+- 加入 RTT 波形截图预览。
+- 新增常见问题：掉帧与 Adapter Speed、RAM 预留、界面卡顿与 RTT 轮询间隔、游标滞后与界面刷新间隔。
+
+## [0.1.16] - 2026-12-23
+
+### Marketplace 发布信息
+- 设置 Publisher 为 `xchX`，扩展标识符为 `xchX.openocd-live-debug`，避开 Marketplace 全局重名。
+- 显示名称更新为 `STM32 OpenOCD Live Debug`，并补充 128×128 扩展图标、简介、许可证和仓库链接。
+
+## [0.1.15] - 2026-12-23
+
+### Windows RTT 与 SWD 时钟优化
+- RTT 数据、初始化和自动重连 TCP socket 启用 `setNoDelay(true)`，降低 Windows 小包合并造成的抖动。
+- 配置了非零 `adapterSpeed` 时，插件托管 OpenOCD 启动或复用后会统一下发 `adapter speed`，不再只依赖文本监控连接。
+- RTT 初始化和自动重初始化会在启动 RTT 前下发 `adapter speed`，单独启动波形时也能使用配置的高速 SWD 时钟。
+
 ## [0.1.14] - 2026-12-22
 
 ### 内置 STM32C5 OpenOCD
-- 插件包内置 Linux x64 与 Windows x64 的 STM32C5 补丁版 OpenOCD 压缩包，不再依赖 EmberProbe 安装或下载。
+- 插件包内置 Linux x64 与 Windows x64 的 STM32C5 补丁版 OpenOCD 压缩包；运行时集成与打包方案借鉴 BakeSheep EmberProbe 的公开实现。
 - 首次启动、生成调试配置或烧录时按需解压到 VS Code globalStorage，并以压缩包 SHA-256 区分运行时版本。
 - 保留 `managedOpenOcd.executable` / `scriptsRoot` 作为外部 OpenOCD 版本覆盖入口。
 - “安装独立运行时”命令调整为“检查/修复内置 STM32C5 运行时”，不再写入工作区绝对路径。
