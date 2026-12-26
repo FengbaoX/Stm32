@@ -8,3 +8,18 @@ export function topLevelArrayLength(type: string): number | undefined {
     const length = parseInt(firstDimension, 10);
     return Number.isFinite(length) ? length : undefined;
 }
+
+export function normalizeHexColor(value: unknown): string | undefined {
+    if (typeof value !== 'string') {
+        return undefined;
+    }
+    const trimmed = value.trim();
+    if (/^#[0-9a-fA-F]{6}$/.test(trimmed)) {
+        return trimmed.toLowerCase();
+    }
+    const short = trimmed.match(/^#([0-9a-fA-F])([0-9a-fA-F])([0-9a-fA-F])$/);
+    if (short) {
+        return `#${short[1]}${short[1]}${short[2]}${short[2]}${short[3]}${short[3]}`.toLowerCase();
+    }
+    return undefined;
+}

@@ -33,6 +33,15 @@ GPL-2.0-or-later. If you redistribute a modified VSIX publicly, provide the
 corresponding OpenOCD source and build patches alongside it as required by the
 license. Upstream project: <https://openocd.org/>.
 
+The bundled Linux/Windows archives are byte-identical to EmberProbe 0.9.5. Its
+corresponding source archive and patch/build recipes are available at:
+
+- <https://github.com/BakeSheep/EmberProbe-MCU-Flash-Debug/releases/download/v0.9.5/emberprobe-openocd-source.tar.gz>
+- <https://github.com/BakeSheep/EmberProbe-MCU-Flash-Debug/tree/master/native/openocd>
+
+See the repository-level `THIRD_PARTY_NOTICES.md` for archive hashes,
+third-party licenses, and redistribution requirements.
+
 ## Replacing the bundled OpenOCD version
 
 1. Replace the archive under `resources/openocd/<platform>-<arch>/openocd-runtime.tar.gz`.

@@ -3,7 +3,7 @@
   "publisher": "xchX",
   "displayName": "STM32 OpenOCD Live Debug",
   "description": "OpenOCD live debug, variable watch, RTT waveform, firmware flashing and built-in multi-target runtime for VS Code",
-  "version": "0.1.24",
+  "version": "0.1.25",
   "license": "MIT",
   "icon": "resources/extension-icon.png",
   "engines": {

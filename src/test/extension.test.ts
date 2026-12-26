@@ -21,7 +21,7 @@ import {
 	stripOpenOcdTelnetControls
 } from '../flashCore';
 import { calculateMemoryUsage, parseLinkerMemoryRegions, parseObjdumpSections } from '../memoryUsageCore';
-import { topLevelArrayLength } from '../typeUtils';
+import { normalizeHexColor, topLevelArrayLength } from '../typeUtils';
 // import * as myExtension from '../../extension';
 
 suite('Extension Test Suite', () => {
@@ -99,6 +99,14 @@ suite('Extension Test Suite', () => {
 		assert.strictEqual(topLevelArrayLength('int [2][3]'), 2);
 		assert.strictEqual(topLevelArrayLength('int16_t [4]'), 4);
 		assert.strictEqual(topLevelArrayLength('struct { int16_t ch[4]; } *'), undefined);
+	});
+
+	test('normalizes channel colors from color inputs and saved settings', () => {
+		assert.strictEqual(normalizeHexColor('#A1B2C3'), '#a1b2c3');
+		assert.strictEqual(normalizeHexColor('#abc'), '#aabbcc');
+		assert.strictEqual(normalizeHexColor('red'), undefined);
+		assert.strictEqual(normalizeHexColor('#12345'), undefined);
+		assert.strictEqual(normalizeHexColor(123), undefined);
 	});
 
 	test('formats a clear warning when GDB falls back', () => {

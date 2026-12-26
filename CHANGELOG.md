@@ -6,6 +6,15 @@ Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how 
 
 ## [Unreleased]
 
+## [0.1.25] - 2026-12-26
+
+### 波形通道自定义颜色
+- 波形通道标签左侧的颜色圆点改为原生颜色选择器，点击即可为每个通道选择任意 `#RRGGBB` 颜色。
+- 颜色修改后立即应用到曲线、通道边框和圆点；配置保存到 `.openocd-live-watch/waveform.json` 的 `colors` 字段，关闭或重启后继续保留。
+- 清除全部通道或移除变量时同步清理对应颜色配置；旧版 `waveform.json` 没有 `colors` 字段时继续使用默认 SerialWork 配色。
+- README 重写 RTT 波形开启教程：涵盖 SEGGER 官方 RTT 文件移植、CMake 加入 `.c/.h`、插件生成文件接入、`RTT_Watch_Init`/`RTT_Watch_Update` 调用以及“添加通道 → 编译 → 烧录 → 调试”的正确顺序。
+- 新增 `THIRD_PARTY_NOTICES.md`，明确 MIT 自有代码、SEGGER RTT、OpenOCD GPL-2.0-or-later、STM32C5 flash loader BSD 许可证及 OpenOCD 对应源码入口；README 增加许可证与第三方声明章节。
+
 ## [0.1.24] - 2026-12-24
 
 ### 提速 STM32C5 调试下载

@@ -307,7 +307,7 @@ where.exe arm-none-eabi-gdb
 - **操作分级，无需修饰键** — 滚轮直接缩放 X+Y、拖拽直接平移；`Y自动` 开启时滚轮只缩放 X，`跟随` 开启时拖拽不再平移 X（改为移动锚点）。`Shift+滚轮`=仅缩放 X、`Ctrl/Cmd+滚轮`=仅缩放 Y 作为可选精调
 - **Y 取样范围** — `Y范围:全量`（默认，取整个缓冲，缩放 X 时幅值不重排）或 `Y范围:可见`（取当前时间窗，放大看局部细节时更敏感）
 - **十字光标** — 鼠标悬停显示红色虚线 crosshair + X/Y 读数（绝对时间），移出隐藏
-- **通道管理** — SerialWork HSV 配色、点击通道标签显示/隐藏、实时值标签（3 位小数）
+- **通道管理** — SerialWork HSV 默认配色、点击通道左侧色点自定义颜色、点击通道标签显示/隐藏、实时值标签（3 位小数）
 - **双击标记** — 在图上打点标注，可一键清除
 - **PPS 显示** — 右下角实时显示数据包速率
 - **缩放平移细节** — 缩放系数按滚轮增量换算（传统滚轮一格约 1.16×，触控板平滑滚动按 `1.0015^deltaY` 平滑缩放，单次夹在 0.5~2×）；非跟随时 X 以光标为锚点（光标下的时间不动）、Y 以视窗 Y 中点为锚点；工具栏的下拉框/输入框不会被滚轮误改
@@ -327,6 +327,7 @@ where.exe arm-none-eabi-gdb
 | 拖拽 | 平移 X+Y（`跟随` 开启时拖拽=移动锚点比例；`Y自动` 开启时不平移 Y） |
 | 双击 | 打标记（红点 + X/Y 数值框），`📌×` 一键清除 |
 | 通道标签 | 点击显示/隐藏该通道；`x` 从波形中移除 |
+| 通道左侧色点 | 点击打开颜色选择器，修改该通道颜色并持久保存到 `.openocd-live-watch/waveform.json` |
 | `窗口` 输入框 | 直接填时间窗宽度 (ms)，即 X 缩放级别 |
 | `暂停` | 冻结显示（后台继续缓存），图标在 `⏸`/`▶` 间切换 |
 | `↺` | 复位：X 自动跟随 + Y 自动缩放 + 锚点比例回到 1.0 |
@@ -540,74 +541,168 @@ F5 启动 cortex-debug → 自动连接。或手动 `Ctrl+Shift+P` → `OpenOCD:
 
 右键变量名 → `Add to Live Watch` → 展开结构体 → 实时查看值变化。
 
-### 4. RTT 波形（可选）
+### 4. RTT 波形打印教程（CMake 工程）
 
-#### 固件集成
+即使使用的是 DAPLink + OpenOCD，固件侧仍然使用 **SEGGER 官方 RTT 目标端库**；
+OpenOCD 会通过 SWD 读取目标内存中的 RTT 控制块，不需要 J-Link 硬件。
 
-**第一步**：确保工程已链接 SEGGER_RTT 库（`SEGGER_RTT.c` / `SEGGER_RTT.h`）。
+初次开启波形打印时，按下面的顺序操作：
 
-**第二步**：在 `main.c` 顶部添加：
-
-```c
-#include ".openocd-live-watch/rtt_watch_service.c"
+```text
+移植 SEGGER RTT 文件
+→ 在插件里添加波形通道（生成 rtt-watch.h / rtt_watch_service.c）
+→ 将 RTT 和插件生成文件加入 CMakeLists
+→ main.c 调用 RTT_Watch_Init / RTT_Watch_Update
+→ 编译 → 烧录 → 启动调试
 ```
 
-**第三步**：在 `main()` 中初始化，并周期性更新：
+> 必须先在插件中把变量 `Add to Waveform`，再编译固件。插件会根据当前 ELF 生成变量地址表；
+> 如果先生成/烧录固件，`.openocd-live-watch/` 下可能还没有可供 CMake 编译的文件。
+
+#### 4.1 移植 SEGGER 官方 RTT 文件
+
+RTT 官方源码可从以下位置获取：
+
+- [SEGGER RTT GitHub](https://github.com/SEGGERMicro/RTT)
+- [SEGGER RTT Releases](https://github.com/SEGGERMicro/RTT/releases/latest)
+- 本仓库也附带了一份可直接复制使用的 `RTT/` 目录
+
+建议把官方 RTT 文件复制到工程目录，例如 `Middlewares/SEGGER_RTT/`。波形打印至少需要：
+
+| 文件 | 是否必需 | 作用 |
+|------|----------|------|
+| `SEGGER_RTT.c` | 必需 | RTT 核心实现 |
+| `SEGGER_RTT.h` | 必需 | 固件 API 头文件 |
+| `SEGGER_RTT_Conf.h` | 必需 | 上行/下行缓冲大小等配置 |
+| `SEGGER_RTT_ConfDefaults.h` | 必需 | `SEGGER_RTT_Conf.h` 使用的默认配置 |
+| `SEGGER_RTT_ASM_ARMv7M.S` | 可选 | ARMv7-M/ARMv8-M 汇编优化；STM32H7、STM32C5 均可使用 |
+| `SEGGER_RTT_printf.c` | 不用于波形 | 只有应用还需要 `SEGGER_RTT_printf()` 时才添加 |
+
+如果应用不需要 RTT 文本打印，可以不加 `SEGGER_RTT_printf.c`。插件生成的波形服务直接发送二进制帧。
+
+#### 4.2 先在插件里添加波形通道
+
+1. 启动 VS Code 并打开 STM32 工程。
+2. 在 Live Watch 树视图中展开目标变量。
+3. 右键需要观测的叶子变量，选择 `Add to Waveform`。
+4. 重复添加需要的通道；每个新增/删除操作都会刷新插件生成文件。
+
+添加通道后，工程下会生成：
+
+```text
+.openocd-live-watch/
+├── rtt-watch.h
+├── rtt_watch_service.c
+└── rtt-watch.json
+```
+
+- `rtt-watch.h`：当前波形变量的地址、大小、类型名和推送位图定义。
+- `rtt_watch_service.c`：`RTT_Watch_Init()`、`RTT_Watch_Update()` 以及 LWB1 二进制帧发送实现。
+- `rtt-watch.json`：插件使用的变量清单，不需要手动加入 CMake。
+
+这三个文件由插件维护，**不要手动修改**。如果后续增删了波形变量，必须重新编译并烧录固件。
+
+#### 4.3 将官方 RTT 文件和插件生成文件加入 CMakeLists
+
+在 STM32CubeMX 生成的 `CMakeLists.txt` 中，把下面内容放到 `target_sources()` 和
+`target_include_directories()` 区域；如果工程已有同名目标，直接合并到原有列表，不要重复创建 target。
+
+```cmake
+set(SEGGER_RTT_DIR "${CMAKE_CURRENT_SOURCE_DIR}/Middlewares/SEGGER_RTT")
+set(LIVE_WATCH_DIR "${CMAKE_CURRENT_SOURCE_DIR}/.openocd-live-watch")
+
+target_sources(${CMAKE_PROJECT_NAME} PRIVATE
+    # SEGGER 官方 RTT
+    ${SEGGER_RTT_DIR}/SEGGER_RTT.c
+    ${SEGGER_RTT_DIR}/SEGGER_RTT_ASM_ARMv7M.S
+
+    # 插件生成的波形服务
+    ${LIVE_WATCH_DIR}/rtt_watch_service.c
+
+    # 头文件加入 target_sources 便于在 IDE 工程树中查看，不参与编译
+    ${SEGGER_RTT_DIR}/SEGGER_RTT.h
+    ${SEGGER_RTT_DIR}/SEGGER_RTT_Conf.h
+    ${SEGGER_RTT_DIR}/SEGGER_RTT_ConfDefaults.h
+    ${LIVE_WATCH_DIR}/rtt-watch.h
+)
+
+target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
+    ${SEGGER_RTT_DIR}
+    ${LIVE_WATCH_DIR}
+    Core/Inc
+)
+```
+
+注意：
+
+- `.c` 和 `.S` 才会参与编译；`.h` 放进 `target_sources()` 只是方便在 IDE 中显示。
+- 真正让 `#include "SEGGER_RTT.h"`、`#include "rtt-watch.h"` 生效的是 `target_include_directories()`。
+- 如果项目不使用 `SEGGER_RTT_ASM_ARMv7M.S`，可以从 `target_sources()` 删除它。
+- 如果官方 RTT 放在 `Drivers/SEGGER_RTT/` 等其他目录，修改 `SEGGER_RTT_DIR` 即可。
+- `${CMAKE_PROJECT_NAME}` 应替换成你工程的实际 CMake target 名称。
+
+#### 4.4 在 main.c 中调用 Init 和 Update
+
+不要 `#include "rtt_watch_service.c"`。由于 `rtt_watch_service.c` 已经加入 CMake，只需要包含头文件：
+
+```c
+#include "rtt-watch.h"
+```
+
+在 `main()` 完成基础硬件初始化后调用一次 `RTT_Watch_Init()`，再在周期任务或主循环中调用
+`RTT_Watch_Update()`：
 
 ```c
 int main(void) {
     HAL_Init();
-    // ...
-    RTT_Watch_Init();
+    SystemClock_Config();
+    MX_GPIO_Init();
+    /* 其他初始化 ... */
+
+    RTT_Watch_Init();          /* 上电初始化一次，不要放在 while 循环里 */
 
     while (1) {
-        // 你的主循环代码...
-        RTT_Watch_Update();   // 每次循环推送一次
-        HAL_Delay(1);         // 或放 TIM 中断里
+        /* 用户主循环代码 ... */
+
+        RTT_Watch_Update();    /* 按需周期调用，每次发送一帧 LWB1 数据 */
+        HAL_Delay(1);
     }
 }
 ```
 
-**第四步**：Makefile 加一行 include path：
+使用 FreeRTOS 时，可以把 `RTT_Watch_Update()` 放到 1 ms 周期任务中；需要注意 **Init 只调用一次，Update 周期性调用**。
 
-```makefile
-CFLAGS += -I.openocd-live-watch
+#### 4.5 编译、烧录和开始调试
+
+确认已经执行过 `Add to Waveform`，并且 `.openocd-live-watch/rtt-watch.h`、
+`.openocd-live-watch/rtt_watch_service.c` 存在后：
+
+1. 重新配置 CMake，编译工程。
+2. 通过插件“烧录固件/烧录并复位”按钮，或 Cortex-Debug F5 下载固件。
+3. 启动调试。当前 `runToEntryPoint` 通常会让程序停在 `main()`；点击继续（F5）让主循环运行。
+4. 插件检测到目标停住后会自动启动 RTT 并打开波形；也可以手动点击 Live Watch 标题栏的 `Start RTT`。
+5. 如果只看到“等待数据”，先确认程序已经继续运行，且 `RTT_Watch_Update()` 正在被周期调用。
+
+每次修改波形变量、变量地址或通道顺序后，都需要重新执行：
+
+```text
+Add/Remove Waveform → 重新编译 → 重新烧录 → 重新调试
 ```
 
-#### 性能调优
+#### 4.6 RTT 缓冲配置建议
 
-默认配置采用低 RAM 模式，RTT 服务本身静态占用约 0.9 KB；整个调试链路建议预留 4～5 KB RAM 余量：
+在 `SEGGER_RTT_Conf.h` 中配置上行缓冲：
 
 ```c
-// SEGGER_RTT_Conf.h
-#define BUFFER_SIZE_UP  512
-#define BUFFER_SIZE_DOWN 16
+#define BUFFER_SIZE_UP    2048
+#define BUFFER_SIZE_DOWN  16
 ```
 
-生成的 RTT 服务使用 128 B 单行缓冲逐行推送，不再分配 4 KB 汇总缓冲。变量很多或
-1ms 高频推送出现丢数据时，可把 `BUFFER_SIZE_UP` 调到 1024～4096：
+- 少量通道：`512` 字节即可，静态 RAM 占用较低。
+- 高频或多通道：建议 `2048`～`4096` 字节。
+- 当前生成服务使用 LWB1 固定帧，最大帧约为 `16 + 32 × 4 = 144` 字节，不再经过 `snprintf` 文本格式化。
 
-```c
-#define BUFFER_SIZE_UP  2048
-```
-
-如需覆盖时间戳源：
-
-```c
-// 覆盖时间戳源（可选，注意 TS: 单位必须是毫秒 ms）
-#define RTT_GET_TICK()  ((uint32_t)((uint64_t)DWT->CYCCNT * 1000 / SystemCoreClock))  // ms
-```
-
-放硬件定时器中断里可避免 FreeRTOS 调度抖动：
-
-```c
-void TIM2_IRQHandler(void) {
-    if (__HAL_TIM_GET_FLAG(&htim2, TIM_FLAG_UPDATE)) {
-        __HAL_TIM_CLEAR_FLAG(&htim2, TIM_FLAG_UPDATE);
-        RTT_Watch_Update();
-    }
-}
-```
+整个 RTT/波形链路建议在工程中预留约 4～5 KB RAM 余量。
 
 #### RTT 与文本通道互斥
 
@@ -618,18 +713,16 @@ void TIM2_IRQHandler(void) {
 固件侧新增推送位图 `rtt_watch_enabled_flags`：
 
 - 点击波形通道可暂停该变量的 RTT 推送与显示，再次点击恢复。
+- 点击通道左侧色点可为该变量选择任意颜色，曲线、标签边框和色点同步更新；颜色按变量名保存在项目配置中。
 - 点击通道右侧 `x` 会取消变量；插件同步清除对应推送位。
 - 全部通道暂停/取消时，固件不再发送 RTT 波形，插件改回 Telnet 文本轮询。
 - 旧固件仍可使用，但需要重新生成并烧录固件后才能使用单变量推送开关。
 
-#### 插件侧
+#### 波形卡顿或掉帧时
 
-1. 展开树视图叶子变量 → 右键 → `Add to Waveform`
-2. 点击 Live Watch 面板标题栏 `▶ Start RTT`
-3. 波形窗口自动弹出，实时绘图
-4. 鼠标滚轮缩放、拖拽平移，`⏸/▶` 暂停，`⬇CSV` 导出（完整操作见上方「波形窗口操作速查」）
-5. 波形卡顿/掉帧时先确认 `openocdLiveWatch.adapterSpeed`：填 `0` 会沿用 STM32C5 target 的 500kHz，高频 RTT 建议设为 `4000~20000`；
-   再通过工具栏「刷新」下拉框调整画面刷新间隔（如 33ms/50ms），或设置 `openocdLiveWatch.rtt.waveformRefreshMs`
+1. 先确认 `openocdLiveWatch.adapterSpeed` 不为 `0`，高频 RTT 建议设为 `4000~20000`。
+2. 增大固件的 `BUFFER_SIZE_UP`，例如从 `512` 调到 `2048` 或 `4096`。
+3. 通过工具栏「刷新」下拉框调整界面刷新间隔（如 `33ms/50ms`），或设置 `openocdLiveWatch.rtt.waveformRefreshMs`。
 
 ## 配置项
 
@@ -660,25 +753,29 @@ void TIM2_IRQHandler(void) {
 | `Add to Live Watch` | 右键变量名加入监控 |
 | `Edit Value` | 修改变量内存值（常驻编辑框，回车写入后可连续输入，Esc 关闭） |
 
-## RTT 数据格式
+## RTT 数据格式（LWB1 二进制）
+
+当前固件使用 LWB1 二进制帧，不再通过 `snprintf` 生成文本：
+
+```text
+LWB1 | seq(uint32) | timestamp_us(uint32) | channel_mask(uint32) | values(uint32...)
+```
+
+- `seq`：帧序号，用于统计真实丢帧。
+- `timestamp_us`：微秒时间戳；DWT 可用时使用 `DWT->CYCCNT / SystemCoreClock`，否则回退到 `HAL_GetTick() * 1000`。
+- `channel_mask`：与 `rtt-watch.h` 中通道顺序对应，每个 bit 表示该通道这一帧是否携带数据。
+- `values`：按通道顺序排列的原始 32 位值，浮点数也直接传输 IEEE-754 位模式。
+
+插件仍兼容旧固件的文本帧回退格式：
 
 ```
-TS:1234567890              ← MCU 时间戳，单位必须是毫秒 (ms)
-LW:g_counter=42            ← 变量名=值
+TS:1234567890              ← 旧文本协议时间戳，单位毫秒 (ms)
+LW:g_counter=42            ← 旧文本协议变量名=值
 LW:g_state=1               ← 枚举/整数
-LWF:g_voltage=40533333     ← 浮点：IEEE-754 位模式的十六进制，由插件解码
+LWF:g_voltage=40533333     ← 旧文本协议浮点十六进制位模式
 ```
 
-> 时间戳 `TS:` 单位固定为毫秒。若自定义 `RTT_GET_TICK()`，请确保返回毫秒值。
-> 插件侧 X 轴刻度、光标读数、双击标记都显示**绝对时间**（`TS:` 的毫秒值，窗口跨度大时自动显示为秒）。
-> CSV 导出的第一列是 `Time(ms)`，内容为相对首个采样点的毫秒数。
-> 浮点用 `LWF:` + 8 位十六进制（位模式）传输，避免 newlib-nano 未启用 `-u _printf_float` 时 `%f`/`%g` 输出为空。
-
-固件侧默认用 `HAL_GetTick()`，可在编译选项中覆盖：
-
-```c
-#define RTT_GET_TICK() (xTaskGetTickCount() * portTICK_PERIOD_MS)
-```
+插件侧 X 轴刻度、光标读数和双击标记显示时间；CSV 导出的第一列是 `Time(ms)`，内容为相对首个采样点的毫秒数。
 
 ## 支持的类型
 
@@ -708,6 +805,22 @@ LWF:g_voltage=40533333     ← 浮点：IEEE-754 位模式的十六进制，由�
 - RTT 需要固件编译链接 `SEGGER_RTT`
 - DAP 通道暂不可用（cortex-debug 的 GDB 通道不支持目标运行时读内存）
 
+## 许可证与第三方声明
+
+本分支的自有源码采用 **MIT License**，版权与完整条款见根目录 [LICENSE](LICENSE)。
+
+仓库还包含独立授权的第三方组件，MIT 不会覆盖它们：
+
+| 组件 | 位置 | 许可证 |
+|------|------|--------|
+| SEGGER RTT | `RTT/` | SEGGER RTT License，见 `RTT/LICENSE.md` |
+| OpenOCD 运行时 | `resources/openocd/` | GPL-2.0-or-later 及其内置组件许可证 |
+| STM32C5 Flash Loader | OpenOCD 运行时归档内 | BSD-3-Clause，许可证随归档提供 |
+
+内置 OpenOCD 归档与 EmberProbe 0.9.5 发布物一致，对应源码、补丁和构建脚本可从 EmberProbe 0.9.5 Release 获取。完整的组件说明、校验值、源码入口和再分发要求见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+
+重新分发修改版 VSIX 时，请保留 MIT、SEGGER 和 GPL 许可证文本，并继续提供对应 OpenOCD 源码或有效的书面源码提供方式。
+
 ## 故障排查
 
 | 现象 | 可能原因 | 解决 |
@@ -716,8 +829,8 @@ LWF:g_voltage=40533333     ← 浮点：IEEE-754 位模式的十六进制，由�
 | 波形显示"等待数据" | 固件未调用 `RTT_Watch_Update()` | 检查 `main()` 或中断 |
 | RTT 3 秒超时 | 固件未重新编译 | `make clean && make` |
 | 波形出现阶梯 | 两次推送间隔 > 200ms | 自动断开连线，正常 |
-| 高频时丢数据 | 仍是旧文本固件或 RTT 缓冲过小 | 使用性能版重新生成并烧录固件；确认 `[RTT BIN]` 日志已出现，且 `BUFFER_SIZE_UP=4096` |
-| 浮点波形无数据、值为空 | 旧版文本固件受 newlib-nano 浮点 printf 影响 | 使用性能版重新生成并烧录固件；LWB1 直接传 IEEE-754 原始位，不依赖 printf |
+| 高频时丢数据 | RTT 缓冲过小，或固件仍使用旧文本协议 | 重新执行 `Add to Waveform`、编译并烧录 LWB1 固件；把 `BUFFER_SIZE_UP` 提高到 `2048~4096` |
+| 浮点波形无数据、值为空 | 固件仍使用旧文本协议，受 newlib-nano 浮点 printf 影响 | 重新生成并烧录 LWB1 固件；二进制帧直接传 IEEE-754 原始位，不依赖 printf |
 | Telnet 正常但变量不更新 | ELF 无调试信息 | 编译加 `-g` |
 | 点击多次 RTT 启动后波形乱 | 旧连接未清理 | 点击时自动清缓存 |
 | 波形窗口交互还是旧行为（X 轴刻度不动、缩放跳变等） | WebView 前端只在创建面板时生成，旧面板仍跑老代码 | `Developer: Reload Window`，或关闭波形窗口后重新打开 |

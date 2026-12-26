@@ -19,7 +19,7 @@ import { readOpenOcdInfo } from './mcuInfoCore';
 import { showMcuInfo } from './mcuInfo';
 import { loadMemoryUsage, showMemoryUsage } from './memoryUsage';
 import { flashProgressMessage, runOpenOcdCommand, runOpenOcdFlash } from './flashCore';
-import { topLevelArrayLength } from './typeUtils';
+import { normalizeHexColor, topLevelArrayLength } from './typeUtils';
 
 const execAsync = util.promisify(cp.exec);
 
@@ -145,6 +145,7 @@ const waveformData = new Map<string, number[]>();
 const waveformTimes = new Map<string, number[]>();
 const waveformVars = new Set<string>();
 const waveformDisabledVars = new Set<string>();
+const waveformChannelColors = new Map<string, string>();
 // 已推送到 WebView 的点数计数（增量推送，避免每帧全量序列化）
 const waveformSentCount = new Map<string, number>();
 let waveformPaused = false;
@@ -1035,9 +1036,15 @@ function saveWaveformVars() {
     if (!dir) { return; }
     try {
         if (!fs.existsSync(dir)) { fs.mkdirSync(dir, { recursive: true }); }
+        const colors: Record<string, string> = {};
+        for (const name of waveformVars) {
+            const color = waveformChannelColors.get(name);
+            if (color) { colors[name] = color; }
+        }
         fs.writeFileSync(path.join(dir, 'waveform.json'), JSON.stringify({
             variables: [...waveformVars],
-            disabledVariables: [...waveformDisabledVars]
+            disabledVariables: [...waveformDisabledVars],
+            colors
         }), 'utf-8');
     } catch {}
 }
@@ -1052,6 +1059,14 @@ function loadWaveformVars() {
             for (const v of (data.variables || [])) { waveformVars.add(v); }
             for (const v of (data.disabledVariables || [])) {
                 if (waveformVars.has(v)) { waveformDisabledVars.add(v); }
+            }
+            if (data.colors && typeof data.colors === 'object' && !Array.isArray(data.colors)) {
+                for (const [name, value] of Object.entries(data.colors)) {
+                    const color = normalizeHexColor(value);
+                    if (waveformVars.has(name) && color) {
+                        waveformChannelColors.set(name, color);
+                    }
+                }
             }
             outputChannel.appendLine(`[WAVEFORM] 加载 ${waveformVars.size} 个已保存变量`);
         }
@@ -1845,10 +1860,16 @@ function waveformActiveForPush(): boolean {
 }
 
 function waveformInitMessage(clear = false) {
+    const colors: Record<string, string> = {};
+    for (const name of waveformVars) {
+        const color = waveformChannelColors.get(name);
+        if (color) { colors[name] = color; }
+    }
     return {
         type: 'init',
         names: [...waveformVars],
         disabledNames: [...waveformDisabledVars],
+        colors,
         paused: waveformPaused,
         clear,
         refreshMs: waveformRefreshMs
@@ -2406,7 +2427,10 @@ function getWaveformHTML(): string {
         .chip{display:flex;align-items:center;gap:5px;height:23px;max-width:290px;background:#313136;padding:0 6px 0 5px;border:1px solid #45454b;border-left:3px solid var(--chip-color,#888);border-radius:4px;font-size:11px;cursor:pointer;user-select:none;flex:0 0 auto;white-space:nowrap}
         .chip:hover{background:#3b3b41;border-color:#606068;border-left-color:var(--chip-color,#888)}
         .chip.off{opacity:0.35}
-        .chip .dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+        #toolbar .chip .color{width:14px;height:14px;min-width:14px;padding:0;border:1px solid rgba(255,255,255,.35);border-radius:50%;background:transparent;cursor:pointer;overflow:hidden;flex-shrink:0}
+        #toolbar .chip .color:hover{border-color:#fff;box-shadow:0 0 0 1px rgba(255,255,255,.18)}
+        #toolbar .chip .color::-webkit-color-swatch-wrapper{padding:0}
+        #toolbar .chip .color::-webkit-color-swatch{border:0;border-radius:50%}
         .chip .name{max-width:190px;overflow:hidden;text-overflow:ellipsis;color:#ddd}
         .chip .val{color:#9cdcfe;font-size:10px;display:inline-block;width:52px;overflow:hidden;text-align:right;font-variant-numeric:tabular-nums}
         .chip .rm{cursor:pointer;margin-left:1px;opacity:0.4;font-weight:bold;line-height:1}
@@ -2433,7 +2457,7 @@ function getWaveformHTML(): string {
     <div id="toolbar">
         <div class="toolbar-row channels-row">
             <div id="varlist"></div>
-            <span id="hint" title="图内滚轮以光标为锚点同时缩放 X/Y；X 轴区域只缩放 X；Y 轴区域只缩放 Y；Shift=仅X，Ctrl=仅Y">图内=光标锚点X+Y　X轴=仅X　Y轴=仅Y　点击通道=暂停推送</span>
+            <span id="hint" title="图内滚轮以光标为锚点同时缩放 X/Y；X 轴区域只缩放 X；Y 轴区域只缩放 Y；Shift=仅X，Ctrl=仅Y">图内=光标锚点X+Y　X轴=仅X　Y轴=仅Y　点击色点改颜色　点击通道=暂停推送</span>
         </div>
         <div id="controlsRow" class="toolbar-row">
             <div class="tool-group">
@@ -2474,6 +2498,7 @@ function getWaveformHTML(): string {
     <script>
     // SerialWork 风格通道配色：QColor::fromHsv(i*360/16, 240, 210)
     const colors=["#d20c0c","#d2550c","#d2a10c","#bbd20c","#6fd20c","#27d20c","#0cd23e","#0cd286","#0cd2d2","#0c8ad2","#0c3ed2","#230cd2","#6f0cd2","#b80cd2","#d20ca1","#d20c58"];
+    let channelColors={};
     let varNames=[], timeSeries={}, values={};
     let visFlags={}, lastVals={};
     let latestT=-Infinity;
@@ -2498,6 +2523,24 @@ function getWaveformHTML(): string {
     let chipRefs=new Map();
     let pps=0, rttLost=0, statsSeenAt=0;
     let lastDataTime='';
+
+    function channelColor(name){
+        const custom=channelColors[name];
+        if(custom)return custom;
+        const idx=varNames.indexOf(name);
+        return colors[(idx<0?0:idx)%colors.length];
+    }
+    function applyChannelColor(name,color,persist){
+        if(!/^#[0-9a-fA-F]{6}$/.test(color))return;
+        channelColors[name]=color.toLowerCase();
+        const ref=chipRefs.get(name);
+        if(ref){
+            ref.el.style.setProperty('--chip-color',channelColors[name]);
+            if(ref.color&&ref.color.value!==channelColors[name])ref.color.value=channelColors[name];
+        }
+        requestDraw();
+        if(persist)vscode.postMessage({type:'setColor',name:name,color:channelColors[name]});
+    }
 
     function resize(){
         const c=document.getElementById('c'),dpr=window.devicePixelRatio||1;
@@ -2617,7 +2660,7 @@ function getWaveformHTML(): string {
         for(let vi=0;vi<vis.length;vi++){
             const name=vis[vi],d=values[name],ts=timeSeries[name];
             if(!d||!ts||d.length<2)continue;
-            const color=colors[varNames.indexOf(name)%colors.length];
+            const color=channelColor(name);
             ctx.strokeStyle=color;ctx.lineWidth=1.5;ctx.beginPath();
             let first=true,lastT=0;
             const s=lowerBound(ts,tLeft),e=upperBound(ts,tRight);
@@ -3003,7 +3046,7 @@ function getWaveformHTML(): string {
     }
     function clearAllWaveforms(){
         if(!confirm('清除所有波形通道和采样数据？'))return;
-        resetLocalTimeline();markers=[];varNames=[];visFlags={};chipsKey='';chipRefs.clear();
+        resetLocalTimeline();markers=[];varNames=[];visFlags={};channelColors={};chipsKey='';chipRefs.clear();
         vscode.postMessage({type:'clearAll'});
         requestDraw();updateChips();
     }
@@ -3067,11 +3110,17 @@ function getWaveformHTML(): string {
                 const n=varNames[i];
                 const div=document.createElement('div');
                 div.className='chip';
-                div.title='点击暂停/启用该变量（同时停发对应 RTT 数据）';
-                div.style.setProperty('--chip-color',colors[i%colors.length]);
-                const dot=document.createElement('div');
-                dot.className='dot';dot.style.background=colors[i%colors.length];
-                div.appendChild(dot);
+                div.title='点击暂停/启用该变量（同时停发对应 RTT 数据）；点击左侧色点修改通道颜色';
+                const initialColor=channelColor(n);
+                div.style.setProperty('--chip-color',initialColor);
+                const colorInput=document.createElement('input');
+                colorInput.type='color';colorInput.className='color';colorInput.value=initialColor;
+                colorInput.title='修改通道颜色';colorInput.setAttribute('aria-label','修改 '+n+' 的颜色');
+                colorInput.addEventListener('click',function(ev){ev.stopPropagation();});
+                colorInput.addEventListener('mousedown',function(ev){ev.stopPropagation();});
+                colorInput.addEventListener('input',function(){applyChannelColor(n,colorInput.value,false);});
+                colorInput.addEventListener('change',function(){applyChannelColor(n,colorInput.value,true);});
+                div.appendChild(colorInput);
                 const label=document.createElement('span');
                 label.className='name';label.textContent=n;
                 div.appendChild(label);
@@ -3080,7 +3129,7 @@ function getWaveformHTML(): string {
                 div.addEventListener('click',function(){toggleVis(n);});
                 rm.addEventListener('click',function(ev){ev.stopPropagation();rmv(n);});
                 d.appendChild(div);
-                chipRefs.set(n,{el:div,val:val});
+                chipRefs.set(n,{el:div,val:val,color:colorInput});
             }
         }
         // 只更新数值文本与隐藏状态，不触碰 DOM 结构
@@ -3091,6 +3140,9 @@ function getWaveformHTML(): string {
             if(ref.el.className!==cls)ref.el.className=cls;
             const v=(lastVals[n]!==undefined)?lastVals[n].toFixed(3):'--';
             if(ref.val.textContent!==v)ref.val.textContent=v;
+            const color=channelColor(n);
+            if(ref.el.style.getPropertyValue('--chip-color')!==color)ref.el.style.setProperty('--chip-color',color);
+            if(ref.color&&ref.color.value!==color)ref.color.value=color;
         }
     }
     function rmv(name){vscode.postMessage({type:'remove',name:name});}
@@ -3100,6 +3152,12 @@ function getWaveformHTML(): string {
         const msg=e.data;
         if(msg.type==='init'){
             varNames=msg.names;
+            channelColors={};
+            if(msg.colors&&typeof msg.colors==='object'&&!Array.isArray(msg.colors)){
+                for(const [name,color] of Object.entries(msg.colors)){
+                    if(/^#[0-9a-fA-F]{6}$/.test(String(color)))channelColors[name]=String(color).toLowerCase();
+                }
+            }
             if(msg.clear){values={};timeSeries={};lastVals={};latestT=-Infinity;dataVersion++;}
             if(Array.isArray(msg.disabledNames)){
                 const disabled=new Set(msg.disabledNames);
@@ -3247,6 +3305,14 @@ function createOrShowWaveform(): void {
             saveWaveformVars();
             updateWaveformTransportMode(`变量 ${msg.name} ${msg.visible ? '启用' : '暂停'}`);
         }
+        if (msg.type === 'setColor' && typeof msg.name === 'string') {
+            const color = normalizeHexColor(msg.color);
+            if (color && waveformVars.has(msg.name)) {
+                waveformChannelColors.set(msg.name, color);
+                saveWaveformVars();
+                outputChannel.appendLine(`[WAVEFORM] 通道 ${msg.name} 颜色: ${color}`);
+            }
+        }
         if (msg.type === 'setRefresh' && typeof msg.ms === 'number') {
             waveformRefreshMs = Math.max(16, Math.min(1000, Math.round(msg.ms)));
             if (waveformTimer) { clearInterval(waveformTimer); waveformTimer = undefined; }
@@ -3263,6 +3329,7 @@ function createOrShowWaveform(): void {
         if (msg.type === 'clearAll') {
             waveformVars.clear();
             waveformDisabledVars.clear();
+            waveformChannelColors.clear();
             waveformData.clear();
             waveformTimes.clear();
             waveformSentCount.clear();
@@ -3274,6 +3341,7 @@ function createOrShowWaveform(): void {
         if (msg.type === 'remove' && msg.name) {
             waveformVars.delete(msg.name);
             waveformDisabledVars.delete(msg.name);
+            waveformChannelColors.delete(msg.name);
             waveformData.delete(msg.name);
             waveformTimes.delete(msg.name);
             waveformSentCount.delete(msg.name);
