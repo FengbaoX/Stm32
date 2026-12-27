@@ -212,6 +212,18 @@ where.exe arm-none-eabi-gdb
 
 实际 RTT 波形窗口（截图为 1008 pps，多通道实时曲线）。
 
+## 0.1.32 首次打开波形
+
+安装新版 VSIX 后重新加载 VS Code，沿用原来的调试配置。若调试停在 main，继续运行直到固件执行 RTT_Watch_Init。插件确认波形 TCP 端口后，直接检测 ELF 中 _SEGGER_RTT 的签名。默认每次应答后等待 20 ms 再检查，检测成功就停止探测并启动传输。旧固件可以先测试这一项。
+
+若需要避免主机接入前填满上行缓冲，按以下步骤启用生成的固件优化。
+
+1. 保留所需波形变量，执行 OpenOCD: Start Live Watch，检查输出中的 EXPORT 数量。插件会生成或更新 .openocd-live-watch/rtt_watch_service.c、rtt-watch.h 和 rtt-watch.json。
+2. 确认项目使用该服务文件，若引用的是旧副本请先同步。已通过 include 引用时不要重复加入编译列表。重新编译、烧录，调试时使用同一份 ELF。
+3. 查看输出中的“控制块已就绪”和“收到有效采样”。首次序号缺口会单独记录。诊断变量树时可将 openocdLiveWatch.diagnostics 设为 true。
+
+生成的服务在使用工程所附 SEGGER RTT 库时，先向通道 0 写入握手包，首批数据被主机读走前，周期函数立即返回，控制任务不会阻塞。此阶段没有波形历史。通道 0 请专用于波形。如果需要预采样或使用共享的通道 0，可给固件添加编译宏 `RTT_WATCH_WAIT_FOR_HOST=0` 恢复原行为。缺少 SEGGER_RTT_HASDATA_UP 宏的旧库沿用原行为。开始采样后即使一次写入失败，帧序号也会前进，真实缺口仍会计入丢帧。
+
 ## 常见问题与解决方案
 
 ### 1. 波形卡顿、严重掉帧，增加通道后掉帧加剧
@@ -280,17 +292,18 @@ where.exe arm-none-eabi-gdb
 ┌──────────────────────────────────────────────────────┐
 │                   Live Watch 插件                     │
 ├─────────────────────┬────────────────────────────────┤
-│   Telnet 通道 (树视图) │    RTT 通道 (波形窗口)          │
-│   mdw 轮询 200ms     │    SEGGER_RTT 推送 ~μs 级      │
+│   DAP 通道 (树视图)    │    RTT 通道 (波形窗口)          │
+│   批量读 50~200ms    │    SEGGER_RTT 推送 ~μs 级      │
 │   任意变量，零固件改动  │    需固件链接 RTT 库             │
 └─────────────────────┴────────────────────────────────┘
 ```
 
 ## 特性
 
-### 树视图（Telnet mdw）
+### 树视图（OpenOCD 批量 DAP 读取）
 
 - 全速运行时通过 AHB-AP 后台读取内存，CPU 不停机
+- 合并相邻变量，每个连续区间执行一次 `read_memory`，按轮次和地址匹配响应，文本 `mdw` 仅作回退
 - 结构体/联合体/数组/指针递归展开
 - 枚举自动映射名称，有符号/浮点正确显示
 - 右键修改变量值直接写入 MCU 内存
@@ -417,6 +430,18 @@ OpenOCD: Generate Project Debug Config
 | `openocdLiveWatch.generator.armToolchainPath` | 空 | ARM toolchain bin 目录，留空自动查找 |
 | `openocdLiveWatch.generator.profileName` | 空 | `clangd_profiles.json` 中的 profile |
 
+#### 官方 STM32CubeIDE for VS Code 兼容
+
+0.1.26 起，插件会识别官方扩展使用的调试会话类型，并在合适时复用官方启动的 OpenOCD：
+
+- `stgdbtarget` 且 `serverExe` 为 `openocd`，以及 `openocdgdbtarget`：从 `serverParameters` 解析 `telnet_port/tcl_port/gdb_port`，官方默认 Telnet 为 `4444`，插件会连接该端口启动 Live Watch/RTT。
+- `stlinkgdbtarget` / `jlinkgdbtarget`：ST 官方 DAP 不暴露 OpenOCD Telnet，插件不会自动启动 Live Watch，请使用官方调试器的变量视图。
+- 任何官方调试会话启动前，插件会先停止自己托管的 OpenOCD，避免抢探针；官方会话结束后不会关闭官方 GDB Server。
+- 官方调试会话运行期间，插件烧录按钮会提示先结束调试。
+
+生成 Cortex-Debug 配置时会保留官方环境已有的 launch 配置，不互相覆盖。工具链发现也支持
+官方 Bundle Manager 的 `gnu-tools-for-stm32`、`gnu-gdb-for-stm32` 目录。
+
 #### 读取 MCU 信息
 
 点击 Live Watch 侧边栏的信息按钮，或执行：
@@ -522,7 +547,7 @@ OPENOCD_RUNTIME_ROOT=/path/to/openocd-runtime ./tools/start-stm32c5-openocd.sh
 {
   "openocdLiveWatch.elfPath": "${workspaceFolder}/build/project.elf",
   "openocdLiveWatch.port": 50002,
-  "openocdLiveWatch.pollInterval": 200,
+  "openocdLiveWatch.pollInterval": 100,
   "openocdLiveWatch.gdbPath": "gdb-multiarch"
 }
 ```
@@ -704,18 +729,18 @@ Add/Remove Waveform → 重新编译 → 重新烧录 → 重新调试
 
 整个 RTT/波形链路建议在工程中预留约 4～5 KB RAM 余量。
 
-#### RTT 与文本通道互斥
+#### RTT 和变量树并行（0.1.34）
 
-波形运行时，插件会暂停 Live Watch 树视图使用的 Telnet `mdw` 文本轮询，避免两套
-读取链路同时占用 SWD/RTT 带宽。当波形暂停、全部通道隐藏或波形窗口关闭后，文本轮询
-会自动恢复。
+默认同时采集波形和刷新树。LWB1 二进制通道与树节点表达式、地址、宽度均一致且样本未过期（300 ms）时，树复用其最新值。其他展开的变量由 DAP 读取。暂停波形、隐藏通道、丢失新样本或文本 RTT 时恢复内存读取。变量写入直接发送。树缓存按轮询节拍更新，VS Code 界面合并更新以避免刷新被防抖机制阻塞。
+
+波形活跃时 DAP 最小间隔为 100 ms。连续两个约 500 ms 的统计窗口出现序号缺口时，间隔翻倍，最大 8 倍。连续六个窗口无缺口时逐级恢复。启动时单次跳变仍记录但不会持续降低轮询速度。可关闭 `openocdLiveWatch.rtt.adaptivePolling` 禁用调节，关闭 `openocdLiveWatch.rtt.concurrentWatch` 可恢复旧版独占模式。批量读取不可用时回退到 mdw。
 
 固件侧新增推送位图 `rtt_watch_enabled_flags`：
 
 - 点击波形通道可暂停该变量的 RTT 推送与显示，再次点击恢复。
 - 点击通道左侧色点可为该变量选择任意颜色，曲线、标签边框和色点同步更新；颜色按变量名保存在项目配置中。
 - 点击通道右侧 `x` 会取消变量；插件同步清除对应推送位。
-- 全部通道暂停/取消时，固件不再发送 RTT 波形，插件改回 Telnet 文本轮询。
+- 全部通道暂停/取消时，固件不再发送 RTT 波形，插件改回批量 DAP/文本变量轮询。
 - 旧固件仍可使用，但需要重新生成并烧录固件后才能使用单变量推送开关。
 
 #### 波形卡顿或掉帧时
@@ -730,11 +755,11 @@ Add/Remove Waveform → 重新编译 → 重新烧录 → 重新调试
 |------|------|------|------|
 | `openocdLiveWatch.port` | number | 50002 | OpenOCD Telnet 端口 |
 | `openocdLiveWatch.elfPath` | string | — | ELF 路径，支持目录自动检测 |
-| `openocdLiveWatch.pollInterval` | number | 200 | Telnet 轮询间隔 (ms) |
+| `openocdLiveWatch.pollInterval` | number | 100 | 树视图 DAP/Telnet 轮询间隔 (ms)，批量读取建议 50~200 |
 | `openocdLiveWatch.adapterSpeed` | number | 0 | SWD 时钟 (kHz)。同时用于托管 OpenOCD 和 Cortex-Debug 启动的 OpenOCD；0=沿用 target 默认值 |
 | `openocdLiveWatch.rtt.enabled` | boolean | true | `Start Live Watch` 时若为 true 且已配置波形变量，自动检测并启动 RTT 通道 |
 | `openocdLiveWatch.rtt.pollInterval` | number | 1 | OpenOCD RTT 轮询间隔 (ms) |
-| `openocdLiveWatch.rtt.serverPort` | number | 50003 | RTT TCP 服务器端口 |
+| `openocdLiveWatch.rtt.serverPort` | number | 50003 | RTT TCP 首选端口。若被占用，插件会尝试其他端口，以日志中 OpenOCD 确认的端口为准 |
 | `openocdLiveWatch.rtt.waveformMaxPoints` | number | 5000 | 波形每变量最大缓存点 (100-50000) |
 | `openocdLiveWatch.rtt.waveformRefreshMs` | number | 100 | 波形刷新推送间隔 (ms)，越小越流畅，受数据到达率限制 (16-1000) |
 
@@ -906,3 +931,25 @@ MIT
 
 插件内置的 OpenOCD 二进制及其依赖按各自许可证分发（OpenOCD 为 GPL-2.0-or-later），
 详见 `resources/openocd/README.md` 和各压缩包内的 `distro-info/licenses/`。
+
+### 0.1.33 连接与诊断
+
+开始监控后，底栏显示 CPU 状态、每秒完成的 DAP 批次和 RTT 帧率。悬停查看 OpenOCD 报告的驱动、目标、时钟、批量响应时间及当前连接的序号缺口。时钟来自 OpenOCD 回显，实际线速需另测。文本 RTT 无序号时显示“—”。点击状态栏或运行 OpenOCD: Live Watch 连接诊断 查看日志。
+
+Telnet 每秒查询一次 CPU，连续 6 秒没有有效响应时重连。默认最多重试 8 次，间隔从 0.5 秒开始，最长 8 秒。用 openocdLiveWatch.reconnectAttempts 调整。仅在托管自动启动且无调试器占用时尝试恢复托管进程。调试器结束、手动 Stop Live Watch 或 ELF 变更均取消重试。ELF 改动后请确认固件已更新，再启动 Start Live Watch 重新解析地址。硬件断开导致调试器退出时请重新 F5。
+
+### 0.1.35 模块与回归验证
+
+- `telnetTransport.ts` 管理连接、心跳和分行，`linkHealth.ts` 记录重试和速率，`concurrentWatch.ts` 负责采样复用及轮询调节。
+- `gdbResolver.ts` 负责解析、并发查询合并及 ELF 指纹缓存，`valueCodec.ts` 统一数值转换，`variableModel.ts` 与 `watchTree.ts` 分别处理数据结构和树视图。
+- `rttCore.ts` 解帧，`rttFirmware.ts` 生成固件服务，`waveformView.ts` 生成波形页面。此版本没有改变 LWB1 协议或固件接口。
+
+源码根目录运行 `npm ci` 后，可按下表验证。测试使用临时目录和本地随机端口，生产构建不包含测试脚本。
+
+| 命令 | 验证范围 |
+| --- | --- |
+| `npm run test:core` | 类型检查、分包、序号回绕、ELF 缓存、数值转换、轮询调节及原有核心测试。模拟 GDB 可执行文件测试在 Windows 跳过。 |
+| `npm run test:transport` | 生产构建和模拟扩展激活，Telnet 断开与取消重试，ELF 变化保护，10 路 1 kHz 模拟输入、缓存复用、写命令、独占切换、RTT 重连与回退。 |
+| `npm test` | VS Code 扩展宿主测试，需要可用的图形环境及 VS Code 测试运行时。 |
+
+**上板验收**　分别用 Cortex-Debug 和 ST 官方 OpenOCD 会话，确认日志记录正确 Telnet 与 RTT 端口。F5 继续运行，开启 INS.Pitch.Angle 波形，同时展开不在波形中的 INS.Roll.Angle。转动板子时检查两者都变化。暂停、恢复、关闭波形并重启一次调试，验证变量树持续刷新和波形重新出图。用测试专用 RAM 变量验证写入和读回。检查底栏的帧率与缺帧，并记录实际通道数、波形更新周期和时钟，便于区分链路带宽和界面刷新问题。

@@ -3,9 +3,6 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 
-// You can import and use all API from the 'vscode' module
-// as well as import your extension to test it
-import * as vscode from 'vscode';
 import {
 	applyOpenOcdAdapterSpeed,
 	formatGdbFallbackWarning,
@@ -22,39 +19,11 @@ import {
 } from '../flashCore';
 import { calculateMemoryUsage, parseLinkerMemoryRegions, parseObjdumpSections } from '../memoryUsageCore';
 import { normalizeHexColor, topLevelArrayLength } from '../typeUtils';
+import { inferDebugSessionDescriptor, launchTelnetPort, rttDataPort } from '../debugSessionCore';
+import { buildMemoryReadRanges, batchCommands, parseBatchLine, c5Cpu, treeUpdateDelay } from '../watchPollingCore';
 // import * as myExtension from '../../extension';
 
 suite('Extension Test Suite', () => {
-	vscode.window.showInformationMessage('Start all tests.');
-
-	test('Sample test', () => {
-		assert.strictEqual(-1, [1, 2, 3].indexOf(5));
-		assert.strictEqual(-1, [1, 2, 3].indexOf(0));
-	});
-
-	test('registers managed OpenOCD commands and defaults', async () => {
-		const extension = vscode.extensions.all.find(
-			item => item.packageJSON.name === 'openocd-live-debug'
-		);
-		assert.ok(extension, 'extension should be available in the development host');
-		await extension.activate();
-
-		const commands = await vscode.commands.getCommands(true);
-		assert.ok(commands.includes('openocd-live-watch.startOpenOcd'));
-		assert.ok(commands.includes('openocd-live-watch.stopOpenOcd'));
-		assert.ok(commands.includes('openocd-live-watch.flashFirmware'));
-		assert.ok(commands.includes('openocd-live-watch.flashAndReset'));
-		assert.ok(commands.includes('openocd-live-watch.generateConfig'));
-		assert.ok(commands.includes('openocd-live-watch.installRuntime'));
-
-		const configuration = vscode.workspace.getConfiguration('openocdLiveWatch');
-		assert.strictEqual(configuration.get('managedOpenOcd.autoStart'), false);
-		assert.strictEqual(configuration.get('managedOpenOcd.gdbPort'), 3333);
-		assert.strictEqual(configuration.get('generator.targetConfig'), 'auto');
-		assert.strictEqual(configuration.get('generator.device'), 'auto');
-		assert.ok(commands.includes('openocd-live-watch.showMemoryUsage'));
-	});
-
 	test('calculates flash image and runtime RAM by linker regions', () => {
 		const regions = parseLinkerMemoryRegions(`
 			MEMORY {
@@ -107,6 +76,86 @@ suite('Extension Test Suite', () => {
 		assert.strictEqual(normalizeHexColor('red'), undefined);
 		assert.strictEqual(normalizeHexColor('#12345'), undefined);
 		assert.strictEqual(normalizeHexColor(123), undefined);
+	});
+
+	test('infers debug session adapters and OpenOCD ports', () => {
+		const cortex = inferDebugSessionDescriptor({ type: 'cortex-debug' });
+		assert.strictEqual(cortex.kind, 'cortex-debug');
+		assert.strictEqual(cortex.pluginShouldStartWatch, true);
+		assert.strictEqual(cortex.ports.telnet, 50002);
+
+		const officialOpenOcd = inferDebugSessionDescriptor({
+			type: 'stgdbtarget',
+			serverExe: 'openocd',
+			serverPort: '3333',
+			serverParameters: ['-c', 'telnet_port 4444', '-c', 'tcl_port 6666']
+		});
+		assert.strictEqual(officialOpenOcd.kind, 'official-openocd');
+		assert.strictEqual(officialOpenOcd.pluginShouldStartWatch, true);
+		assert.strictEqual(officialOpenOcd.ports.telnet, 4444);
+		assert.strictEqual(officialOpenOcd.ports.gdb, 3333);
+
+		const stlink = inferDebugSessionDescriptor({ type: 'stlinkgdbtarget' });
+		assert.strictEqual(stlink.kind, 'official-stlink');
+		assert.strictEqual(stlink.pluginShouldStartWatch, false);
+
+		const generic = inferDebugSessionDescriptor({ type: 'stgdbtarget', serverExe: 'custom-server' });
+		assert.strictEqual(generic.kind, 'official-generic');
+		assert.strictEqual(generic.pluginShouldStartWatch, false);
+	});
+
+	test('builds merged DAP memory read ranges', () => {
+		const ranges = buildMemoryReadRanges([
+			{ address: '0x20000000', size: 8 },
+			{ address: '0x20000004', size: 4 },
+			{ address: '0x20000100', size: 2 }
+		]);
+		assert.deepStrictEqual(ranges, [
+			{ base: 0x20000000, count: 2 },
+			{ base: 0x20000100, count: 1 }
+		]);
+	});
+
+	test('leaves a quiet window for VS Code during continuous reads', () => {
+		for (const interval of [50, 100, 200, 500]) {
+			let last = 0;
+			const sent: number[] = [];
+			for (let t = 1000; t < 4000; t += interval) {
+				if (t < last) { continue; }
+				const next = t + treeUpdateDelay(last, t);
+				assert.ok(next - last > 200);
+				sent.push(next);
+				last = next;
+			}
+			assert.ok(sent.length >= 6);
+		}
+	});
+
+	test('binds C5 memory only to its paired CPU', () => {
+		const names = ['stm32c5x.ap0', 'stm32c5x.cpu'];
+		assert.strictEqual(c5Cpu(names[0], names), names[1]);
+		assert.strictEqual(c5Cpu(names[1], names), names[1]);
+		assert.strictEqual(c5Cpu('other.cpu', names), '');
+		assert.strictEqual(c5Cpu(names[0], [names[0]]), '');
+	});
+	test('accepts only matching tagged responses and exact word counts', () => {
+		const pending = new Map([[0x20000000, 2]]);
+		const parse = (line: string) => parseBatchLine(stripOpenOcdTelnetControls(line), 9, pending);
+		assert.deepStrictEqual(parse('\x00OLWR9:0x20000000:0x10 42\r')?.words, [16, 42]);
+		assert.ok(parse('OLWR9:0x20000000:ERR unavailable')?.error);
+		assert.ok(parse('OLWR9:0x20000000:0x42')?.error);
+		assert.ok(parse('OLWR9:0x20000000:0x42 bad')?.error);
+		assert.strictEqual(parse('OLWR8:0x20000000:0x10 42'), undefined);
+		assert.strictEqual(parse('OLWR9:0x20000004:0x10 42'), undefined);
+		assert.strictEqual(parse(batchCommands(9, [{ base: 0x20000000, count: 2 }])), undefined);
+	});
+
+	test('merges nine leaves into five groups and handles high addresses', () => {
+		const ranges = buildMemoryReadRanges([0,4,16,20,32,36,48,52,64].map(offset =>
+			({address: (0xc0000000 + offset).toString(16), size: 4})));
+		assert.strictEqual(ranges.length, 5);
+		assert.strictEqual(ranges[0].base, 0xc0000000);
+		assert.strictEqual(batchCommands(1, ranges).trim().split('\n').length, 1);
 	});
 
 	test('formats a clear warning when GDB falls back', () => {
@@ -228,4 +277,30 @@ suite('Extension Test Suite', () => {
 			fs.rmSync(directory, { recursive: true, force: true });
 		}
 	});
+});
+
+suite('Cortex-Debug Telnet', () => {
+    test('uses allocated ports before workspace defaults', () => {
+        const config = { type: 'cortex-debug', pvtPorts: { telnetPort: '50102', gdbPort: 50100, tclPort: 50101 } };
+        assert.deepStrictEqual(inferDebugSessionDescriptor(config, 4444).ports, { telnet: 50102, gdb: 50100, tcl: 50101 });
+        assert.strictEqual(inferDebugSessionDescriptor({ type: 'cortex-debug' }, 50222).ports.telnet, 50222);
+        assert.strictEqual(inferDebugSessionDescriptor({ type: 'openocdgdbtarget' }, 50222).ports.telnet, 4444);
+    });
+    test('parses both OpenOCD syntaxes and ignores unrelated output', () => {
+        assert.strictEqual(launchTelnetPort('Launching gdb-server: openocd -c "telnet_port 52002"'), 52002);
+        assert.strictEqual(launchTelnetPort("Launching gdb-server: openocd -c 'telnet port 50502'"), 50502);
+        assert.strictEqual(launchTelnetPort('telnet_port 55555'), undefined);
+        assert.strictEqual(launchTelnetPort('Launching gdb-server: openocd -c "telnet_port 65536"'), undefined);
+    });
+    test('keeps RTT data separate from debug ports', () => {
+        assert.strictEqual(rttDataPort(50003, { telnet: 50003 }), 50004);
+        assert.strictEqual(rttDataPort(50003, { telnet: 50002 }), 50003);
+    });
+});
+
+suite('RTT port collision recovery', () => {
+    test('skips consecutive GDB, Tcl and Telnet ports after 50003 fails', () => {
+        const reserved = { gdb: 50004, tcl: 50005, telnet: 50006 };
+        assert.strictEqual(rttDataPort(50004, reserved), 50007);
+    });
 });

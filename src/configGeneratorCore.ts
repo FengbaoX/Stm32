@@ -457,6 +457,51 @@ export function formatGdbFallbackWarning(configuredGdb: string, resolvedGdb: str
         `建议将 openocdLiveWatch.gdbPath 修改为 "${suggested}"。`;
 }
 
+function discoverStm32CubeBundleDirectories(): string[] {
+    const roots = new Set<string>();
+    if (process.env.CUBE_BUNDLE_PATH) {
+        roots.add(process.env.CUBE_BUNDLE_PATH);
+    }
+    roots.add(path.join(os.homedir(), '.local', 'share', 'stm32cube', 'bundles'));
+    roots.add(path.join(os.homedir(), 'AppData', 'Local', 'stm32cube', 'bundles'));
+
+    const bundleNames = ['gnu-tools-for-stm32', 'gnu-gdb-for-stm32'];
+    const directories: Array<{ name: string; bin: string }> = [];
+    for (const root of roots) {
+        let entries: fs.Dirent[];
+        try {
+            entries = fs.readdirSync(root, { withFileTypes: true });
+        } catch {
+            continue;
+        }
+        for (const entry of entries) {
+            if (!entry.isDirectory()) { continue; }
+            const matchingBundle = bundleNames.find(name =>
+                entry.name === name || entry.name.startsWith(`${name}-`)
+            );
+            if (!matchingBundle) { continue; }
+            try {
+                const versions = fs.readdirSync(path.join(root, entry.name), { withFileTypes: true })
+                    .filter(item => item.isDirectory())
+                    .map(item => item.name)
+                    .sort((left, right) => right.localeCompare(left, undefined, { numeric: true }));
+                for (const version of versions) {
+                    const bin = path.join(root, entry.name, version, 'bin');
+                    if (fs.existsSync(bin)) {
+                        directories.push({ name: entry.name, bin });
+                    }
+                }
+            } catch {
+                // Bundle layout varies; keep scanning.
+            }
+        }
+    }
+    return directories.sort((left, right) => {
+        const gnuFirst = Number(left.name.startsWith('gnu-gdb')) - Number(right.name.startsWith('gnu-gdb'));
+        return gnuFirst || right.bin.localeCompare(left.bin, undefined, { numeric: true });
+    }).map(entry => entry.bin);
+}
+
 function resolveToolchain(root: string, options: ConfigGeneratorOptions): ToolchainInfo {
     const binCandidates: string[] = [];
     if (options.armToolchainPath) {
@@ -468,6 +513,7 @@ function resolveToolchain(root: string, options: ConfigGeneratorOptions): Toolch
     if (process.env.ARM_TOOLCHAIN_PATH) {
         binCandidates.push(process.env.ARM_TOOLCHAIN_PATH);
     }
+    binCandidates.push(...discoverStm32CubeBundleDirectories());
     try {
         const optDirectories = fs.readdirSync('/opt', { withFileTypes: true })
             .filter(entry => entry.isDirectory() && entry.name.startsWith('arm-gnu-toolchain-'))

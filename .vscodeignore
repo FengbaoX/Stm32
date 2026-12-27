@@ -1,6 +1,7 @@
 .vscode/**
 .vscode-test/**
 out/**
+downloads/**
 node_modules/**
 package-stage/**
 *.vsix
@@ -14,3 +15,4 @@ vsc-extension-quickstart.md
 **/*.map
 **/*.ts
 **/.vscode-test.*
+tools/regression/**
