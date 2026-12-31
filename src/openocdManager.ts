@@ -11,7 +11,8 @@ import {
     type OpenOcdRuntime
 } from './openocdRuntime';
 import { ensureBundledOpenOcdRuntime, isLegacyPluginRuntimePath } from './runtimeInstaller';
-import { runOpenOcdCommand } from './flashCore';
+import { directFlash } from './directFlash';
+import { runOpenOcdCommand, type FlashCommandOptions } from './flashCore';
 import { detectProjectMcu } from './configGeneratorCore';
 
 const START_TIMEOUT_MS = 15_000;
@@ -78,6 +79,7 @@ function normalizeOpenOcdScriptPath(value: string, defaultDirectory: 'interface'
 
 export class ManagedOpenOcd {
     private child?: cp.ChildProcessWithoutNullStreams;
+    private firstError = '';
     private spawnError?: Error;
     private starting?: Promise<ManagedOpenOcdResult>;
 
@@ -91,9 +93,9 @@ export class ManagedOpenOcd {
         return Boolean(this.child && this.child.exitCode === null);
     }
 
-    ensureRunning(): Promise<ManagedOpenOcdResult> {
+    ensureRunning(flashImage?: string): Promise<ManagedOpenOcdResult> {
         if (!this.starting) {
-            this.starting = this.ensureRunningInternal().finally(() => {
+            this.starting = this.ensureRunningInternal(flashImage).finally(() => {
                 this.starting = undefined;
             });
         }
@@ -125,46 +127,26 @@ export class ManagedOpenOcd {
         await this.stop();
     }
 
-    private async ensureRunningInternal(): Promise<ManagedOpenOcdResult> {
-        const launch = this.readLaunchConfiguration();
+    private async ensureRunningInternal(flashImage?: string): Promise<ManagedOpenOcdResult> {
+        const launch = this.readLaunchConfiguration(flashImage);
         if (await canConnect(launch.telnetPort)) {
-            await this.applyAdapterSpeed(launch);
-            const message = `127.0.0.1:${launch.telnetPort} 已有 OpenOCD，直接复用`;
+            if (!flashImage) { await this.applyAdapterSpeed(launch); }
+            const message = `127.0.0.1:${launch.telnetPort} 已有服务监听`;
             this.output.appendLine(`[OPENOCD] ${message}`);
             return { started: false, message };
         }
 
         if (this.child && this.child.exitCode === null) {
             if (await this.waitForReady(this.child, launch.telnetPort)) {
-                await this.applyAdapterSpeed(launch);
+                if (!flashImage) { await this.applyAdapterSpeed(launch); }
                 return { started: false, message: '插件托管的 OpenOCD 已在启动中，端口现已就绪' };
             }
             throw new Error('插件托管的 OpenOCD 进程存在，但 Telnet 端口没有就绪');
         }
 
-        const runtime = await this.resolveRuntime(launch);
-        if (launch.requiredTargetConfig &&
-            !fs.existsSync(path.join(runtime.scriptsRoot, launch.requiredTargetConfig))) {
-            throw new Error(
-                `OpenOCD 脚本目录不含目标配置 ${launch.requiredTargetConfig}: ${runtime.scriptsRoot}。` +
-                '请设置 managedOpenOcd.targetConfig、managedOpenOcd.configFile，' +
-                '或使用包含该芯片支持的外部 OpenOCD。'
-            );
-        }
-
-        const args = [
-            '-s', runtime.scriptsRoot,
-            '-f', launch.configFile,
-            '-c', `telnet port ${launch.telnetPort}`,
-            '-c', `gdb port ${launch.gdbPort}`
-        ];
-        if (launch.adapterSerial) {
-            args.push('-c', `adapter serial ${launch.adapterSerial}`);
-        }
-        args.push(...launch.extraArgs);
-
-        this.output.appendLine(`[OPENOCD] 运行时: ${runtime.source} (${runtime.executable})`);
+        const {runtime, args} = await this.prepareLaunch(launch, flashImage ? 'telnet' : 'monitor');
         this.output.appendLine(`[OPENOCD] 启动: ${describeCommand(runtime.executable, args)}`);
+        this.firstError = '';
         this.spawnError = undefined;
         const child = cp.spawn(runtime.executable, args, {
             cwd: launch.workspaceFolder || this.context.extensionPath,
@@ -192,20 +174,82 @@ export class ManagedOpenOcd {
 
         if (!await this.waitForReady(child, launch.telnetPort)) {
             await this.stop();
+            if (this.spawnError) { throw new Error('OpenOCD 无法启动 ' + String(this.spawnError)); }
+            if (this.firstError) { throw new Error('OpenOCD 启动失败，' + this.firstError); }
             throw new Error(
                 `OpenOCD 启动失败或 ${Math.round(START_TIMEOUT_MS / 1000)} 秒内未监听 ` +
                 `127.0.0.1:${launch.telnetPort}，请查看输出面板`
             );
         }
 
-        await this.applyAdapterSpeed(launch);
+        if (!flashImage || (launch.requiredTargetConfig && launch.requiredTargetConfig !== 'target/stm32c5x.cfg')) {
+            await this.applyAdapterSpeed(launch);
+        }
 
         const message = `插件已启动 OpenOCD，Telnet 127.0.0.1:${launch.telnetPort}`;
         this.output.appendLine(`[OPENOCD] ${message}`);
         return { started: true, message };
     }
 
-    private readLaunchConfiguration(): LaunchConfiguration {
+    private async prepareLaunch(launch: LaunchConfiguration, mode: 'direct' | 'telnet' | 'monitor') {
+        let runtime: OpenOcdRuntime;
+        try {
+            runtime = await this.resolveRuntime(launch);
+            if (launch.executable && launch.requiredTargetConfig === 'target/stm32c5x.cfg' &&
+                (!fs.existsSync(runtime.executable) || !fs.existsSync(path.join(runtime.scriptsRoot, launch.requiredTargetConfig)))) {
+                throw new Error('配置的 OpenOCD 或其 stm32c5x.cfg 不存在');
+            }
+            if (launch.executable && launch.requiredTargetConfig === 'target/stm32c5x.cfg') {
+                const cfg = fs.readFileSync(path.join(runtime.scriptsRoot, launch.requiredTargetConfig), 'utf8');
+                const loaders = cfg.match(/flash_loaders\/stm32c5\/[a-z0-9_]+\.xldr/gi) ?? [];
+                const missing = loaders.find(file => !fs.existsSync(path.join(runtime.scriptsRoot, file)));
+                if (missing) { throw new Error('外部 C5 脚本缺少 ' + missing); }
+            }
+        } catch (error) {
+            if (!launch.executable || launch.requiredTargetConfig !== 'target/stm32c5x.cfg') { throw error; }
+            const bundled = await ensureBundledOpenOcdRuntime(this.context, this.output);
+            if (!bundled) { throw error; }
+            this.output.appendLine(`[OPENOCD] ${error}，本次改用内置 C5 运行时`);
+            runtime = { executable: bundled.executable, scriptsRoot: bundled.scriptsRoot, source: '内置 C5' };
+        }
+        if (launch.requiredTargetConfig &&
+            !fs.existsSync(path.join(runtime.scriptsRoot, launch.requiredTargetConfig))) {
+            throw new Error(
+                `OpenOCD 脚本目录不含目标配置 ${launch.requiredTargetConfig}: ${runtime.scriptsRoot}。` +
+                '请设置 managedOpenOcd.targetConfig、managedOpenOcd.configFile，' +
+                '或使用包含该芯片支持的外部 OpenOCD。'
+            );
+        }
+
+        const args = [
+            '-s', runtime.scriptsRoot,
+            '-f', launch.configFile,
+            '-c', mode === 'direct' ? 'telnet port disabled' : `telnet port ${launch.telnetPort}`,
+            '-c', mode !== 'monitor' ? 'gdb port disabled' : `gdb port ${launch.gdbPort}`
+        ];
+        if (launch.adapterSerial) {
+            args.push('-c', `adapter serial ${launch.adapterSerial}`);
+        }
+        if (mode !== 'monitor') {
+            args.push('-c', 'tcl port disabled');
+        }
+        args.push(...launch.extraArgs);
+
+        this.output.appendLine(`[OPENOCD] 运行时: ${runtime.source} (${runtime.executable})`);
+        return {runtime, args};
+    }
+
+    get runningOrStarting() { return this.hasManagedProcess || Boolean(this.starting); }
+
+    async programOnce(image: string, reset: boolean, options: FlashCommandOptions) {
+        const launch = this.readLaunchConfiguration(image);
+        const {runtime, args} = await this.prepareLaunch(launch, 'direct');
+        if (this.runningOrStarting) { throw new Error('托管 OpenOCD 已启动，请待连接就绪后重新烧录'); }
+        return directFlash(runtime, args, launch.workspaceFolder || this.context.extensionPath,
+            image, reset, launch.adapterSpeed, options);
+    }
+
+    private readLaunchConfiguration(flashImage?: string): LaunchConfiguration {
         const configuration = vscode.workspace.getConfiguration('openocdLiveWatch');
         const workspaceFolder = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
         let configuredExecutable = configuration.get<string>('managedOpenOcd.executable', '').trim();
@@ -232,7 +276,7 @@ export class ManagedOpenOcd {
             if (requestedTarget && requestedTarget.toLowerCase() !== 'auto') {
                 targetConfig = normalizeOpenOcdScriptPath(requestedTarget, 'target');
             } else {
-                const configuredElfPath = configuration.get<string>('elfPath', '');
+                const configuredElfPath = flashImage || configuration.get<string>('elfPath', '');
                 const detected = workspaceFolder
                     ? detectProjectMcu(workspaceFolder, configuredElfPath)
                     : {};
@@ -267,7 +311,7 @@ export class ManagedOpenOcd {
         const extraArgs = configuration.get<string[]>('managedOpenOcd.extraArgs', []);
         return {
             executable: configuredExecutable
-                ? expandPath(configuredExecutable, workspaceFolder)
+                ? (/[/\\]/.test(configuredExecutable) ? expandPath(configuredExecutable, workspaceFolder) : configuredExecutable)
                 : undefined,
             scriptsRoot: configuredScriptsRoot || undefined,
             configFile,
@@ -381,6 +425,9 @@ export class ManagedOpenOcd {
             const lines = pending.split(/\r?\n/);
             pending = lines.pop() || '';
             for (const line of lines) {
+                if (!this.firstError && /(?:error\s*:|no stldr loader|couldn't bind|can't find|permission denied|access denied|unable to open)/i.test(line)) {
+                    this.firstError = line.trim();
+                }
                 if (line) { this.output.appendLine(`[OPENOCD ${source}] ${line}`); }
             }
         });

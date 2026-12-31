@@ -27,7 +27,8 @@ import { findOnPath } from './openocdRuntime';
 import { readOpenOcdInfo } from './mcuInfoCore';
 import { showMcuInfo } from './mcuInfo';
 import { loadMemoryUsage, showMemoryUsage } from './memoryUsage';
-import { flashProgressMessage, runOpenOcdCommand, runOpenOcdFlash, stripOpenOcdTelnetControls } from './flashCore';
+import { firmwareFiles, checkImage } from './firmwareFiles';
+import { FlashTiming, flashProgressMessage, runOpenOcdFlash, type FlashCommandOptions, stripOpenOcdTelnetControls } from './flashCore';
 import { normalizeHexColor } from './typeUtils';
 import { buildMemoryReadRanges, batchCommands, parseBatchLine, c5Cpu, treeUpdateDelay } from './watchPollingCore';
 import {
@@ -228,6 +229,7 @@ export function activate(context: vscode.ExtensionContext) {
     context.subscriptions.push(vscode.debug.registerDebugConfigurationProvider('cortex-debug', {
         resolveDebugConfiguration: async (_folder, debugConfiguration) => {
             if (debugConfiguration.type === 'cortex-debug') {
+                if (flashing) { vscode.window.showWarningMessage('正在烧录，请完成后再启动调试'); return undefined; }
                 await releaseManagedOpenOcdBeforeDebug('Cortex-Debug');
 
                 const adapterSpeed = vscode.workspace
@@ -251,6 +253,7 @@ export function activate(context: vscode.ExtensionContext) {
             context.subscriptions.push(vscode.debug.registerDebugConfigurationProvider(debugType, {
                 resolveDebugConfiguration: async (_folder, debugConfiguration) => {
                     if (debugConfiguration.type === debugType) {
+                        if (flashing) { vscode.window.showWarningMessage('正在烧录，请完成后再启动调试'); return undefined; }
                         await releaseManagedOpenOcdBeforeDebug(debugType);
                     }
                     return debugConfiguration;
@@ -295,44 +298,77 @@ export function activate(context: vscode.ExtensionContext) {
         }
         const debugDescriptor = activeDebugSessionDescriptor;
         if (debugDescriptor && debugDescriptor.ownsProbe && debugDescriptor.kind !== 'cortex-debug') {
+            outputChannel.appendLine('[FLASH] 探针正由 ' + describeDebugSession(debugDescriptor) + ' 使用，请结束调试后再使用独立烧录按钮');
             vscode.window.showWarningMessage(
                 `${describeDebugSession(debugDescriptor)} 正在占用探针，请先结束该调试会话再烧录。`
             );
             return;
         }
 
-        updateElfPath();
-        if (!currentElfPath || !fs.existsSync(currentElfPath)) {
-            const message = '未找到可烧录的 ELF 文件，请检查 openocdLiveWatch.elfPath。';
-            outputChannel.appendLine(`[FLASH ERROR] ${message}`);
-            vscode.window.showErrorMessage(message);
-            return;
-        }
-        if (path.extname(currentElfPath).toLowerCase() === '.bin') {
-            const message = 'BIN 文件需要烧录地址；当前按钮只支持 ELF、OUT、HEX 等带地址镜像。';
-            outputChannel.appendLine(`[FLASH ERROR] ${message}`);
-            vscode.window.showErrorMessage(message);
-            return;
-        }
-
-        const elfPath = currentElfPath;
-        const label = resetAfter ? '烧录并复位' : '烧录固件';
         const configuration = vscode.workspace.getConfiguration('openocdLiveWatch');
-        const port = activeOpenOcdTelnetPort(configuration.get<number>('port', 50002));
-        const rttServerPort = rttDataPortActive || rttDataPort(configuration.get<number>('rtt.serverPort', 50003), debugDescriptor?.ports ?? { telnet: port });
-        const rttWasActive = rttEnabled;
-        const resumeMonitoring = Boolean(client || watchInterval || rttEnabled);
+        const workspace = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath || '';
+        const label = resetAfter ? '烧录并复位' : '烧录固件';
         let managedOpenOcdOwned = false;
         let keepManagedOpenOcdForMonitoring = false;
-
         flashing = true;
-        await vscode.commands.executeCommand('setContext', 'openocdLiveWatch.flashing', true);
-        if (resumeMonitoring) {
-            stopMonitoring();
-        }
-        outputChannel.appendLine(`[FLASH] ${label}: ${elfPath}`);
-
         try {
+            await vscode.commands.executeCommand('setContext', 'openocdLiveWatch.flashing', true);
+            if (debugDescriptor?.kind === 'cortex-debug' && watchedSession?.configuration.servertype &&
+                watchedSession.configuration.servertype !== 'openocd') {
+                throw new Error('当前 Cortex-Debug 会话未使用 OpenOCD，请先结束该会话');
+            }
+            const configured = configuration.get<string>('elfPath', '');
+            const {files, missing} = firmwareFiles(workspace, configured);
+            let elfPath = files.length === 1 && !missing ? files[0] : '';
+            if (!elfPath) {
+                if (missing) { outputChannel.appendLine(`[FLASH] 配置路径无效或未找到镜像 ${missing}`); }
+                if (files.length) {
+                    const selected = await vscode.window.showQuickPick(
+                        [...files.map(file => ({label: path.basename(file), description: file, file})),
+                            {label: '选择其他固件…', description: '', file: ''}],
+                        {placeHolder: '请选择本次要烧录的固件，核对工程和构建目录'});
+                    if (!selected) { return; }
+                    elfPath = selected.file;
+                }
+                if (!elfPath) {
+                    const selected = await vscode.window.showOpenDialog({
+                        title: '选择已编译的 STM32 固件', canSelectMany: false,
+                        filters: { 'STM32 固件': ['elf', 'out', 'axf', 'hex', 'ihex'] }
+                    });
+                    if (!selected?.length) { return; }
+                    elfPath = selected[0].fsPath;
+                }
+            }
+            checkImage(elfPath);
+            const timing = new FlashTiming();
+            const imageStamp = getElfResolutionStamp(elfPath);
+            const sameImage = elfPath === currentElfPath;
+            await resolveSessionPorts();
+            if (debugDescriptor !== activeDebugSessionDescriptor) { throw new Error('调试会话已改变，请重新发起烧录'); }
+            const port = activeOpenOcdTelnetPort(configuration.get<number>('port', 50002));
+            const target = configuration.get<string>('managedOpenOcd.targetConfig', 'auto').trim();
+            const detected = workspace ? detectProjectMcu(workspace, elfPath) : {};
+            const expectedC5 = /stm32c5/i.test(target) ||
+                ((!target || target.toLowerCase() === 'auto') && detected.family === 'C5');
+            const rttWasActive = rttEnabled;
+            const direct = !debugDescriptor && !managedOpenOcdForSession.runningOrStarting &&
+                !watchInterval && !rttEnabled && !rttSetupSocket && !rttSocket &&
+                (!client || client.destroyed) && configuration.get<string>('standaloneFlashMode', 'direct') === 'direct';
+            const route = direct ? '一次性 OpenOCD（不使用 Telnet）' : 'Telnet=' + port;
+            const resumeMonitoring = Boolean(client || watchInterval || rttEnabled) && sameImage && !missing && files.length === 1;
+            clearPendingDebugWatch();
+            if (monitorElf && monitorElf !== elfIdentity()) { rttPushFlagsAddress = 0; }
+            stopMonitoring();
+            const generation = monitorGeneration;
+            outputChannel.appendLine(`[FLASH] ${label} ${elfPath} MCU=${detected.device || '未知'} target=${target} ${route} OS=${process.platform}-${process.arch}`);
+            const checkSession = () => {
+                if (generation !== monitorGeneration || debugDescriptor !== activeDebugSessionDescriptor) {
+                    throw new Error('调试会话已改变，取消本次烧录');
+                }
+                if (!imageStamp || imageStamp !== getElfResolutionStamp(elfPath)) {
+                    throw new Error('固件在准备期间发生变化，请等待编译完成后重新烧录');
+                }
+            };
             await vscode.window.withProgress(
                 {
                     location: vscode.ProgressLocation.Notification,
@@ -340,25 +376,11 @@ export function activate(context: vscode.ExtensionContext) {
                     cancellable: false
                 },
                 async progress => {
-                    progress.report({ message: '连接 OpenOCD...' });
-                    if (!debugDescriptor?.ownsProbe) { await managedOpenOcdForSession.ensureRunning(); }
+                    progress.report({ message: direct ? '准备独立烧录...' : '连接 OpenOCD...' });
+                    if (!direct && !debugDescriptor?.ownsProbe) { await managedOpenOcdForSession.ensureRunning(elfPath); }
                     // 即便这次是复用已运行端口，只要底层进程由插件创建，烧录后仍可选择释放。
-                    managedOpenOcdOwned = managedOpenOcdForSession.hasManagedProcess;
-                    if (rttWasActive) {
-                        progress.report({ message: '停止 RTT 轮询...' });
-                        const cleanupCommands: Array<[string, string]> = [
-                            [`rtt server stop ${rttServerPort}`, '停止 RTT 服务'],
-                            ['rtt stop', '停止 RTT 轮询']
-                        ];
-                        for (const [command, operation] of cleanupCommands) {
-                            try {
-                                await runOpenOcdCommand(port, command, { timeoutMs: 3000, operation });
-                            } catch (error) {
-                                const message = error instanceof Error ? error.message : String(error);
-                                outputChannel.appendLine(`[FLASH WARN] ${operation}失败，继续烧录: ${message}`);
-                            }
-                        }
-                    }
+                    managedOpenOcdOwned = !direct && managedOpenOcdForSession.hasManagedProcess;
+                    checkSession();
                     progress.report({ message: resetAfter ? '烧录、校验并复位...' : '烧录并校验...' });
 
                     let consumed = 0;
@@ -376,6 +398,7 @@ export function activate(context: vscode.ExtensionContext) {
                             if (!line || line === '>' || /^program\s/i.test(line)) {
                                 continue;
                             }
+                            timing.observe(line);
                             outputChannel.appendLine(`[FLASH] ${line}`);
                         }
                         const phase = flashProgressMessage(fullOutput);
@@ -385,31 +408,44 @@ export function activate(context: vscode.ExtensionContext) {
                         }
                     };
 
-                    const output = await runOpenOcdFlash(port, elfPath, resetAfter, {
+                    const flashOptions: FlashCommandOptions = {
                         onOutput: handleOutput,
-                        workspaceFolder: vscode.workspace.workspaceFolders?.[0]?.uri.fsPath,
+                        expectedC5,
+                        adapterSpeed: configuration.get<number>('adapterSpeed', 0),
+                        c5FlashSpeed: configuration.get<number>('c5FlashSpeed', 0),
+                        stopRtt: rttWasActive,
+                        beforeProgram: checkSession,
+                        log: message => outputChannel.appendLine('[FLASH] ' + message),
+                        workspaceFolder: managedOpenOcdOwned ? workspace : undefined,
                         onPathPrepared: (_originalPath, openOcdPath) => {
                             outputChannel.appendLine(`[FLASH] OpenOCD ASCII 路径: ${openOcdPath}`);
                         }
-                    });
+                    };
+                    const output = direct
+                        ? await managedOpenOcdForSession.programOnce(elfPath, resetAfter, flashOptions)
+                        : await runOpenOcdFlash(port, elfPath, resetAfter, flashOptions);
                     handleOutput(output);
                     const trailing = pending.replace(/^>\s*/, '').trim();
                     if (trailing && trailing !== '>') {
+                        timing.observe(trailing);
                         outputChannel.appendLine(`[FLASH] ${trailing}`);
                     }
                 }
             );
 
+            outputChannel.appendLine(`[FLASH] ${timing.summary()}`);
             outputChannel.appendLine(`[FLASH] ${label}成功`);
             vscode.window.showInformationMessage(
                 resetAfter
                     ? `烧录并复位成功: ${path.basename(elfPath)}`
                     : `烧录成功: ${path.basename(elfPath)}（目标保持暂停）`
             );
-            if (resetAfter && resumeMonitoring) {
+            if (resetAfter && resumeMonitoring && generation === monitorGeneration) {
                 keepManagedOpenOcdForMonitoring = true;
                 setTimeout(() => {
-                    void vscode.commands.executeCommand('openocd-live-watch.startWatch');
+                    if (generation === monitorGeneration && debugDescriptor === activeDebugSessionDescriptor) {
+                        void vscode.commands.executeCommand('openocd-live-watch.startWatch');
+                    }
                 }, 300);
             }
         } catch (error) {
@@ -640,6 +676,7 @@ export function activate(context: vscode.ExtensionContext) {
     }));
 
     context.subscriptions.push(vscode.commands.registerCommand('openocd-live-watch.startOpenOcd', async () => {
+        if (flashing) { vscode.window.showInformationMessage('正在烧录，请稍后再试'); return; }
         try {
             const result = await managedOpenOcdForSession.ensureRunning();
             vscode.window.showInformationMessage(result.message);
@@ -662,6 +699,7 @@ export function activate(context: vscode.ExtensionContext) {
     ));
 
     context.subscriptions.push(vscode.commands.registerCommand('openocd-live-watch.readMcuInfo', async () => {
+        if (flashing) { vscode.window.showInformationMessage('正在烧录，请稍后再试'); return; }
         try {
             const configuration = vscode.workspace.getConfiguration('openocdLiveWatch');
             const port = configuration.get<number>('port', 50002);
@@ -754,6 +792,7 @@ export function activate(context: vscode.ExtensionContext) {
     }));
 
     context.subscriptions.push(vscode.commands.registerCommand('openocd-live-watch.stopOpenOcd', async () => {
+        if (flashing) { vscode.window.showInformationMessage('正在烧录，请稍后再试'); return; }
         if (managedOpenOcdForSession.hasManagedProcess && !activeDebugSessionDescriptor) {
             stopMonitoring();
         }
@@ -770,6 +809,7 @@ export function activate(context: vscode.ExtensionContext) {
         stopMonitoring();
     }));
     context.subscriptions.push(vscode.commands.registerCommand('openocd-live-watch.startWatch', async () => {
+        if (flashing) { return; }
         stopMonitoring();
         const start = ++watchStart;
         updateElfPath();
@@ -820,6 +860,7 @@ export function activate(context: vscode.ExtensionContext) {
     }));
 
     context.subscriptions.push(vscode.commands.registerCommand('openocd-live-watch.startRTT', async () => {
+        if (flashing) { return; }
         outputChannel.appendLine('[RTT] 手动启动 RTT 通道...');
         const session = watchedSession;
         await resolveSessionPorts();
@@ -1000,49 +1041,21 @@ function writeVariableValue(info: VariableInfo, newVal: string): boolean {
 }
 
 function updateElfPath() {
-    let configPath = vscode.workspace.getConfiguration('openocdLiveWatch').get<string>('elfPath', '');
-    if (!configPath) {
-        currentElfPath = "";
+    const cfg = vscode.workspace.getConfiguration('openocdLiveWatch').get<string>('elfPath', '');
+    const root = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath || '';
+    const {files, missing, explicit} = firmwareFiles(root, cfg);
+    currentElfPath = !missing && files.length === 1 ? files[0] : '';
+    if (explicit && !missing && files.length > 1) {
+        // Preserve directory-based watch configurations. Flash selection
+        // always uses the unfiltered list and requires an explicit choice.
+        const stamp = (file: string) => fs.statSync(file, {throwIfNoEntry: false})?.mtimeMs ?? 0;
+        currentElfPath = files.sort((a, b) => stamp(b) - stamp(a))[0];
+        outputChannel.appendLine('[AUTO-DETECT] 监控目录最新镜像 ' + currentElfPath);
         return;
     }
-    const workspaceFolder = vscode.workspace.workspaceFolders?.[0].uri.fsPath || '';
-    configPath = configPath.replace('${workspaceFolder}', workspaceFolder);
-
-    try {
-        if (!fs.existsSync(configPath)) {
-            currentElfPath = "";
-            outputChannel.appendLine(`[WARN] 配置的路径不存在: ${configPath}`);
-            return;
-        }
-
-        const stat = fs.statSync(configPath);
-        if (stat.isDirectory()) {
-            const files = fs.readdirSync(configPath);
-            const elfFiles = files.filter(f => f.endsWith('.elf') || f.endsWith('.out'));
-            
-            if (elfFiles.length > 0) {
-                let latestElf = elfFiles[0];
-                let latestTime = fs.statSync(path.join(configPath, latestElf)).mtimeMs;
-                
-                for (let i = 1; i < elfFiles.length; i++) {
-                    const time = fs.statSync(path.join(configPath, elfFiles[i])).mtimeMs;
-                    if (time > latestTime) {
-                        latestTime = time;
-                        latestElf = elfFiles[i];
-                    }
-                }
-                currentElfPath = path.join(configPath, latestElf);
-                outputChannel.appendLine(`[AUTO-DETECT] 在目录下自动选中最新文件: ${currentElfPath}`);
-            } else {
-                currentElfPath = "";
-                outputChannel.appendLine(`[WARN] 目录 ${configPath} 下未找到 .elf 或 .out 文件`);
-            }
-        } else {
-            currentElfPath = configPath;
-        }
-    } catch (e) {
-        outputChannel.appendLine(`[ERROR] 解析 ELF 路径失败: ${e}`);
-        currentElfPath = "";
+    if (missing) { outputChannel.appendLine('[WARN] 固件路径无效 ' + missing); }
+    if (files.length > 1) {
+        outputChannel.appendLine('[WARN] 找到多份固件，请给 openocdLiveWatch.elfPath 指定文件。单次烧录可在列表选择。');
     }
 }
 

@@ -11,6 +11,22 @@
 
 ---
 
+## 0.1.38 · STM32C5 独立烧录与时钟
+
+不需要先按 F5。没有调试会话、监控或托管服务时，两个烧录按钮默认直接调用一次 OpenOCD，禁用 Telnet、GDB 和 Tcl 监听。输出中应出现“一次性 OpenOCD（不使用 Telnet）”。插件同时检查校验信息、命令结果和进程退出码，写入失败后不会自动再烧一次。
+
+使用 Cortex-Debug 的 OpenOCD 或已启动插件托管服务时，插件继续复用现有连接。如果在外部终端手动启动了 OpenOCD，请将 `openocdLiveWatch.standaloneFlashMode` 设为 `telnet`，并把 `openocdLiveWatch.port` 配置为该服务的实际 Telnet 端口。默认值为 `direct`，适用于直接点烧录的队员。
+
+先编译工程。首次测试请结束调试会话，再点击“烧录并复位”。只点“烧录固件”时，校验通过后 CPU 会保持暂停。两个按钮均要求 OpenOCD 命令成功且出现 `Verified OK`。
+
+- `openocdLiveWatch.elfPath` 可填写工作区相对路径，例如 `build/debug_GCC_STM32C542KCU6/kcu6.elf`。留空会搜索 build、Debug、Release、MDK-ARM、out 及工程根目录中的 ELF、AXF 和 OUT。路径失效或有多个候选时，烧录按钮会让你选择本次文件，不改工程设置。若有多个构建版本，请给 Live Watch 配置具体 ELF。
+- 只有一个 CubeMX 工程时优先从 .ioc 识别芯片。若自动识别失败，可设置 `openocdLiveWatch.managedOpenOcd.targetConfig` 为 `target/stm32c5x.cfg`。默认使用内置运行时。缺少外部 C5 脚本或其引用的加载器时，尝试使用内置版本。保留用户指定的完整自定义 cfg。
+- 内置 C5 脚本先以 500 kHz 建连。插件确认 CPU 后，用 `openocdLiveWatch.adapterSpeed` 指定的速度擦写和校验。若该值为 0，独立烧录默认请求 4000 kHz，复用 OpenOCD 时沿用当前时钟。复用时如果临时调整了时钟，结束后会尝试恢复原值。
+- `openocdLiveWatch.c5FlashSpeed` 仅限制 C5 烧录按钮的请求速度，默认 0 表示不额外限速。若之前手动填了 500，请改为 0 以解除限制。如果调试用 10000 kHz 很稳定，但烧录报通信错误，可将此上限设为 4000，不用改 F5。
+- 输出中的 `[FLASH] 耗时` 记录从选定固件到烧录完成的主机计时。准备及连接包含目标初始化和擦写前的复位，总计还包含收尾。OpenOCD 输出合并到达时分段值可能偏小，缺少阶段标记时显示“未知”。
+- 复用 Cortex-Debug 的 OpenOCD 时会解析会话实际 Telnet 端口，独立烧录启动的 OpenOCD 不占用 GDB 和 Tcl 端口。若日志提示目标不匹配，检查是否有另一个工程使用同一个 Telnet 端口。自定义 C5 目标名称需与标准 `stm32c5x.cpu` 命名兼容。
+- 出错时查看“输出 → OpenOCD Live Watch”，保留从 `[FLASH]` 到 `[FLASH ERROR]` 的日志。若写入途中断开，不会自动重放 program。先核实连接和镜像，再重新烧录。
+
 ## 急速入门（Linux / Windows）
 
 > 固件编译实际使用 ARM 交叉工具链 `arm-none-eabi-gcc/g++`。Linux 的 `build-essential` 提供主机 gcc/g++；Windows 的 ARM GNU Toolchain 已自带 `arm-none-eabi-gcc/g++/gdb/objdump/nm`。
@@ -461,7 +477,7 @@ Live Watch 侧边栏标题栏提供两个按钮：
 - **烧录固件**：对当前 ELF 执行 `program <elf> verify`，完成擦除、写入和校验，不复位，目标保持暂停。
 - **烧录并复位**：执行 `program <elf> verify reset`，校验通过后运行 `reset run` 启动固件。
 
-烧录复用当前 OpenOCD 的 Telnet 端口（默认 `50002`），不会重复启动第二个 OpenOCD 进程。
+独立烧录默认直接调用 OpenOCD，不要求本地 50002 端口可用。已有调试或监控连接时复用对应服务。
 如果 Live Watch 或 RTT 正在运行，烧录前会暂停轮询避免命令互相干扰；如果使用“烧录并复位”且
 之前正在监控，复位后会自动重新启动 Live Watch。若烧录后不需要继续监控，插件会停止由自己启动的
 OpenOCD 并释放探针，方便立即按 F5 调试；外部 OpenOCD 不会被关闭。烧录过程、校验和各阶段结果会显示在输出面板。
@@ -756,7 +772,8 @@ Add/Remove Waveform → 重新编译 → 重新烧录 → 重新调试
 | `openocdLiveWatch.port` | number | 50002 | OpenOCD Telnet 端口 |
 | `openocdLiveWatch.elfPath` | string | — | ELF 路径，支持目录自动检测 |
 | `openocdLiveWatch.pollInterval` | number | 100 | 树视图 DAP/Telnet 轮询间隔 (ms)，批量读取建议 50~200 |
-| `openocdLiveWatch.adapterSpeed` | number | 0 | SWD 时钟 (kHz)。同时用于托管 OpenOCD 和 Cortex-Debug 启动的 OpenOCD；0=沿用 target 默认值 |
+| `openocdLiveWatch.adapterSpeed` | number | 0 | SWD 时钟 (kHz)。同时用于托管 OpenOCD 和 Cortex-Debug 启动的 OpenOCD；0=调试沿用 target 默认值，C5 独立烧录连接后请求 4000 |
+| `openocdLiveWatch.c5FlashSpeed` | integer | 0 | C5 烧录速度上限 (kHz)，0 不额外限速 |
 | `openocdLiveWatch.rtt.enabled` | boolean | true | `Start Live Watch` 时若为 true 且已配置波形变量，自动检测并启动 RTT 通道 |
 | `openocdLiveWatch.rtt.pollInterval` | number | 1 | OpenOCD RTT 轮询间隔 (ms) |
 | `openocdLiveWatch.rtt.serverPort` | number | 50003 | RTT TCP 首选端口。若被占用，插件会尝试其他端口，以日志中 OpenOCD 确认的端口为准 |
@@ -949,6 +966,7 @@ Telnet 每秒查询一次 CPU，连续 6 秒没有有效响应时重连。默认
 | 命令 | 验证范围 |
 | --- | --- |
 | `npm run test:core` | 类型检查、分包、序号回绕、ELF 缓存、数值转换、轮询调节及原有核心测试。模拟 GDB 可执行文件测试在 Windows 跳过。 |
+| `npm run test:flash` | 使用内置 OpenOCD 的 dummy 适配器，禁止插件发起 TCP 连接，验证两个独立烧录按钮、校验失败和错误目标。 |
 | `npm run test:transport` | 生产构建和模拟扩展激活，Telnet 断开与取消重试，ELF 变化保护，10 路 1 kHz 模拟输入、缓存复用、写命令、独占切换、RTT 重连与回退。 |
 | `npm test` | VS Code 扩展宿主测试，需要可用的图形环境及 VS Code 测试运行时。 |
 

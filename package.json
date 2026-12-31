@@ -3,7 +3,7 @@
   "publisher": "xchX",
   "displayName": "STM32 OpenOCD Live Debug",
   "description": "OpenOCD live debug, variable watch, RTT waveform, firmware flashing and built-in multi-target runtime for VS Code",
-  "version": "0.1.35",
+  "version": "0.1.38",
   "license": "MIT",
   "icon": "resources/extension-icon.png",
   "engines": {
@@ -210,8 +210,8 @@
         },
         "openocdLiveWatch.elfPath": {
           "type": "string",
-          "default": "${workspaceFolder}/build/EngneerH7_Cmake.elf",
-          "description": "Path to the .elf file"
+          "default": "",
+          "description": "固件文件或目录，支持工作区相对路径。留空时扫描 build 等常用构建目录，多份镜像烧录前手动选择。"
         },
         "openocdLiveWatch.gdbPath": {
           "type": "string",
@@ -380,6 +380,22 @@
           "type": "boolean",
           "default": true,
           "description": "检测到 RTT 连续缺帧时降低变量轮询频率，稳定后逐级恢复。"
+        },
+        "openocdLiveWatch.c5FlashSpeed": {
+          "type": "integer",
+          "default": 0,
+          "minimum": 0,
+          "maximum": 50000,
+          "description": "STM32C5 烧录时钟上限 (kHz)。0 不限速。连接后优先使用 adapterSpeed，未指定时独立烧录使用 4000，复用连接沿用当前速度。仅影响烧录按钮，不修改 F5 配置。"
+        },
+        "openocdLiveWatch.standaloneFlashMode": {
+          "type": "string",
+          "default": "direct",
+          "enum": [
+            "direct",
+            "telnet"
+          ],
+          "description": "无调试、无监控且未启动托管服务时，direct 直接调用 OpenOCD 并退出。需要复用手动启动的外部服务时选择 telnet。"
         }
       }
     }
@@ -399,7 +415,8 @@
     "lint": "eslint src",
     "test": "vscode-test",
     "test:core": "npm run compile-tests && mocha --ui tdd \"out/test/*.test.js\" --exclude \"out/test/extensionHost.test.js\"",
-    "test:transport": "npm run package && node tools/regression/activation.cjs && node tools/regression/reconnect.cjs && node tools/regression/parallel.cjs"
+    "test:transport": "npm run package && node tools/regression/activation.cjs && node tools/regression/reconnect.cjs && node tools/regression/parallel.cjs",
+    "test:flash": "npm run package && node tools/regression/direct-flash.cjs"
   },
   "devDependencies": {
     "@types/vscode": "^1.125.0",

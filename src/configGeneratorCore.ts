@@ -390,6 +390,18 @@ function deviceFallbackFromTarget(targetConfig: string): string | undefined {
 
 export function detectProjectMcu(root: string, configuredElfPath?: string): DetectedProjectMcu {
     const iocFiles = listFiles(root, 2, file => file.toLowerCase().endsWith('.ioc'));
+    // A generated launch.json can still describe another board. Prefer the
+    // device selected in CubeMX when there is just one unambiguous project.
+    if (iocFiles.length === 1) {
+        try {
+            const config = fs.readFileSync(iocFiles[0], 'utf8');
+            const device = /^Mcu\.(?:CPN|Name|UserName)\s*=\s*(STM32[a-z0-9]+)/im.exec(config)?.[1].toUpperCase();
+            const family = device && familyFromDevice(device);
+            if (family && STM32_TARGETS[family]) {
+                return { family, device, targetConfig: STM32_TARGETS[family] };
+            }
+        } catch { /* continue with build metadata */ }
+    }
     const evidenceFiles = [
         ...iocFiles,
         path.join(root, 'CMakeLists.txt'),
@@ -408,7 +420,7 @@ export function detectProjectMcu(root: string, configuredElfPath?: string): Dete
             return '';
         }
     }).join('\n').toLowerCase();
-    const deviceMatches = [...text.matchAll(/\bstm32([a-z0-9]{4,14})\b/gi)]
+    const deviceMatches = [...text.matchAll(/(?:^|[^a-z0-9])stm32([a-z0-9]{4,14})(?![a-z0-9])/gi)]
         .map(match => `STM32${match[1].toUpperCase()}`)
         .sort((a, b) => b.length - a.length);
     for (const device of deviceMatches) {

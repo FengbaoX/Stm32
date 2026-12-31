@@ -63,8 +63,20 @@ export function validateBundledRuntimeDirectory(
     const executable = path.join(destination, 'bin', platform === 'win32' ? 'openocd.exe' : 'openocd');
     const scriptsRoot = path.join(destination, 'openocd', 'scripts');
     if (!isExecutableFile(executable, platform) ||
-        !fs.existsSync(path.join(scriptsRoot, 'target', 'stm32c5x.cfg'))) {
+        !fs.existsSync(path.join(scriptsRoot, 'target', 'stm32c5x.cfg')) ||
+        !fs.existsSync(path.join(scriptsRoot, 'interface', 'cmsis-dap.cfg'))) {
         return undefined;
+    }
+    // An interrupted installation can leave a working binary and target
+    // script without the chip-specific STLDR files required for programming.
+    for (const name of ['STM32C53x_C54x', 'STM32C55x_C56x', 'STM32C59x_C5Ax']) {
+        try {
+            const file = path.join(scriptsRoot, 'flash_loaders', 'stm32c5', name + '.xldr');
+            const bytes = fs.readFileSync(file);
+            if (bytes.length < 52 || bytes.readUInt32BE(0) !== 0x7f454c46 ||
+                bytes.readUInt16LE(18) !== 40 || bytes.readUInt32LE(32) +
+                bytes.readUInt16LE(46) * bytes.readUInt16LE(48) > bytes.length) { return undefined; }
+        } catch { return undefined; }
     }
     return { executable, scriptsRoot };
 }
